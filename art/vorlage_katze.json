@@ -1,13 +1,13 @@
 {
-  "name": "Schwarze Katze (Vorlage)",
+  "name": "Schwarze Katze",
   "cell": [62, 47],
   "pixel": 4,
-  "order": 90,
+  "order": 1,
   "walk_ticks": 3,
   "sizes": {"klein": 1, "mittel": 1, "gross": 2},
   "small_from_half": true,
   "hop": "sit1",
-  "rim": null,
+  "rim": "#5a5363",
   "rows": [
     {"anim": "walk", "frames": 6},
     {"anim": "sit", "frames": 2},

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-08 (14)
+- Schwarze Katze nachbearbeitet: „Putzen“, Bild 2 hat jetzt einen Schwanz.
+  Quelle ist ab jetzt `art/vorlage_katze.png`;
+  `common/sprites/schwarz.py` wird mit `tools/convert_sheet.py` daraus erzeugt
+  (vorher `tools/convert_black_cat.py` aus dem KI-Sheet). Dabei ändern sich die
+  internen Bildnamen (`sit1` statt `idle1`, `putzen2` statt `groom2`, Satz
+  `std` statt `hi`), Verhalten und Menü bleiben gleich.
+- `art/vorlage_katze.json`: Name „Schwarze Katze“, Reihenfolge 1, Randfarbe
+  `"rim": "#5a5363"` – so bekommt auch „Klein“ (halbe Auflösung) wieder einen
+  sauberen Rand, der beim Umfärben zur dunklen Kontur wird.
+- Mittel/Groß sind bis auf den Schwanz pixelgleich zur bisherigen Katze. „Klein“
+  wird jetzt aus dem großen Bild halbiert statt direkt aus dem KI-Sheet; die
+  Bilder weichen dort leicht ab, das Herz ist eine Zeile niedriger.
+- `tools/make_icon.py` und `tools/make_template.py` lesen Satz und Sitzbild aus
+  `CHARACTER`, statt `hi`/`idle1` fest zu erwarten; `make_template.py` behält die
+  Randfarbe der JSON. Das Programm-Icon (Sitzpose) bleibt unverändert.
+- `convert_black_cat.py` und `make_template.py` warnen im Kopf, dass sie die
+  Nachbearbeitung überschreiben würden; README entsprechend ergänzt.
+
 ## 2026-11-24 (13)
 - macOS: Rechtsklick öffnet das Menü wieder – Tcl/Tk 9 hat die Knöpfe auf dem Mac
   vereinheitlicht (TIP #474: rechts ist jetzt Button 3, vorher Button 2). Beide

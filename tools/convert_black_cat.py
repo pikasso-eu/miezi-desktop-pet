@@ -10,6 +10,10 @@ tools/convert_sheet.py nehmen (siehe README).
 Ablauf: gemeinsames Pixelraster schaetzen -> jedes Bild auf das Raster herunterrechnen
 (harte Alpha-Kante) -> am Kopf ausrichten, Fuesse unten -> Silhouetten-Rand aufhellen ->
 Farben reduzieren. Zwei Saetze: "hi" (volle Aufloesung) und "lo" (halbe, fuer "Klein").
+
+ACHTUNG: Seit 2026-12-08 ist art/vorlage_katze.png die Quelle der schwarzen Katze (dort
+nachbearbeitet, umgewandelt mit tools/convert_sheet.py). Dieses Skript wuerde schwarz.py
+wieder aus dem urspruenglichen KI-Sheet erzeugen und die Nachbearbeitung ueberschreiben.
 """
 import math
 import os

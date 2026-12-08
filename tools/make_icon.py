@@ -26,12 +26,18 @@ SPRITE_FILE = os.path.join(ROOT, "common", "sprites", "schwarz.py")
 TRANS = (0, 0, 0, 0)
 
 
-def load_grid(frame):
-    """SPRITES[frame] (Zeichenraster) -> Liste von Zeilen mit (r, g, b, a)."""
+def load_grid(frame=None):
+    """SPRITES[frame] (Zeichenraster) -> Liste von Zeilen mit (r, g, b, a).
+    Satz und Bildnamen kommen aus CHARACTER, damit es egal ist, welcher Konverter die
+    Figur geschrieben hat (convert_sheet.py: "std"/"sit1", convert_black_cat.py: "hi"/"idle1")."""
     spec = importlib.util.spec_from_file_location("schwarz", SPRITE_FILE)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    hi = mod.SETS["hi"]
+    hi = mod.SETS[mod.CHARACTER["sizes"]["mittel"][0]]  # der volle Satz
+    if frame is None:
+        frame = mod.CHARACTER["sit"][0]
+    if frame not in hi["SPRITES"]:
+        raise SystemExit("Pose %r gibt es nicht. Vorhanden: %s" % (frame, ", ".join(sorted(hi["SPRITES"]))))
     palette = {}
     for ch, hexval in hi["PALETTE"].items():
         h = hexval.lstrip("#")
@@ -147,8 +153,8 @@ def write_icns(path, cat):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--frame", default="idle1",
-                    help="Pose aus dem Sprite (Standard: idle1, die Sitzpose)")
+    ap.add_argument("--frame", default=None,
+                    help="Pose aus dem Sprite (Standard: das erste Sitzbild)")
     ap.add_argument("--preview", metavar="PNG", help="zusätzlich große PNG zum Prüfen")
     args = ap.parse_args()
 
@@ -156,7 +162,7 @@ def main():
     write_ico(os.path.join(ROOT, "art", "miezi.ico"), cat)
     write_icns(os.path.join(ROOT, "art", "miezi.icns"), cat)
     print("art/miezi.ico, art/miezi.icns geschrieben (Pose: %s, %d x %d px)"
-          % (args.frame, len(cat[0]), len(cat)))
+          % (args.frame or "erstes Sitzbild", len(cat[0]), len(cat)))
     if args.preview:
         write_png(args.preview, render(256, cat))
         print("Vorschau: %s" % args.preview)

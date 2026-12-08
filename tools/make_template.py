@@ -2,6 +2,11 @@
 aus der fertigen schwarzen Katze. So sollte ein Sheet fuer tools/convert_sheet.py aussehen.
 
 Aufruf (im Projektordner):  python tools/make_template.py
+
+ACHTUNG: art/vorlage_katze.png ist inzwischen die Quelle der schwarzen Katze
+(python tools/convert_sheet.py art/vorlage_katze.png schwarz). Dieses Skript zeichnet die
+Vorlage aus common/sprites/schwarz.py neu und ueberschreibt dabei Aenderungen am Sheet,
+die noch nicht umgewandelt wurden.
 """
 import json
 import os
@@ -13,8 +18,8 @@ import sheetlib as sl
 from sprites import schwarz
 
 PIXEL = 4
-look = schwarz.SETS["hi"]
 C = schwarz.CHARACTER
+look = schwarz.SETS[C["sizes"]["mittel"][0]]  # der volle Satz ("hi" oder "std", je nach Konverter)
 ROWS = [
     {"anim": "walk", "frames": C["walk"]},
     {"anim": "sit", "frames": C["sit"]},
@@ -31,6 +36,14 @@ for name, seq in C["extras"].items():
             order.append(f)
     ROWS.append({"anim": "extra", "name": name, "frames": order,
                  "seq": [[order.index(f) + 1, t] for f, t in seq]})
+
+
+def old_rim():
+    try:
+        with open(os.path.join(sl.ROOT, "art", "vorlage_katze.json"), encoding="utf-8") as f:
+            return json.load(f).get("rim")
+    except (OSError, ValueError):
+        return None
 
 
 def rgba(c):
@@ -68,15 +81,15 @@ def main():
     sl.write_png(os.path.join(art, "vorlage_katze_raster.png"), view)
 
     conf = {
-        "name": "Schwarze Katze (Vorlage)",
+        "name": C["label"],
         "cell": [cw, ch],
         "pixel": PIXEL,
-        "order": 90,
+        "order": C.get("order", 1),
         "walk_ticks": C["walk_ticks"],
         "sizes": {"klein": 1, "mittel": 1, "gross": 2},
         "small_from_half": True,
         "hop": "sit1",
-        "rim": None,
+        "rim": old_rim(),  # Randfarbe aus der bisherigen JSON behalten
         "rows": [{k: (len(v) if k == "frames" and row["anim"] != "fx" else v) for k, v in row.items()}
                  for row in ROWS],
     }

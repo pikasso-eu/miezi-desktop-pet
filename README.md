@@ -50,14 +50,14 @@ macos/
   miezi_mac.py       die App für macOS (Quartz für Fenster, LaunchAgent für Autostart)
   build.sh + Miezi.spec  baut macos/dist/Miezi.app (ohne Dock-Symbol)
 tools/               Werkzeuge, die Sprites erzeugen (laufen nur beim Entwickeln)
-  convert_sheet.py   Sheet nach Vorlage -> Figur   (für neue Tiere)
-  make_template.py   erzeugt die Vorlage aus der schwarzen Katze
-  convert_black_cat.py  Sonderfall: KI-Sheet der schwarzen Katze -> Figur
+  convert_sheet.py   Sheet nach Vorlage -> Figur   (neue Tiere und die schwarze Katze)
+  make_template.py   zeichnet die Vorlage aus der schwarzen Katze neu (überschreibt das Sheet!)
+  convert_black_cat.py  früherer Weg: KI-Sheet -> schwarze Katze (überschreibt die Nachbearbeitung)
   gen_cat_sprites.py    orange Katze aus Grundformen
   make_icon.py          Programm-Icons aus der Sitzpose der schwarzen Katze
   sheetlib.py        gemeinsame Helfer (PNG lesen/schreiben, Farben, Figuren-Verzeichnis)
 art/
-  vorlage_katze.png        Beispiel-Sheet – so soll ein Sheet aussehen
+  vorlage_katze.png        Quelle der schwarzen Katze und Beispiel-Sheet – so soll ein Sheet aussehen
   vorlage_katze.json       Beschreibung dazu
   vorlage_katze_raster.png dieselbe Vorlage mit sichtbaren Zellen (nur zum Anschauen)
   schwarze_katze_ki_sheet.png  Original-KI-Bild der schwarzen Katze
@@ -69,6 +69,17 @@ So hängt es zusammen:
 ```
 art/<tier>.png + .json ──tools/convert_sheet.py──▶ common/sprites/<tier>.py ──▶ App / EXE
 ```
+
+**Schwarze Katze ändern:** `art/vorlage_katze.png` bearbeiten (im 4×4-Raster, ein
+Sprite-Pixel = 4×4 Bildpunkte), dann
+
+```
+python tools\convert_sheet.py art\vorlage_katze.png schwarz
+windows\build.cmd            # erzeugt dabei auch die Icons neu (tools\make_icon.py)
+```
+
+Das Programm-Icon zeigt das erste Sitzbild (Zeile `sit`, Bild 1); eine andere Pose:
+`python tools\make_icon.py --frame putzen2`.
 
 Die App braucht zur Laufzeit nur `common/` und ihren Plattformordner – keine PNGs.
 
