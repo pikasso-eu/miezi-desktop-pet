@@ -56,7 +56,7 @@ Tab-Leiste.
 
 - **Im Browser (oben)** / **Monitor 1, 2, …** – Untergrund wählen
 - **Browser** – Safari, Chrome, Edge
-- **Figur**, **Größe** – schwarze/orange Katze, klein/mittel/groß
+- **Figur**, **Größe** – schwarze/orange Katze oder Esel, klein/mittel/groß
 - **Schlafen legen**, **Bei Anmeldung starten**, **Beenden**
 
 Einstellungen: `~/Library/Application Support/Miezi/settings.json` (wird beim Ändern

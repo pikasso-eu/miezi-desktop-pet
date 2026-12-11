@@ -23,3 +23,6 @@ tools/archiv/schwarz.py
 # Lokale Anweisungen und Einstellungen für Claude Code (nicht öffentlich)
 CLAUDE.md
 .claude/
+.tmp/
+lizenzcheck/
+license but new/

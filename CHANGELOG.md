@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-11 (18)
+- **Neue Figur „Esel"** (`art/esel/`): ein selbst generierter Pixelart-Asset-Satz im
+  Raster der Katzen (62×47): 6 Frame Laufzyklus, Sitzen mit Blickwechsel, Blinzeln,
+  Schlafen (liegend, atmend), Sprung, Tragen, Herz und Zzz – plus vier Einlagen
+  (Gähnen, Putzen, Strecken, Umdrehen). Herz/Zzz auf Katzenformat gebracht,
+  Alpha-Kanten gehärtet, Laufbilder bodenbündig ausgerichtet; im Menü **Figur → Esel**.
+- `tools/extract_sheet.py`: gewinnt Frames aus einem Bildblatt (Zeilen = Posen) und
+  baut daraus die Streifen (Flutfüllen, Rand-Erosion, Komponentenbereinigung) –
+  nützlich, wenn künftige Asset-Blätter noch nicht zellengerecht geliefert werden.
+- `tools/pixelize.py` (KI-Bild -> Pixelraster), `tools/comfy_run.py` (ComfyUI-API)
+  und zwei Workflow-JSONs unter `tools/workflows/` als Werkzeugkiste für neue Figuren.
+
 ## 2026-12-11 (17)
 - **Maus-Jagd**: Die Katze bemerkt den Mauszeiger. Im Sitzen dreht sie sich zu
   ihm, wenn er in Reichweite liegt; liegt er eine Weile still neben ihr, läuft

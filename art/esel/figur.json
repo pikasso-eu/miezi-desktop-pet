@@ -1,0 +1,9 @@
+{
+  "name": "Esel",
+  "order": 3,
+  "cell": [62, 47],
+  "walk_ticks": 3,
+  "sizes": { "klein": 1, "mittel": 1, "gross": 2 },
+  "small_from_half": true,
+  "hop": "sit1"
+}
