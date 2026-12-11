@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 (19)
+- **Esel im Menü „Farbe"**: `figur.json` bekommt `"fur": "auto"` – der Konverter
+  erkennt gedeckte Mitteltöne (Sättigung < 0.23, Helligkeit 0.3–0.9) als Fell;
+  Mähne, Hufe, Ohren und Schnauze bleiben, die Schattierung folgt der relativen
+  Helligkeit. `recolor()` wählt den Grundton-Fallback, falls `std`- und `lo`-Palette
+  verschiedene Schlüssel haben.
+
 ## 2026-12-11 (18)
 - **Neue Figur „Esel"** (`art/esel/`): ein selbst generierter Pixelart-Asset-Satz im
   Raster der Katzen (62×47): 6 Frame Laufzyklus, Sitzen mit Blickwechsel, Blinzeln,
