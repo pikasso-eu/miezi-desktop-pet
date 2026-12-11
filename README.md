@@ -170,6 +170,32 @@ leeren Ränder werden abgeschnitten.
   allen Laufbildern an derselben Stelle (sonst wackelt er).
 - Höchstens ca. 80 Farben (mehr wird automatisch reduziert).
 
+### Neue Figur aus KI-Bildern (der Esel-Weg)
+
+So ist der Esel entstanden – der Ablauf hat sich bewährt und wiederholt sich genauso:
+
+1. **Design-Blatt erzeugen** (ComfyUI Desktop): ein Bild mit dem Charakter in mehreren
+   Posen, flache Farben, heller Hintergrund. Vorlagen-Prompt:
+   `tools/workflows/esel_design_sdxl_desktop.json` (läuft auch direkt in der Desktop-App).
+2. **In Posen-Streifen umwandeln lassen**: das Design-Blatt **und** diese
+   Posen-Übersicht [`art/moegliche_posen.svg`](art/moegliche_posen.svg) einer Chat-KI
+   geben, sinngemäß: *„Bitte alle Posen einschließlich optionaler Posen aus der SVG
+   umsetzen. Pixelart, Zellraster 62 × 47, volle Pixel, transparenter Hintergrund,
+   pro Pose eine PNG als Streifen."* Ergebnis ist ein Satz Streifen (ggf. als ZIP) –
+   beim Esel waren das alle Pflichtposen plus vier Einlagen.
+3. **Prüfen und einsetzen**: Streifen nach `art/<figur>/` legen, `figur.json` anlegen
+   (`cell` wie bei den Katzen), dann `python tools/convert_sheet.py art/<figur> --check`.
+   Die Prüfung sagt präzise, was nachzubessern ist.
+4. **Nacharbeiten, falls nötig** – die Werkzeuge dafür liegen in `tools/`:
+   `convert_sheet.py` prüft/registriert; halbdurchsichtige Kanten härten, Herz/Zzz auf
+   Katzenformat (ca. 21 × 19) schrumpfen und Laufbilder bodenbündig setzen sind die
+   typischen Korrekturen. Ist das Lieferformat kein sauberes Zellraster, hilft
+   `tools/extract_sheet.py` (Bildblatt mit Zeilen = Posen → Streifen); einzelne Bilder
+   pixelisiert `tools/pixelize.py`; ComfyUI steuert `tools/comfy_run.py`.
+
+**Lizenz**: nur selbst generierte oder eindeutig gemeinfreie Vorlagen ins Repo –
+KI-erzeugte Asset-Sätze gehören uns, fremde Pixel-Vorlagen nicht.
+
 ### Eine Pose ändern – mit Piskel
 
 Beispiel: der Schwanz beim Putzen der schwarzen Katze. Jeder Pixel-Editor geht
