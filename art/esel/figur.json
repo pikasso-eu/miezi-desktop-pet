@@ -5,5 +5,6 @@
   "walk_ticks": 3,
   "sizes": { "klein": 1, "mittel": 1, "gross": 2 },
   "small_from_half": true,
+  "fur": "auto",
   "hop": "sit1"
 }

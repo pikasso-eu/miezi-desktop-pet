@@ -264,6 +264,26 @@ def build(conf, frames, fx, groups, extras, rim):
         "hop": conf.get("hop", groups["sit"][0]),
         "extras": extras,
     }
+    if conf.get("fur") == "auto":
+        # Menue "Farbe": alle gedeckten Mitteloene sind Fell (KI-Paletten ohne benannte
+        # Farben). Helles Creme (Schnauze, ab Helligkeit 0.9) und dunkles (Maehne, Hufe,
+        # Konturen, unter 0.3) bleiben aussen vor; recolor() skaliert die Helligkeit.
+        import colorsys
+        fur, count = set(), {}
+        for look in sets.values():
+            for k, c in look["PALETTE"].items():
+                r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+                h, s, v = colorsys.rgb_to_hsv(r, g, b)
+                if s < 0.23 and 0.3 <= v <= 0.9:
+                    fur.add(k)
+        for look in sets.values():
+            for rows in look["SPRITES"].values():
+                for line in rows:
+                    for c in line:
+                        if c in fur:
+                            count[c] = count.get(c, 0) + 1
+        # recolor() nutzt fur[0] als Grundton -> der haeufigste Fellton steht vorn
+        character["fur"] = sorted(fur, key=lambda k: -count.get(k, 0))
     return character, sets
 
 

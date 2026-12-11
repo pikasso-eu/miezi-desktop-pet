@@ -198,7 +198,8 @@ def recolor(char, look, color):
     new_pal = dict(pal)
     fur = char.get("fur")
     if fur:
-        base_v = _hsv(pal[fur[0]])[2] or 1
+        base = next((k for k in fur if k in pal), None)  # std/lo haben verschiedene Palette
+        base_v = _hsv(pal[base])[2] or 1 if base else 1
         for k in fur:
             if k in pal:
                 new_pal[k] = _shade(color, _hsv(pal[k])[2] / base_v)
