@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 (16)
+- `.gitignore`: `CLAUDE.md` und `.claude/` (lokale Anweisungen und Einstellungen
+  für Claude Code) kommen nicht ins Repo.
+
 ## 2026-12-08 (15)
 - Neues Format für Figuren: ein Ordner `art/<figur>/` mit einer PNG-Datei pro
   Pose (`walk.png`, `sit.png`, …, `fx_heart.png`, `extra_<name>.png`, alle

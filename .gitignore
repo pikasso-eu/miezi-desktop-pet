@@ -17,3 +17,7 @@ desktop.ini
 
 # Ausgabe des archivierten KI-Konverters (tools/archiv/convert_black_cat.py)
 tools/archiv/schwarz.py
+
+# Lokale Anweisungen und Einstellungen für Claude Code (nicht öffentlich)
+CLAUDE.md
+.claude/
