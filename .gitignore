@@ -7,6 +7,8 @@ build/
 !macos/*.spec
 __pycache__/
 .venv/
+.venv-build/
+.tmp-build/
 
 # Betriebssystem- und Editor-Reste
 .DS_Store

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-11 (17)
+- **Maus-Jagd**: Die Katze bemerkt den Mauszeiger. Im Sitzen dreht sie sich zu
+  ihm, wenn er in Reichweite liegt; liegt er eine Weile still neben ihr, läuft
+  sie zu seiner Stelle und macht am Ziel einen kleinen Sprung; fährt die Maus
+  schnell über sie hinweg, weicht sie erschrocken aus und schaut weg. Danach
+  Pause (Cooldown), damit es nicht nervt. Rechtsklick → **Maus-Jagd** schaltet
+  es ab (bleibt in `settings.json` gespeichert). Logik gemeinsam in
+  `common/hunt.py`, in beiden Plattformen gleich eingebunden; Tests in
+  `tests/test_hunt.py` (laufen ohne GUI, auch im CI).
+- **CI** (`.github/workflows/ci.yml`): Jeder Push auf `main` und jeder PR
+  prüft Syntax (`compileall`), alle Bildstreifen in `art/`
+  (`convert_sheet.py --all --check`) und die Jagd-Logik. Die Bauten bleiben
+  beim Tag-Push in `release.yml`.
+
 ## 2026-12-11 (16)
 - `.gitignore`: `CLAUDE.md` und `.claude/` (lokale Anweisungen und Einstellungen
   für Claude Code) kommen nicht ins Repo.

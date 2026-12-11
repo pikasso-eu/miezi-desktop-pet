@@ -12,7 +12,8 @@ pyobjc für Fenstererkennung und Rendering, siehe [macos/README.md](macos/README
 |---|---|
 | Linksklick | streicheln (Herz, kleiner Hüpfer) |
 | Ziehen | hochheben und absetzen – sie hüpft danach zurück auf ihren Platz |
-| Rechtsklick | Menü: Browser-Modus (Windows: Edge; macOS: Safari/Chrome/Edge) oder Monitor, **Figur**, **Farbe**, Größe, Schlafen legen, **Autostart**, Beenden |
+| Maus in ihrer Nähe | sie schaut den Zeiger an; liegt er eine Weile still neben ihr, läuft sie zu ihm und hüpft am Ziel; bei schnellen Bewegungen über ihr hinweg weicht sie erschrocken aus (abschaltbar: Rechtsklick → **Maus-Jagd**) |
+| Rechtsklick | Menü: Browser-Modus (Windows: Edge; macOS: Safari/Chrome/Edge) oder Monitor, **Figur**, **Farbe**, Größe, Schlafen legen, **Maus-Jagd**, **Autostart**, Beenden |
 
 Unter **Farbe** gibt es feste Fellfarben (Original, Grau, Rot, Creme, Weiß, Blaugrau,
 Braun) und „Eigene Farbe …“ mit Farbwähler. Augen, Nase, Herz und Zzz behalten ihre
@@ -118,6 +119,10 @@ Skripten wie oben:
 git tag v1.0.0
 git push origin v1.0.0        # → Actions bauen EXE + ZIPs und hängen sie an den Release
 ```
+
+Vor jedem Push und Pull Request prüft die CI (`.github/workflows/ci.yml`)
+Syntax, alle Bildstreifen in `art/` (`convert_sheet.py --all --check`) und die
+Jagd-Logik (`tests/test_hunt.py`) – auf jedem Betriebssystem.
 
 Die Dateien sind **unsigniert**: Windows-SmartScreen und macOS-Gatekeeper
 zeigen beim ersten Start einen Warnhinweis (Windows: „Weitere Informationen →

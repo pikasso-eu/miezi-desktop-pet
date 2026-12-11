@@ -1,0 +1,26 @@
+name: CI
+
+# Prüft jeden Stand auf main und jeden Pull Request, ohne etwas zu veröffentlichen:
+# Syntax, Bildstreifen in art/ und die Jagd-Logik. Die eigentlichen Bauten
+# (EXE und .app) laufen erst beim Tag-Push in release.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruefen:
+    name: Syntax, Figuren und Jagd-Logik
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python-Quellen kompilieren (Syntax)
+        run: python -m compileall -q common macos windows tools tests
+      - name: Figuren pruefen (Bildstreifen in art/*/)
+        run: python tools/convert_sheet.py --all --check
+      - name: Jagd-Logik testen
+        run: python tests/test_hunt.py

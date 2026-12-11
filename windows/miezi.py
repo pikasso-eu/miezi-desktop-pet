@@ -23,6 +23,7 @@ from tkinter import colorchooser
 # Figuren und Bild-Zusammenbau sind plattformunabhaengig und liegen in ../common
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 from characters import CHARACTERS, COLORS, KEY, can_recolor, compose, grid_to_photo, recolor  # noqa: E402
+from hunt import MouseHunt  # noqa: E402
 
 # --------------------------------------------------------------------------- Win32
 try:  # Physische Pixel, damit Tk- und Win32-Koordinaten zusammenpassen
@@ -176,7 +177,8 @@ def edge_windows():
 # --------------------------------------------------------------------------- Einstellungen
 SETTINGS_DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Miezi")
 SETTINGS_FILE = os.path.join(SETTINGS_DIR, "settings.json")
-DEFAULTS = {"mode": "edge", "monitor": 1, "size": "mittel", "char": "schwarz", "color": None}
+DEFAULTS = {"mode": "edge", "monitor": 1, "size": "mittel", "char": "schwarz", "color": None,
+            "hunt": True}
 
 
 def load_settings():
@@ -198,6 +200,7 @@ def load_settings():
     if not isinstance(s["char"], str):
         s["char"] = DEFAULTS["char"]  # unbekannte Figur-IDs faengt apply_size ab
     s["color"] = valid_color(s["color"])
+    s["hunt"] = bool(s.get("hunt", True))
     return s
 
 
@@ -336,6 +339,7 @@ class Pet:
         self.extra = None  # laufende Einlage (Liste von Bildnamen) + Position
         self.extra_i = 0
         self.press = None
+        self.hunt = MouseHunt()  # Maus-Jagd (common/hunt.py)
 
         for widget in (self.root, self.lbl):
             widget.bind("<ButtonPress-1>", self.on_press)
@@ -349,6 +353,7 @@ class Pet:
         self.char_var = tk.StringVar(value=self.settings["char"])
         self.color_var = tk.StringVar(value=self.settings["color"] or "")
         self.autostart_var = tk.BooleanVar()
+        self.hunt_var = tk.BooleanVar(value=self.settings["hunt"])
         cmd = autostart_get()
         if cmd and getattr(sys, "frozen", False) and cmd != autostart_command():
             autostart_set(True)  # EXE wurde verschoben -> Eintrag auf neuen Pfad
@@ -546,9 +551,17 @@ class Pet:
                 self.start_travel()
                 return self._draw(self.jump_frame(0))
             sleepy = key[0] == "mon" and self.settings["mode"] == "edge"
+            if self.settings["hunt"]:
+                self.hunt.step(self, *self.root.winfo_pointerxy())
             if self.t >= self.state_until and self.hop_t < 0 and not self.extra:
                 self.next_behavior(sleepy)
             if self.state == "walk":
+                if self.hunt.active:  # der Zeiger wird gejagt: er ist das Ziel
+                    target = self.hunt.target_relx(self, left, max_rel)
+                    if abs(self.relx - target) <= self.unit:
+                        self.hunt.end(self, pounce=True)  # am Ziel: kleiner Sprung
+                    else:
+                        self.facing_left = target < self.relx
                 self.relx += (-1 if self.facing_left else 1) * self.unit
                 if self.relx <= 0:
                     self.relx, self.facing_left = 0, False
@@ -556,7 +569,7 @@ class Pet:
                     self.relx, self.facing_left = max_rel, True
                 walk = ch["walk"]
                 name = walk[(self.t // ch["walk_ticks"]) % len(walk)]
-                if random.random() < 0.004:
+                if not self.hunt.active and random.random() < 0.004:
                     self.facing_left = not self.facing_left
             elif self.state == "sleep":
                 name = ch["sleep"][(self.t // 24) % 2]  # Atmen
@@ -662,6 +675,8 @@ class Pet:
                                   command=lambda s=s: self.set_size(s))
         m.add_cascade(label="Groesse", menu=sizes)
         m.add_command(label="Schlafen legen", command=lambda: self.set_state("sleep", 600, 1200))
+        self.hunt_var.set(self.settings["hunt"])
+        m.add_checkbutton(label="Maus-Jagd", variable=self.hunt_var, command=self.set_hunt)
         m.add_separator()
         self.autostart_var.set(autostart_get() is not None)
         m.add_checkbutton(label="Mit Windows starten", variable=self.autostart_var,
@@ -700,6 +715,12 @@ class Pet:
         save_settings(self.settings)
         self.color_var.set(self.settings["color"] or "")
         self.apply_size()
+
+    def set_hunt(self):
+        self.settings["hunt"] = bool(self.hunt_var.get())
+        save_settings(self.settings)
+        if not self.settings["hunt"] and self.hunt.active:
+            self.hunt.end(self)  # Jagt sie noch, bricht sie sofort ab
 
     def pick_color(self):
         _rgb, color = colorchooser.askcolor(color=self.settings["color"] or "#8c8c94",
