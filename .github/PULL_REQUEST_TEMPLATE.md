@@ -26,7 +26,7 @@ _1–3 Sätze. Das „was“ und das „warum“, nicht jede Zeile des „wie“
 - [ ] Es gibt ein Issue, und sein Inhalt wurde vom Maintainer freigegeben.
 - [ ] Der PR behandelt genau **ein** Thema und bleibt klein.
 - [ ] Auf mindestens einem unterstützten Betriebssystem getestet (Tabelle oben).
-- [ ] Bei neuen Tieren: Sheet mit `tools/convert_sheet.py` umgewandelt,
-      `common/sprites/` nicht von Hand editiert.
+- [ ] Bei neuen Tieren: Ordner `art/<figur>/` mit `tools/convert_sheet.py`
+      umgewandelt (ohne FEHLER), `common/sprites/` nicht von Hand editiert.
 - [ ] Keine Build-Artefakte im PR (EXE, `dist/`, `build/`, `.venv/`).
 - [ ] README und/oder CHANGELOG ergänzt, falls sich Verhalten oder Bedienung ändern.

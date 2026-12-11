@@ -1,0 +1,16 @@
+{
+  "name": "Schwarze Katze",
+  "order": 1,
+  "cell": [62, 47],
+  "walk_ticks": 3,
+  "sizes": {"klein": 1, "mittel": 1, "gross": 2},
+  "small_from_half": true,
+  "rim": "#5a5363",
+  "hop": "sit1",
+  "extras": {
+    "putzen": [[1, 10], [2, 6], [1, 4], [2, 6], [1, 4], [2, 6], [1, 10]],
+    "strecken": [[1, 12], [2, 30], [1, 10]],
+    "gaehnen": [[1, 6], [2, 20], [1, 6]],
+    "umdrehen": [[1, 8], [2, 40], [1, 8]]
+  }
+}

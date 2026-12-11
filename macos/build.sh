@@ -20,7 +20,10 @@ if ! "$PY" -m PyInstaller --version >/dev/null 2>&1; then
   "$PY" -m pip install pyinstaller
 fi
 
-# Programm-Icon (schwarze Katze) aus den Sprites erzeugen, nur Standardbibliothek.
+# Figuren aus art/<figur>/ (Bildstreifen + figur.json) umwandeln - bricht bei Fehlern im Bild ab.
+"$PY" ../tools/convert_sheet.py --all
+# Uebersicht der moeglichen Posen (art/moegliche_posen.svg) und Programm-Icon neu erzeugen.
+"$PY" ../tools/make_overview.py
 "$PY" ../tools/make_icon.py
 
 WORK="${TMPDIR:-/tmp}/miezi-build"

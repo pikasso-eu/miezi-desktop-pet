@@ -11,7 +11,10 @@ if errorlevel 1 (
     python -m pip install --user pyinstaller || exit /b 1
 )
  
-rem Programm-Icon (schwarze Katze) aus den Sprites erzeugen, nur Standardbibliothek.
+rem Figuren aus art\<figur>\ (Bildstreifen + figur.json) umwandeln - bricht bei Fehlern im Bild ab.
+python "%~dp0..\tools\convert_sheet.py" --all || exit /b 1
+rem Uebersicht der moeglichen Posen (art\moegliche_posen.svg) und Programm-Icon neu erzeugen.
+python "%~dp0..\tools\make_overview.py" || exit /b 1
 python "%~dp0..\tools\make_icon.py" || exit /b 1
  
 rem Zwischendateien nach %TEMP%, die fertige EXE direkt in diesen Ordner.

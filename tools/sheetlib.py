@@ -15,8 +15,26 @@ import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITE_DIR = os.path.join(ROOT, "common", "sprites")
+ART_DIR = os.path.join(ROOT, "art")
 CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!$%&()*+,-/:;<=>?@[]^_|~"
 MAX_COLORS = 80
+FIGURE_JSON = "figur.json"  # art/<id>/figur.json macht einen Ordner zur Figur
+
+# Bilddateien eines Figuren-Ordners (art/<id>/<datei>.png), in der Reihenfolge der Uebersicht:
+# (Datei, Pflicht, min. Bilder, max. Bilder, Name, Bedeutung). Ein Bildstreifen enthaelt die
+# Bilder einer Pose nebeneinander, jedes genau "cell" gross; fx_* sind je ein freies Bild.
+POSES = [
+    ("walk", True, 4, 8, "Laufen", "Laufzyklus, läuft als Schleife"),
+    ("sit", True, 1, 3, "Sitzen", "mehrere Bilder: schaut mal hierhin, mal dorthin"),
+    ("blink", False, 1, 1, "Blinzeln", "Augen zu; ohne Datei wird nicht geblinzelt"),
+    ("sleep", True, 1, 2, "Schlafen", "zwei Bilder im Wechsel = Atmen"),
+    ("jump", False, 1, 3, "Springen", "Absprung, Flug, Landung; ohne Datei ein Laufbild"),
+    ("drag", False, 1, 2, "Tragen", "beim Herumziehen mit der Maus; ohne Datei ein Laufbild"),
+    ("fx_heart", True, 1, 1, "Herz", "erscheint beim Streicheln über dem Kopf"),
+    ("fx_z", True, 1, 1, "Zzz", "erscheint beim Schlafen über dem Kopf"),
+    ("extra_*", False, 1, 6, "Einlage", "beim Sitzen, z.B. Putzen oder Gähnen; beliebig viele Dateien"),
+]
+FEET_POSES = ("walk", "sit", "blink", "sleep")  # hier gehoeren die Fuesse auf die Unterkante
 
 
 # --------------------------------------------------------------------------- PNG

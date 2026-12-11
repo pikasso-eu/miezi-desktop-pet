@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-08 (15)
+- Neues Format für Figuren: ein Ordner `art/<figur>/` mit einer PNG-Datei pro
+  Pose (`walk.png`, `sit.png`, …, `fx_heart.png`, `extra_<name>.png`, alle
+  Bilder in einer Reihe) und `figur.json`. Lässt sich direkt in Piskel als
+  Spritesheet öffnen und speichern, kein vergrößertes 4×4-Raster mehr.
+  Quelle der schwarzen Katze ist jetzt `art/schwarz/`; `common/sprites/schwarz.py`
+  ist daraus pixelgleich neu erzeugt (nur die Kopfzeile ändert sich).
+- `tools/convert_sheet.py` neu: liest Figuren-Ordner (`art/schwarz`, `--all`),
+  `--check` prüft nur. Meldet alle Probleme auf einmal mit Datei und
+  Bildnummer: falsche Höhe/Breite, leere Bilder, fehlende Pflichtdateien,
+  Magenta, Einlagen-Ablauf mit nicht vorhandenen Bildern (FEHLER, Abbruch);
+  halbdurchsichtige Pixel, unbekannte Dateinamen, schwebende Füße, ungewöhnliche
+  Bildanzahl (Hinweis). Das alte Ein-Bild-Sheet geht weiter und warnt jetzt
+  bei Pixeln außerhalb des Rasters.
+- Pflicht/optional und Bildanzahl stehen an einer Stelle (`POSES` in
+  `tools/sheetlib.py`); daraus zeichnet `tools/make_overview.py` die Übersicht
+  `art/moegliche_posen.svg`, die im README eingebunden ist.
+- `tools/make_strips.py`: zerlegt eine fertige Figur in Bildstreifen
+  (Startpunkt für neue Tiere).
+- `windows\build.cmd` und `macos/build.sh` wandeln vor dem Bauen alle Figuren
+  um und zeichnen Übersicht und Icon neu; ein FEHLER bricht den Build ab.
+- Archiviert: KI-Bild nach `art/archiv/`, `convert_black_cat.py` nach
+  `tools/archiv/` (schreibt nur noch dorthin). Entfernt: `art/vorlage_katze.png`,
+  `.json`, `_raster.png` und `tools/make_template.py`.
+- README: neuer Abschnitt „Figuren malen“ mit Piskel-Anleitung am Beispiel der
+  schwarzen Katze; CONTRIBUTING und PR-Vorlage angepasst.
+
 ## 2026-12-08 (14)
 - Schwarze Katze nachbearbeitet: „Putzen“, Bild 2 hat jetzt einen Schwanz.
   Quelle ist ab jetzt `art/vorlage_katze.png`;

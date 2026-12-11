@@ -50,17 +50,19 @@ ein Issue und diskutiert das Anliegen dort.
 2. Klein halten: ein PR = ein Thema. Lieber zwei kleine als ein großer.
 3. Testen und im PR angeben, **wo** getestet wurde:
    `python windows\miezi.py` bzw. `python3 macos/miezi_mac.py`.
-   Neue Tiere mit `tools/convert_sheet.py` umwandeln und mit
-   `--preview` prüfen.
+   Neue Tiere als Ordner `art/<figur>/` anlegen, mit
+   `tools/convert_sheet.py` umwandeln und mit `--preview` prüfen.
 4. PR beschreiben: **was** und **warum** (nicht jede Zeile „wie“),
    Issue verlinken (`Closes #123`), Checkliste im PR-Template ausfüllen.
 
 ## Spielregeln für Grafiken (Kurzfassung)
 
-PNG mit Transparenz, harte Kanten (Pixel ganz deckend oder ganz
-durchsichtig), festes Raster, eine Zeile pro Animation, Tier schaut nach
-rechts, Füße auf der Zellunterkante. Details im
-[README](README.md#neues-tier-einbinden).
+Ein Ordner `art/<figur>/` mit einer PNG-Datei pro Pose (alle Bilder
+gleich groß, nebeneinander in einer Reihe) und `figur.json`. PNG mit
+Transparenz, harte Kanten (Pixel ganz deckend oder ganz durchsichtig),
+Tier schaut nach rechts, Füße auf der Unterkante. Details und Beispiel
+(die schwarze Katze) im [README](README.md#figuren-malen);
+`python tools/convert_sheet.py art/<figur> --check` prüft alles.
 Die Dateien unter `common/sprites/` werden von den Werkzeugen erzeugt und
 nicht von Hand editiert.
 

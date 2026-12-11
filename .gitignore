@@ -14,3 +14,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Ausgabe des archivierten KI-Konverters (tools/archiv/convert_black_cat.py)
+tools/archiv/schwarz.py

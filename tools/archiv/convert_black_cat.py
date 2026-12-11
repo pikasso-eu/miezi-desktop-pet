@@ -1,6 +1,11 @@
-"""Erzeugt common/sprites/schwarz.py aus dem KI-generierten Sheet der schwarzen Katze.
+"""ARCHIV - so entstand die schwarze Katze urspruenglich aus dem KI-generierten Sheet.
 
-Aufruf (im Projektordner):  python tools/convert_black_cat.py [art/schwarze_katze_ki_sheet.png]
+Heute ist art/schwarz/ (Bildstreifen + figur.json) die Quelle der schwarzen Katze, umgewandelt
+mit tools/convert_sheet.py. Dieses Skript schreibt deshalb nur noch nach tools/archiv/schwarz.py
+und laesst common/sprites/ in Ruhe. Es bleibt als Muster fuer einen eigenen Konverter, falls
+man ein KI-Bild ohne exaktes Raster nicht von Hand aufraeumen will.
+
+Aufruf (im Projektordner):  python tools/archiv/convert_black_cat.py [art/archiv/schwarze_katze_ki_sheet.png]
 
 Sonderfall-Konverter: Das KI-Sheet hat kein exaktes Raster (die "Pixel" sind ca. 3,1 px
 gross und leicht ungleichmaessig) und die Bilder liegen frei verteilt, darum stehen die
@@ -10,19 +15,16 @@ tools/convert_sheet.py nehmen (siehe README).
 Ablauf: gemeinsames Pixelraster schaetzen -> jedes Bild auf das Raster herunterrechnen
 (harte Alpha-Kante) -> am Kopf ausrichten, Fuesse unten -> Silhouetten-Rand aufhellen ->
 Farben reduzieren. Zwei Saetze: "hi" (volle Aufloesung) und "lo" (halbe, fuer "Klein").
-
-ACHTUNG: Seit 2026-12-08 ist art/vorlage_katze.png die Quelle der schwarzen Katze (dort
-nachbearbeitet, umgewandelt mit tools/convert_sheet.py). Dieses Skript wuerde schwarz.py
-wieder aus dem urspruenglichen KI-Sheet erzeugen und die Nachbearbeitung ueberschreiben.
 """
 import math
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))  # sheetlib liegt in tools/
 import sheetlib as sl
 
-DEFAULT_SHEET = os.path.join(sl.ROOT, "art", "schwarze_katze_ki_sheet.png")
+DEFAULT_SHEET = os.path.join(sl.ROOT, "art", "archiv", "schwarze_katze_ki_sheet.png")
 
 # name, x0, x1, y0, y1 (Sheet-Pixel), Groessenfaktor (die Zusatzbilder sind kleiner gemalt)
 BOXES = [
@@ -147,7 +149,7 @@ def main():
         s = build_set(px, period * mult, edges)
         print(f"{set_name}: {s['W']}x{s['BODY_H']} (+{s['FX_H']} Effektzeilen), {len(s['PALETTE'])} Farben")
         sets[set_name] = s
-    sl.write_module("schwarz", "tools/convert_black_cat.py", CHARACTER, sets)
+    sl.write_module("schwarz", "tools/archiv/convert_black_cat.py", CHARACTER, sets, out_dir=HERE)
 
 
 if __name__ == "__main__":

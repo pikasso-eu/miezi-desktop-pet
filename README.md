@@ -50,35 +50,32 @@ macos/
   miezi_mac.py       die App für macOS (Quartz für Fenster, LaunchAgent für Autostart)
   build.sh + Miezi.spec  baut macos/dist/Miezi.app (ohne Dock-Symbol)
 tools/               Werkzeuge, die Sprites erzeugen (laufen nur beim Entwickeln)
-  convert_sheet.py   Sheet nach Vorlage -> Figur   (neue Tiere und die schwarze Katze)
-  make_template.py   zeichnet die Vorlage aus der schwarzen Katze neu (überschreibt das Sheet!)
-  convert_black_cat.py  früherer Weg: KI-Sheet -> schwarze Katze (überschreibt die Nachbearbeitung)
-  gen_cat_sprites.py    orange Katze aus Grundformen
-  make_icon.py          Programm-Icons aus der Sitzpose der schwarzen Katze
-  sheetlib.py        gemeinsame Helfer (PNG lesen/schreiben, Farben, Figuren-Verzeichnis)
+  convert_sheet.py   Figuren-Ordner art/<figur>/ -> common/sprites/<figur>.py (prüft und meldet Fehler)
+  make_overview.py   zeichnet art/moegliche_posen.svg (Übersicht aller Posen)
+  make_strips.py     umgekehrt: vorhandene Figur -> Bildstreifen in art/<figur>/ (Startpunkt für neue Tiere)
+  gen_cat_sprites.py orange Katze aus Grundformen
+  make_icon.py       Programm-Icons aus der Sitzpose der schwarzen Katze
+  sheetlib.py        gemeinsame Helfer (PNG lesen/schreiben, Farben, Posen-Liste, Figuren-Verzeichnis)
+  archiv/            convert_black_cat.py – so entstand die Katze einmal aus dem KI-Bild (nur noch Muster)
 art/
-  vorlage_katze.png        Quelle der schwarzen Katze und Beispiel-Sheet – so soll ein Sheet aussehen
-  vorlage_katze.json       Beschreibung dazu
-  vorlage_katze_raster.png dieselbe Vorlage mit sichtbaren Zellen (nur zum Anschauen)
-  schwarze_katze_ki_sheet.png  Original-KI-Bild der schwarzen Katze
+  schwarz/           Quelle der schwarzen Katze: ein PNG-Streifen pro Pose + figur.json
+  moegliche_posen.svg  Übersicht: welche Posen es gibt, Pflicht/optional, wie viele Bilder
+  archiv/            schwarze_katze_ki_sheet.png – das ursprüngliche KI-Bild
   miezi.ico / miezi.icns   Programm-Icons für EXE und App (von tools/make_icon.py erzeugt)
 ```
 
 So hängt es zusammen:
 
 ```
-art/<tier>.png + .json ──tools/convert_sheet.py──▶ common/sprites/<tier>.py ──▶ App / EXE
+art/<figur>/*.png + figur.json ──tools/convert_sheet.py──▶ common/sprites/<figur>.py ──▶ App / EXE
 ```
 
-**Schwarze Katze ändern:** `art/vorlage_katze.png` bearbeiten (im 4×4-Raster, ein
-Sprite-Pixel = 4×4 Bildpunkte), dann
+`windows\build.cmd` bzw. `macos/build.sh` erledigen alles in einem Schritt: Figuren
+umwandeln (bei Fehlern im Bild bricht der Build ab), Übersicht und Programm-Icon neu
+zeichnen, EXE/App bauen. Wie man eine Figur ändert oder neu anlegt, steht unten unter
+[Figuren malen](#figuren-malen).
 
-```
-python tools\convert_sheet.py art\vorlage_katze.png schwarz
-windows\build.cmd            # erzeugt dabei auch die Icons neu (tools\make_icon.py)
-```
-
-Das Programm-Icon zeigt das erste Sitzbild (Zeile `sit`, Bild 1); eine andere Pose:
+Das Programm-Icon zeigt das erste Sitzbild (`sit.png`, Bild 1); eine andere Pose:
 `python tools\make_icon.py --frame putzen2`.
 
 Die App braucht zur Laufzeit nur `common/` und ihren Plattformordner – keine PNGs.
@@ -127,112 +124,143 @@ zeigen beim ersten Start einen Warnhinweis (Windows: „Weitere Informationen �
 Trotzdem ausführen“, macOS: Rechtsklick → Öffnen). Das ist bei Projekten
 ohne Zertifikat normal und im Release-Text dokumentiert.
 
-## Neues Tier einbinden
+## Figuren malen
 
-### 1. Sheet malen (oder generieren und aufräumen)
+Jede Figur ist ein Ordner in `art/`. Darin liegt **pro Pose eine PNG-Datei** mit allen
+Bildern dieser Pose nebeneinander in **einer** Reihe, jedes Bild genau gleich groß. Dazu
+kommt `figur.json` mit Name, Bildgröße und dem Ablauf der Einlagen. Das Beispiel ist die
+schwarze Katze in [`art/schwarz/`](art/schwarz):
 
-Am einfachsten `art/vorlage_katze.png` als Ausgangspunkt nehmen
-(`art/vorlage_katze_raster.png` zeigt die Zellen). Regeln:
+![Mögliche Posen – am Beispiel der schwarzen Katze](art/moegliche_posen.svg)
 
-- **PNG mit Transparenz** (RGBA), Hintergrund komplett durchsichtig.
-- **Harte Kanten**: jedes Pixel ganz deckend oder ganz durchsichtig – keine weichen Ränder,
-  kein Schatten, kein Leuchten (das Fenster kann unter Windows nur „ganz oder gar nicht“).
-  Halbtransparentes wird ab Deckkraft 128 (einstellbar: `alpha_min`) als deckend gezählt.
-- **Festes Raster**: alle Zellen gleich groß, ohne Abstand (oder mit `gap`), oben links beginnend.
-  **Eine Zeile pro Animation**, Bilder von links nach rechts.
-- **Gleicher Maßstab** in allen Bildern, Tier **schaut nach rechts** (die App spiegelt selbst),
-  **Füße auf der Zellunterkante**, Kopf in allen Laufbildern an derselben Stelle (sonst wackelt es).
-- **Größe**: Zelle z.B. 40–64 Sprite-Pixel breit. Darf zum Bearbeiten vergrößert sein
-  (`pixel`: 4 heißt, ein Sprite-Pixel ist 4×4 Bildpunkte im Sheet) – aber exakt ganzzahlig.
+Die Übersicht wird beim Bauen aus derselben Liste erzeugt, nach der auch geprüft wird
+(`POSES` in `tools/sheetlib.py`). Was dort steht, gilt:
+
+| Datei | Pflicht | Bilder | wofür |
+|---|---|---|---|
+| `walk.png` | ja | 4–8 | Laufzyklus, läuft als Schleife |
+| `sit.png` | ja | 1–3 | Sitzen; mehrere Bilder = schaut mal hierhin, mal dorthin |
+| `blink.png` | – | 1 | Augen zu; ohne Datei wird nicht geblinzelt |
+| `sleep.png` | ja | 1–2 | Schlafen; zwei Bilder im Wechsel = Atmen |
+| `jump.png` | – | 1–3 | Hinhüpfen: Absprung, Flug, Landung; ohne Datei ein Laufbild |
+| `drag.png` | – | 1–2 | beim Herumziehen mit der Maus; ohne Datei ein Laufbild |
+| `fx_heart.png` | ja | 1 | Herz beim Streicheln, erscheint über dem Kopf |
+| `fx_z.png` | ja | 1 | Zzz beim Schlafen, erscheint über dem Kopf |
+| `extra_<name>.png` | – | 1–6 | Einlagen beim Sitzen (Putzen, Gähnen …), beliebig viele Dateien |
+
+`fx_heart.png` und `fx_z.png` sind einzelne kleine Bilder in beliebiger Größe; die
+leeren Ränder werden abgeschnitten.
+
+**Regeln** – die Prüfung meldet jeden Verstoß mit Dateiname und Bildnummer:
+
+- **Größe**: jede Datei genau so hoch wie ein Bild (`cell` in `figur.json`, bei der
+  schwarzen Katze 62 × 47) und eine ganze Zahl von Bildern breit (`walk.png` mit 6
+  Bildern = 372 × 47). Die Bildgröße nicht ändern, nur innerhalb malen.
+- **Hintergrund durchsichtig, harte Kanten**: jedes Pixel ganz deckend oder ganz
+  durchsichtig, kein Schatten, kein Leuchten. Halbdurchsichtiges zählt ab Deckkraft 128
+  als deckend (Hinweis in der Prüfung).
+- **Kein Magenta** (`#ff00ff`): diese Farbe macht unter Windows das Fenster durchsichtig.
+- Die Figur **schaut nach rechts** (die App spiegelt selbst), **Füße auf der
+  Unterkante** (bei `walk`, `sit`, `blink`, `sleep` gibt es sonst einen Hinweis), Kopf in
+  allen Laufbildern an derselben Stelle (sonst wackelt er).
 - Höchstens ca. 80 Farben (mehr wird automatisch reduziert).
 
-Zeilen (Reihenfolge frei, Name steht in der JSON):
+### Eine Pose ändern – mit Piskel
 
-| `anim` | Bilder | Pflicht | wofür |
-|---|---|---|---|
-| `walk` | 4–8 | ja | Laufzyklus (Schleife) |
-| `sit` | 1–3 | ja | Sitzen; mehrere = schaut mal hierhin, mal dorthin |
-| `blink` | 1 | – | Augen zu (sonst wird nicht geblinzelt) |
-| `sleep` | 1–2 | ja | Schlafen (2 Bilder = Atmen) |
-| `jump` | 1–3 | – | Hinhüpfen: Absprung, Flug, Landung (sonst Laufbild) |
-| `drag` | 1–2 | – | beim Herumziehen (sonst Laufbild) |
-| `fx` | `heart`, `z` | ja | Herz beim Streicheln, Zzz beim Schlafen (unten links in die Zelle) |
-| `extra` | 1–6 | – | Einlagen beim Sitzen (Putzen, Gähnen …), beliebig viele Zeilen |
+Beispiel: der Schwanz beim Putzen der schwarzen Katze. Jeder Pixel-Editor geht
+(Aseprite, LibreSprite, GIMP …); hier der Weg mit dem kostenlosen
+[Piskel](https://www.piskelapp.com) im Browser:
 
-Fehlt `jump`/`drag`/`blink`, nimmt die App ein Lauf- bzw. Sitzbild.
+1. **Öffnen**: auf piskelapp.com **Create Sprite**, rechts **Import** (Ordner-Symbol) →
+   *Import From Picture* → **Browse images** → `art/schwarz/extra_putzen.png`.
+2. Im Dialog **Import as spritesheet** wählen, *Frame size* **62** × **47**, *Offset* 0 × 0
+   → **next** → *Replace your sprite* → **Replace**. Links stehen jetzt die einzelnen
+   Bilder als Frames, jedes genau so groß wie ein Bild der Figur.
+3. **Malen.** Die Leinwand nicht vergrößern oder verkleinern. Neue Bilder einer Pose
+   als neuen Frame anlegen.
+4. **Speichern**: rechts **Export** → Reiter **PNG** → *Scale* auf **1** lassen,
+   *Columns* = Anzahl der Frames (dann ist *Rows* = 1, alle Bilder in einer Reihe) →
+   unter *Spritesheet file export* **Download**.
+5. Die heruntergeladene Datei als `art/schwarz/extra_putzen.png` speichern (alte
+   Datei ersetzen, Name genau so).
+6. **Bauen**: `windows\build.cmd` (macOS: `macos/build.sh`). Fertig.
 
-### 2. JSON daneben legen (`art/<tier>.json`)
+Vorher nur prüfen und ansehen, ohne zu bauen:
+
+```
+python tools\convert_sheet.py art\schwarz --check     # meldet Fehler und Hinweise, schreibt nichts
+python tools\convert_sheet.py art\schwarz             # schreibt common\sprites\schwarz.py
+python windows\miezi.py --preview vorschau.png schwarz mittel
+python windows\miezi.py                               # ausprobieren
+```
+
+### Neues Tier anlegen
+
+1. Den Ordner `art/schwarz/` kopieren, z.B. nach `art/graue_katze/`. Der Ordnername
+   ist die interne Kennung (Kleinbuchstaben, Ziffern, `_`).
+2. In `figur.json` mindestens `name` ändern, bei anderer Bildgröße auch `cell`.
+3. Die Bilder übermalen wie oben. Optionale Posen, die das Tier nicht haben soll,
+   einfach löschen; neue Einlagen als `extra_<name>.png` dazulegen.
+4. `windows\build.cmd`. Der Konverter schreibt `common/sprites/graue_katze.py` und trägt
+   die Figur in `common/sprites/__init__.py` ein, danach steht sie im Menü „Figur“. Code
+   muss nicht angepasst werden. Zum Entfernen Ordner und `.py` löschen und
+   `python tools\sheetlib.py` aufrufen.
+
+Soll eine andere fertige Figur der Ausgangspunkt sein, zerlegt
+`python tools\make_strips.py orange --out art\rote_katze` sie in Bildstreifen für einen
+neuen Ordner (danach `name` in `figur.json` ändern). Nicht nach `art\orange` schreiben:
+die orange Katze entsteht aus `tools/gen_cat_sprites.py`, ein Ordner gleichen Namens
+würde sie beim Bauen ersetzen.
+
+`figur.json` der schwarzen Katze:
 
 ```json
 {
-  "name": "Graue Katze",
+  "name": "Schwarze Katze",
+  "order": 1,
   "cell": [62, 47],
-  "pixel": 4,
-  "order": 10,
   "walk_ticks": 3,
   "sizes": {"klein": 1, "mittel": 1, "gross": 2},
   "small_from_half": true,
-  "rim": null,
-  "rows": [
-    {"anim": "walk", "frames": 6},
-    {"anim": "sit", "frames": 2},
-    {"anim": "blink", "frames": 1},
-    {"anim": "sleep", "frames": 2},
-    {"anim": "jump", "frames": 3},
-    {"anim": "drag", "frames": 2},
-    {"anim": "fx", "frames": ["heart", "z"]},
-    {"anim": "extra", "name": "putzen", "frames": 2, "seq": [[1, 10], [2, 6], [1, 10]]}
-  ]
+  "rim": "#5a5363",
+  "hop": "sit1",
+  "extras": {
+    "putzen": [[1, 10], [2, 6], [1, 4], [2, 6], [1, 4], [2, 6], [1, 10]],
+    "strecken": [[1, 12], [2, 30], [1, 10]],
+    "gaehnen": [[1, 6], [2, 20], [1, 6]],
+    "umdrehen": [[1, 8], [2, 40], [1, 8]]
+  }
 }
 ```
 
 | Feld | Bedeutung |
 |---|---|
-| `name` | Anzeigename im Menü „Figur“ |
-| `cell` | Zellgröße in Sprite-Pixeln [Breite, Höhe] |
-| `pixel` | Sheet-Bildpunkte pro Sprite-Pixel (1 = Sheet ist schon in Originalgröße) |
-| `gap` | optional: Abstand zwischen Zellen in Sheet-Bildpunkten (Standard 0) |
-| `order` | Reihenfolge im Menü (kleiner = weiter oben) |
-| `walk_ticks` | Tempo des Laufzyklus: Bildwechsel alle n × 50 ms |
-| `sizes` | Vergrößerung für Klein/Mittel/Groß (bei 100 % Windows-Skalierung) |
+| `name` | Anzeigename im Menü „Figur“ (Pflicht) |
+| `cell` | Größe eines Bildes in Pixeln [Breite, Höhe] (Pflicht) |
+| `order` | Reihenfolge im Menü (kleiner = weiter oben, Standard 50) |
+| `walk_ticks` | Tempo des Laufzyklus: Bildwechsel alle n × 50 ms (Standard 2) |
+| `sizes` | Vergrößerung für Klein/Mittel/Groß bei 100 % Windows-Skalierung |
 | `small_from_half` | `true`: „Klein“ bekommt eine eigene halbe Auflösung statt Vergrößerung 1 |
 | `rim` | optional: Farbe wie `"#5a5363"` für den äußersten Rand – hilft dunklen Tieren auf dunklem Grund |
-| `hop` | optional: Bild für den Hüpfer beim Streicheln (Standard: erstes Sitzbild) |
-| `rows[].seq` | nur bei `extra`: Ablauf als [Bildnummer, Dauer in 50-ms-Takten] |
+| `hop` | optional: Bild für den Hüpfer beim Streicheln, als Pose + Nummer (Standard `sit1`) |
+| `extras` | Ablauf jeder Einlage als [Bildnummer, Dauer in 50-ms-Takten]; ohne Eintrag jedes Bild einmal 10 Takte |
+| `alpha_min` | optional: ab welcher Deckkraft (0–255) ein Pixel zählt (Standard 128) |
 
-Die Laufgeschwindigkeit ergibt sich aus der Körperbreite (1/40 pro Takt), muss also nicht
-eingestellt werden.
+Die Laufgeschwindigkeit ergibt sich aus der Körperbreite, muss also nicht eingestellt
+werden.
 
-### 3. Umwandeln, prüfen, bauen
+### Tipps für KI-generierte Bilder
 
-```
-python tools\convert_sheet.py art\graue_katze.png graue_katze
-python windows\miezi.py --preview vorschau.png graue_katze
-windows\build.cmd
-```
+KI-Bilder sehen wie Pixel-Art aus, haben aber fast nie ein exaktes Raster: die Bilder
+liegen frei verteilt, oft mit Schein-Effekten, Beschriftung und leicht unterschiedlichen
+Größen. In Piskel aufräumen: als einzelnes Bild importieren, auf die echte Pixelgröße
+verkleinern, jede Pose in die Bildgröße der Figur schieben, Ränder hart machen, Effekte
+und Text entfernen. Wie die schwarze Katze aus ihrem KI-Bild
+(`art/archiv/schwarze_katze_ki_sheet.png`) automatisch entstand, zeigt
+`tools/archiv/convert_black_cat.py` – ein Muster für einen eigenen Konverter.
 
-(Auf dem Mac entsprechend `python3 tools/convert_sheet.py …`,
-`macos/miezi_mac.py --preview …` und `macos/build.sh`.)
-
-Der Konverter schreibt `common/sprites/graue_katze.py` und trägt die Figur automatisch in
-`common/sprites/__init__.py` ein. Danach steht sie im Menü „Figur“. Code muss nicht angepasst
-werden. Zum Entfernen die Datei löschen und `python tools\sheetlib.py` aufrufen.
-
-### Tipps für KI-generierte Sheets
-
-KI-Bilder sehen wie Pixel-Art aus, haben aber fast nie ein exaktes Raster, die Bilder liegen
-frei verteilt, oft mit Schein-Effekten, Beschriftung und leicht unterschiedlichen Größen.
-Zwei Wege:
-
-1. **Aufräumen** in einem Pixel-Editor (Aseprite, LibreSprite, Piskel): auf die echte
-   Pixelgröße verkleinern (nächster Nachbar), Bilder ins Raster der Vorlage schieben,
-   Ränder hart machen, Effekte und Text entfernen. Danach `convert_sheet.py`.
-2. **Eigener Konverter** nach dem Muster von `tools/convert_black_cat.py`: der schätzt das
-   Pixelraster, schneidet feste Bereiche aus, richtet am Kopf aus und gleicht Größen an.
-   Lohnt sich, wenn man das Sheet nicht von Hand bearbeiten will.
-
-Im Prompt hilft: „transparenter Hintergrund, keine Beschriftung, kein Leuchten, festes Raster
-mit gleich großen Zellen, Katze schaut nach rechts, Füße auf der Zellunterkante“.
+Im Prompt hilft: „transparenter Hintergrund, keine Beschriftung, kein Leuchten, festes
+Raster mit gleich großen Zellen, Tier schaut nach rechts, Füße auf der Zellunterkante“.
 
 ## Mitwirken
 

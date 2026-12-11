@@ -1,4 +1,4 @@
-"""Figur "Schwarze Katze" - automatisch erzeugt von tools/convert_sheet.py aus vorlage_katze.png, nicht von Hand bearbeiten."""
+"""Figur "Schwarze Katze" - automatisch erzeugt von tools/convert_sheet.py aus art/schwarz/, nicht von Hand bearbeiten."""
 
 CHARACTER = {'label': 'Schwarze Katze',
  'order': 1,
