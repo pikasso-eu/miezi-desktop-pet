@@ -2,8 +2,8 @@
 
 ## 2026-12-12 (20)
 - **Doku zeigt, wer läuft**: `docs/figuren.gif` (alle drei Figuren laufen, sitzen mit
-  wippendem Herz, schlafen mit steigendem Zzz – 3,2-s-Schleife aus den echten Sprite-
-  frames, `tools/make_anim.py`) und das Standbild `docs/figuren.png`
+  wippendem Herz, schlafen mit steigendem Zzz – Schleife aus den echten Sprite-
+  frames, `tools/make_anim.py`, Tempo ein Viertel = 12,8-s-Schleife) und das Standbild `docs/figuren.png`
   (`tools/make_showcase.py`) eröffnen die README; Einleitung, Fellfarben-Absatz und
   Ordnerbaum nennen den Esel jetzt selbstverständlich mit.
 

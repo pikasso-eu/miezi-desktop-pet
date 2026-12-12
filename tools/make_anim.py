@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Erzeugt docs/figuren.gif: die drei Figuren laufen, sitzen, schlafen (echte Frames).
 
-Ablauf in einer Endlosschleife (10 Bilder/s): 12 Bilder laufen, 8 Bilder sitzen
+Ablauf in einer Endlosschleife (2,5 Bilder/s = ein Viertel des Tempos): 12 Bilder laufen, 8 Bilder sitzen
 ( Herz wippt, Blick wechselt ), 12 Bilder schlafen ( atmen, Zzz steigen ).
 Braucht ffmpeg fuer die Farbpaletten-Erzeugung.
 Aufruf im Projektordner:  python tools/make_anim.py
@@ -104,11 +104,11 @@ for f in range(N):
 print("Frames gerendert:", N)
 
 pal = "/tmp/figuren-pal.png"
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "10",
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "2.5",
                 "-i", TMP + "/f%03d.png", "-vf", "palettegen=stats_mode=diff", pal], check=True)
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "10",
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "2.5",
                 "-i", TMP + "/f%03d.png", "-i", pal,
                 "-lavfi", "paletteuse=dither=bayer:bayer_scale=4", "-loop", "0",
                 "docs/figuren.gif"], check=True)
 kb = os.path.getsize("docs/figuren.gif") // 1024
-print("docs/figuren.gif", kb, "KB,", N, "Bilder = 3,2 s Schleife")
+print("docs/figuren.gif", kb, "KB,", N, "Bilder = 12,8 s Schleife")
