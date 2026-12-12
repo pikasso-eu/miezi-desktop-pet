@@ -1,10 +1,24 @@
 # Miezi – Desktop-Pet
 
-Eine kleine Pixel-Katze, die oben auf dem Browser-Fenster (Windows: Edge, macOS:
-Safari/Chrome/Edge) oder auf der Taskleiste eines Monitors herumläuft, sich putzt,
-schläft und sich streicheln lässt.
+Eine kleine Pixel-Katze – und inzwischen auch ein Esel –, die oben auf dem
+Browser-Fenster (Windows: Edge, macOS: Safari/Chrome/Edge) oder auf der Taskleiste
+eines Monitors herumläuft, sich putzt, schläft und sich streicheln lässt.
 Python + tkinter. Läuft unter **Windows** und **macOS** (macOS braucht zusätzlich
 pyobjc für Fenstererkennung und Rendering, siehe [macos/README.md](macos/README.md)).
+
+## Figuren
+
+![Schwarze Katze, orange Katze und Esel – je eine Lauf-, Sitz- und Schlafpose](docs/figuren.png)
+
+| Figur | Quelle | Besonderes |
+|---|---|---|
+| **Schwarze Katze** | `art/schwarz/` | Standardfigur; gelbe Augen, rosa Innenohren |
+| **Orange Katze** | `art/orange/` | aus Grundformen erzeugt (`tools/gen_cat_sprites.py`) |
+| **Esel** | `art/esel/` | KI-gearbeiteter Pixelart-Satz; vier Einlagen: Gähnen, Putzen, Strecken, Umdrehen |
+
+Alle Figuren kennen die Posen aus der Übersicht
+[art/moegliche_posen.svg](art/moegliche_posen.svg) – Laufen, Sitzen, Schlafen, Blinzeln,
+Hüpfen, Tragen, Herz und Zzz. Umgeschaltet wird im Rechtsklick-Menü unter **Figur**.
 
 ## Bedienung
 
@@ -18,8 +32,9 @@ pyobjc für Fenstererkennung und Rendering, siehe [macos/README.md](macos/README
 Unter **Farbe** gibt es feste Fellfarben (Original, Grau, Rot, Creme, Weiß, Blaugrau,
 Braun) und „Eigene Farbe …“ mit Farbwähler. Augen, Nase, Herz und Zzz behalten ihre
 Farbe. Umfärben lassen sich Figuren mit benannten Fellfarben (`"fur"` im
-`CHARACTER`, z. B. die orange Katze) und überwiegend dunkle Figuren wie die schwarze
-Katze; bei anderen ist der Menüpunkt ausgegraut.
+`CHARACTER`, z. B. die orange Katze), überwiegend dunkle Figuren wie die schwarze
+Katze – und Figuren mit `"fur": "auto"`, bei denen der Konverter die Felltöne selbst
+erkennt (so beim Esel). Nur Figuren ohne erkennbares Fell wäre der Menüpunkt ausgegraut.
 
 Im Browser-Modus läuft sie auf der Oberkante des vordersten Browser-Fensters (bei
 maximiertem Fenster in der Tab-Leiste, die Fensterknöpfe bleiben frei). Unter Windows
@@ -55,14 +70,21 @@ tools/               Werkzeuge, die Sprites erzeugen (laufen nur beim Entwickeln
   make_overview.py   zeichnet art/moegliche_posen.svg (Übersicht aller Posen)
   make_strips.py     umgekehrt: vorhandene Figur -> Bildstreifen in art/<figur>/ (Startpunkt für neue Tiere)
   gen_cat_sprites.py orange Katze aus Grundformen
+  extract_sheet.py   Bildblatt (Zeilen = Posen) -> Streifen für art/<figur>/
+  pixelize.py        ein KI-Bild -> Pixelraster in Zellengröße
+  comfy_run.py       ComfyUI (Desktop) über die API ansteuern
+  workflows/         SDXL-Design-Workflows für Figuren-Studien
   make_icon.py       Programm-Icons aus der Sitzpose der schwarzen Katze
   sheetlib.py        gemeinsame Helfer (PNG lesen/schreiben, Farben, Posen-Liste, Figuren-Verzeichnis)
   archiv/            convert_black_cat.py – so entstand die Katze einmal aus dem KI-Bild (nur noch Muster)
 art/
   schwarz/           Quelle der schwarzen Katze: ein PNG-Streifen pro Pose + figur.json
+  orange/            orange Katze – ebenso aufgebaut
+  esel/              Esel – KI-Pixelart-Satz, ebenso aufgebaut
   moegliche_posen.svg  Übersicht: welche Posen es gibt, Pflicht/optional, wie viele Bilder
   archiv/            schwarze_katze_ki_sheet.png – das ursprüngliche KI-Bild
   miezi.ico / miezi.icns   Programm-Icons für EXE und App (von tools/make_icon.py erzeugt)
+docs/                Bilder für die Doku (figuren.png = Vorschau aller drei Figuren)
 ```
 
 So hängt es zusammen:

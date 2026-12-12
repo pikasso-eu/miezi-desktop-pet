@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 (20)
+- **Doku zeigt, wer läuft**: neues `docs/figuren.png` (alle drei Figuren in Lauf-, Sitz-
+  und Schlafpose, erzeugt von `tools/make_showcase.py`) eröffnet die README; Einleitung,
+  Fellfarben-Absatz und Ordnerbaum nennen den Esel jetzt selbstverständlich mit.
+
 ## 2026-12-12 (19)
 - **Esel im Menü „Farbe"**: `figur.json` bekommt `"fur": "auto"` – der Konverter
   erkennt gedeckte Mitteltöne (Sättigung < 0.23, Helligkeit 0.3–0.9) als Fell;
