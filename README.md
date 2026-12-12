@@ -6,6 +6,11 @@ eines Monitors herumläuft, sich putzt, schläft und sich streicheln lässt.
 Python + tkinter. Läuft unter **Windows** und **macOS** (macOS braucht zusätzlich
 pyobjc für Fenstererkennung und Rendering, siehe [macos/README.md](macos/README.md)).
 
+> 🌐 **Alle Projekte von Dirk Varnholt – und damit auch Miezi – stehen auf
+> [pikasso.eu.org](https://pikasso.eu.org/)**. Die Projektseite zu Miezi liegt darunter
+> und ist zusätzlich als Website dieses Repositories eingetragen; im Rechtsklick-Menü der
+> App führt **Info → Projektseite** direkt dahin (daneben **Info → GitHub**).
+
 ## Figuren
 
 ![Schwarze Katze, orange Katze und Esel – laufen, sitzen, schlafen](docs/figuren.gif)
@@ -27,7 +32,7 @@ Hüpfen, Tragen, Herz und Zzz. Umgeschaltet wird im Rechtsklick-Menü unter **Fi
 | Linksklick | streicheln (Herz, kleiner Hüpfer) |
 | Ziehen | hochheben und absetzen – sie hüpft danach zurück auf ihren Platz |
 | Maus in ihrer Nähe | sie schaut den Zeiger an; liegt er eine Weile still neben ihr, läuft sie zu ihm und hüpft am Ziel; bei schnellen Bewegungen über ihr hinweg weicht sie erschrocken aus (abschaltbar: Rechtsklick → **Maus-Jagd**) |
-| Rechtsklick | Menü: Browser-Modus (Windows: Edge; macOS: Safari/Chrome/Edge) oder Monitor, **Figur**, **Farbe**, Größe, Schlafen legen, **Maus-Jagd**, **Autostart**, Beenden |
+| Rechtsklick | Menü: Browser-Modus (Windows: Edge; macOS: Safari/Chrome/Edge) oder Monitor, **Figur**, **Farbe**, Größe, Schlafen legen, **Maus-Jagd**, **Autostart**, **Info** (Projektseite, GitHub), Beenden |
 
 Unter **Farbe** gibt es feste Fellfarben (Original, Grau, Rot, Creme, Weiß, Blaugrau,
 Braun) und „Eigene Farbe …“ mit Farbwähler. Augen, Nase, Herz und Zzz behalten ihre
@@ -58,6 +63,7 @@ Safari-Fenster läuft sie sichtbar in der Tab-Leiste. Details und die Technik st
 ```
 common/              plattformunabhängig (Windows und macOS)
   characters.py      Figuren laden, Einzelbilder zusammensetzen (Spiegeln, Herz, Zzz)
+  links.py           Adressen von Projektseite und GitHub + „im Browser öffnen" fürs Menü
   sprites/           eine Datei pro Figur (erzeugt von tools/), __init__.py = Verzeichnis
 windows/
   miezi.py           die App für Windows (Fenster, Edge-Erkennung, Autostart über Win32)

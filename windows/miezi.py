@@ -24,6 +24,7 @@ from tkinter import colorchooser
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 from characters import CHARACTERS, COLORS, KEY, can_recolor, compose, grid_to_photo, recolor  # noqa: E402
 from hunt import MouseHunt  # noqa: E402
+from links import GITHUB_URL, WEB_URL, open_url  # noqa: E402
 
 # --------------------------------------------------------------------------- Win32
 try:  # Physische Pixel, damit Tk- und Win32-Koordinaten zusammenpassen
@@ -681,6 +682,10 @@ class Pet:
         self.autostart_var.set(autostart_get() is not None)
         m.add_checkbutton(label="Mit Windows starten", variable=self.autostart_var,
                           command=lambda: autostart_set(self.autostart_var.get()))
+        info = tk.Menu(m, tearoff=0)
+        info.add_command(label="Projektseite", command=lambda: open_url(WEB_URL))
+        info.add_command(label="GitHub", command=lambda: open_url(GITHUB_URL))
+        m.add_cascade(label="Info", menu=info)
         m.add_command(label="Beenden", command=self.root.destroy)
         user32.SetForegroundWindow(self.hwnd)
         try:

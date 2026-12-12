@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 (21)
+- **Pfad nach draußen**: Die README verlinkt gleich unter der Überschrift die
+  übergeordnete Pikasso-Seite ([pikasso.eu.org](https://pikasso.eu.org/)); die
+  Miezi-Detailseite ist zusätzlich als Website des Repositories eingetragen.
+- **Menüpunkt „Info"** in beiden Apps: **Projektseite** und **GitHub** öffnen im
+  Standard-Browser. Die Adressen liegen an einem Ort in `common/links.py`;
+  `open_url()` nutzt auf dem Mac `/usr/bin/open` (keine Automationsabfrage, funktioniert
+  in der gefrorenen .app) und sonst `webbrowser` – Fehler bleiben stumm, ein Link darf
+  die Katze nie beenden.
+
 ## 2026-12-12 (20)
 - **Doku zeigt, wer läuft**: `docs/figuren.gif` (alle drei Figuren laufen, sitzen mit
   wippendem Herz, schlafen mit steigendem Zzz – Schleife aus den echten Sprite-

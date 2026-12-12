@@ -58,6 +58,8 @@ Tab-Leiste.
 - **Browser** – Safari, Chrome, Edge
 - **Figur**, **Größe** – schwarze/orange Katze oder Esel, klein/mittel/groß
 - **Schlafen legen**, **Bei Anmeldung starten**, **Beenden**
+- **Info** – **Projektseite** ([pikasso.eu.org/miezi-desktop-pet.html](https://pikasso.eu.org/miezi-desktop-pet.html))
+  und **GitHub** im Standard-Browser öffnen
 
 Einstellungen: `~/Library/Application Support/Miezi/settings.json` (wird beim Ändern
 über das Menü geschrieben). Fehlerprotokoll: `error.log` daneben; die App startet nur
