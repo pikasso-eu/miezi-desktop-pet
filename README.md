@@ -8,7 +8,7 @@ pyobjc für Fenstererkennung und Rendering, siehe [macos/README.md](macos/README
 
 ## Figuren
 
-![Schwarze Katze, orange Katze und Esel – je eine Lauf-, Sitz- und Schlafpose](docs/figuren.png)
+![Schwarze Katze, orange Katze und Esel – laufen, sitzen, schlafen](docs/figuren.gif)
 
 | Figur | Quelle | Besonderes |
 |---|---|---|
@@ -70,6 +70,8 @@ tools/               Werkzeuge, die Sprites erzeugen (laufen nur beim Entwickeln
   make_overview.py   zeichnet art/moegliche_posen.svg (Übersicht aller Posen)
   make_strips.py     umgekehrt: vorhandene Figur -> Bildstreifen in art/<figur>/ (Startpunkt für neue Tiere)
   gen_cat_sprites.py orange Katze aus Grundformen
+  make_showcase.py   zeichnet docs/figuren.png (Standbild aller drei Figuren)
+  make_anim.py       erzeugt docs/figuren.gif (die drei Figuren laufen, sitzen, schlafen)
   extract_sheet.py   Bildblatt (Zeilen = Posen) -> Streifen für art/<figur>/
   pixelize.py        ein KI-Bild -> Pixelraster in Zellengröße
   comfy_run.py       ComfyUI (Desktop) über die API ansteuern
@@ -84,7 +86,7 @@ art/
   moegliche_posen.svg  Übersicht: welche Posen es gibt, Pflicht/optional, wie viele Bilder
   archiv/            schwarze_katze_ki_sheet.png – das ursprüngliche KI-Bild
   miezi.ico / miezi.icns   Programm-Icons für EXE und App (von tools/make_icon.py erzeugt)
-docs/                Bilder für die Doku (figuren.png = Vorschau aller drei Figuren)
+docs/                Bilder für die Doku (figuren.gif = laufende Tiere, figuren.png = Standbild)
 ```
 
 So hängt es zusammen:
