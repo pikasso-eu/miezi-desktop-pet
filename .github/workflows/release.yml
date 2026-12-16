@@ -2,7 +2,7 @@ name: Release bauen
 
 # Erscheint automatisch, wenn ein Versions-Tag gepusht wird:
 #   git tag v1.0.0 && git push origin v1.0.0
-# Ergebnis: GitHub-Release mit Windows-EXE und zwei macOS-ZIPs.
+# Ergebnis: GitHub-Release mit Windows-EXE, zwei macOS-ZIPs und Linux-ZIP.
 
 on:
   push:
@@ -54,7 +54,7 @@ jobs:
 
   release:
     name: Release mit Anhängen
-    needs: [windows, macos-arm64]
+    needs: [windows, macos-arm64, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -73,5 +73,9 @@ jobs:
               Rechtsklick → Öffnen** starten (Gatekeeper, unsigniert).
               Läuft nativ auf Apple Silicon; Intel-Macs bauen nach der
               Bauanleitung im README (GitHub stellt keine Intel-Runner mehr bereit).
-            Einstellungen und Fehlerprotokoll: `%APPDATA%\Miezi\` bzw.
-            `~/Library/Application Support/Miezi/`.
+            - **Linux:** ZIP entpacken, `chmod +x Miezi` und starten
+              (`./Miezi`). x86-64, gebaut auf Ubuntu 24.04 – für ältere Distros
+              nach der Bauanleitung im README selbst bauen (alte glibc = mehr
+              Kompatibilität). Läuft ohne Compositor, auch unter IceWM/Fluxbox.
+            Einstellungen und Fehlerprotokoll: `%APPDATA%\Miezi\` (Windows),
+            `~/Library/Application Support/Miezi/` (macOS), `~/.config/Miezi/` (Linux).

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-16 (22)
+- **Drittes Betriebssystem: Linux.** `linux/miezi_linux.py` portiert die Katze auf
+  X11 – ohne ein einziges Zusatzpaket: Fensterform und Klick-durch-via `XShapeCombineMask`
+  (ctypes gegen libX11/libXext), Flächen über EWMH (`wmctrl`/`xprop`), Monitore über
+  `xrandr`, Autostart per XDG-.desktop, Einzelninstanz per `flock`. Läuft damit auch
+  ohne Compositor und auf alter Hardware (getestet: antiX 26 / Debian 13, IceWM,
+  Atom-Netbook mit 1,9 GB RAM).
+- **Masken-Disziplin**: die Maske wird pro Frame gesetzt, aber erst nachdem Tks
+  Zeichnung garantiert beim Server ist (`update_idletasks` + Roundtrip-Flush), und
+  jeder Tick endet mit `XFlush` – ohne diesen Flush kam die Maske sekundenversetzt an
+  („die Katze ist nur teilweise zu sehen“). Bewegung per `XMoveWindow`, weil Tk-`geometry`
+  bei jedem Tick einen Resize-Formreset ausgelöst hätte. Der KEY-farbene Umriss der
+  Figuren (#ff00ff) wird mit maskiert – exaktes Gegenstück zu Windows’ `-transparentcolor`.
+- **Bauen**: `linux/build.sh` + `linux/Miezi.spec` (Ein-Datei-Binary, PyInstaller);
+  der Release-Workflow hängt künftig `Miezi-linux-amd64.zip` an jeden Tag-Release,
+  inkl. Smoke-Test auf virtuellem X-Server (`xvfb-run`).
+- **Testwerkzeug**: `tools/netbook_test.sh` synct das Repo aufs Test-Netbook und fährt
+  die komplette Prüfkette (compileall, Figuren, Jagd, Tk-Fenster, Compositor-Status).
+
 ## 2026-12-12 (21)
 - **Pfad nach draußen**: Die README verlinkt gleich unter der Überschrift die
   übergeordnete Pikasso-Seite ([pikasso.eu.org](https://pikasso.eu.org/)); die
