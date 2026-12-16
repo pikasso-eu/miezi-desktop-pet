@@ -3,8 +3,10 @@
 Eine kleine Pixel-Katze – und inzwischen auch ein Esel –, die oben auf dem
 Browser-Fenster (Windows: Edge, macOS: Safari/Chrome/Edge) oder auf der Taskleiste
 eines Monitors herumläuft, sich putzt, schläft und sich streicheln lässt.
-Python + tkinter. Läuft unter **Windows** und **macOS** (macOS braucht zusätzlich
-pyobjc für Fenstererkennung und Rendering, siehe [macos/README.md](macos/README.md)).
+Python + tkinter. Läuft unter **Windows**, **macOS** und **Linux** (macOS braucht
+zusätzlich pyobjc für Fenstererkennung und Rendering, siehe [macos/README.md](macos/README.md);
+Linux braucht gar nichts zusätzlich – die X11-Anbindung läuft über `ctypes` aus der
+Standardbibliothek).
 
 > 🌐 **Alle Projekte von Dirk Varnholt – und damit auch Miezi – stehen auf
 > [pikasso.eu.org](https://pikasso.eu.org/)**. Die Projektseite zu Miezi liegt darunter
@@ -32,7 +34,7 @@ Hüpfen, Tragen, Herz und Zzz. Umgeschaltet wird im Rechtsklick-Menü unter **Fi
 | Linksklick | streicheln (Herz, kleiner Hüpfer) |
 | Ziehen | hochheben und absetzen – sie hüpft danach zurück auf ihren Platz |
 | Maus in ihrer Nähe | sie schaut den Zeiger an; liegt er eine Weile still neben ihr, läuft sie zu ihm und hüpft am Ziel; bei schnellen Bewegungen über ihr hinweg weicht sie erschrocken aus (abschaltbar: Rechtsklick → **Maus-Jagd**) |
-| Rechtsklick | Menü: Browser-Modus (Windows: Edge; macOS: Safari/Chrome/Edge) oder Monitor, **Figur**, **Farbe**, Größe, Schlafen legen, **Maus-Jagd**, **Autostart**, **Info** (Projektseite, GitHub), Beenden |
+| Rechtsklick | Menü: Browser-Modus (Windows: Edge; macOS: Safari/Chrome/Edge; Linux: Standard-Browser) oder Monitor, **Figur**, **Farbe**, Größe, Schlafen legen, **Maus-Jagd**, **Autostart**, **Info** (Projektseite, GitHub), Beenden |
 
 Unter **Farbe** gibt es feste Fellfarben (Original, Grau, Rot, Creme, Weiß, Blaugrau,
 Braun) und „Eigene Farbe …“ mit Farbwähler. Augen, Nase, Herz und Zzz behalten ihre
@@ -61,7 +63,7 @@ Safari-Fenster läuft sie sichtbar in der Tab-Leiste. Details und die Technik st
 ## Ordner
 
 ```
-common/              plattformunabhängig (Windows und macOS)
+common/              plattformunabhängig (Windows, macOS und Linux)
   characters.py      Figuren laden, Einzelbilder zusammensetzen (Spiegeln, Herz, Zzz)
   links.py           Adressen von Projektseite und GitHub + „im Browser öffnen" fürs Menü
   sprites/           eine Datei pro Figur (erzeugt von tools/), __init__.py = Verzeichnis
@@ -71,6 +73,9 @@ windows/
 macos/
   miezi_mac.py       die App für macOS (Quartz für Fenster, LaunchAgent für Autostart)
   build.sh + Miezi.spec  baut macos/dist/Miezi.app (ohne Dock-Symbol)
+linux/
+  miezi_linux.py     die App für Linux (X11 per ctypes: XShape-Masken, EWMH-Flächen, XDG-Autostart)
+  build.sh + Miezi.spec  baut linux/dist/Miezi (Ein-Datei-Binary)
 tools/               Werkzeuge, die Sprites erzeugen (laufen nur beim Entwickeln)
   convert_sheet.py   Figuren-Ordner art/<figur>/ -> common/sprites/<figur>.py (prüft und meldet Fehler)
   make_overview.py   zeichnet art/moegliche_posen.svg (Übersicht aller Posen)
@@ -101,7 +106,7 @@ So hängt es zusammen:
 art/<figur>/*.png + figur.json ──tools/convert_sheet.py──▶ common/sprites/<figur>.py ──▶ App / EXE
 ```
 
-`windows\build.cmd` bzw. `macos/build.sh` erledigen alles in einem Schritt: Figuren
+`windows\build.cmd`, `macos/build.sh` bzw. `linux/build.sh` erledigen alles in einem Schritt: Figuren
 umwandeln (bei Fehlern im Bild bricht der Build ab), Übersicht und Programm-Icon neu
 zeichnen, EXE/App bauen. Wie man eine Figur ändert oder neu anlegt, steht unten unter
 [Figuren malen](#figuren-malen).
@@ -135,6 +140,21 @@ open macos/dist/Miezi.app                        # oder per Doppelklick
 
 Details zu Verhalten, Vollbild-Grenze, Gatekeeper und Autostart:
 [macos/README.md](macos/README.md).
+
+## Starten und bauen (Linux)
+
+```
+python3 linux/miezi_linux.py                   # direkt aus dem Quelltext (nur Tkinter nötig)
+linux/build.sh                                 # baut linux/dist/Miezi (Ein-Datei-Binary)
+DISPLAY=:0 ./linux/dist/Miezi                  # läuft ohne Python auf dem Zielrechner
+```
+
+Die Katze wird über die XShape-Erweiterung freiformig maskiert – das funktioniert ohne
+Compositor (auch auf IceWM, Fluxbox oder alten Grafichips) und macht die Kontur
+klick-durchlässig. Flächen erkennt sie über EWMH (`wmctrl`/`xprop`), Monitore über
+`xrandr`; Autostart legt eine XDG-.desktop-Datei an. Getestet auf antiX 26
+(Debian 13, IceWM) bis hinunter zu 1,9 GB RAM. Tipp: Das Binary auf der ältesten
+Zielmaschine bauen – dank deren glibc läuft es auch auf älteren Distros.
 
 ## Fertige Programme (Releases)
 
