@@ -54,7 +54,10 @@ jobs:
 
   linux:
     name: Linux-Binary
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 hebt die x86-64-Grundlinie auf v2 (SSE4.2) an - seine Tcl/Tk-
+    # Bibliotheken laufen nicht auf Uralt-CPUs wie Atom N455. Auf 22.04 bleibt die
+    # Grundlinie breit und die glibc (2.35) alt: laeuft ab Debian 12 / Ubuntu 22.04.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -104,8 +107,8 @@ jobs:
               Läuft nativ auf Apple Silicon; Intel-Macs bauen nach der
               Bauanleitung im README (GitHub stellt keine Intel-Runner mehr bereit).
             - **Linux:** ZIP entpacken, `chmod +x Miezi` und starten
-              (`./Miezi`). x86-64, gebaut auf Ubuntu 24.04 – für ältere Distros
-              nach der Bauanleitung im README selbst bauen (alte glibc = mehr
-              Kompatibilität). Läuft ohne Compositor, auch unter IceWM/Fluxbox.
+              (`./Miezi`). x86-64, gebaut auf Ubuntu 22.04 – läuft ab Debian 12 /
+              Ubuntu 22.04 und sogar auf Uralt-CPUs ohne SSE4.2 (Atom N455 getestet).
+              Läuft ohne Compositor, auch unter IceWM/Fluxbox.
             Einstellungen und Fehlerprotokoll: `%APPDATA%\Miezi\` (Windows),
             `~/Library/Application Support/Miezi/` (macOS), `~/.config/Miezi/` (Linux).

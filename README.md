@@ -161,7 +161,8 @@ Zielmaschine bauen – dank deren glibc läuft es auch auf älteren Distros.
 Fertige Builds gibt es auf der [Releases-Seite](../../releases): `Miezi.exe`
 (Windows), `Miezi-macOS-arm64.zip` (Apple Silicon; Intel-Macs bauen nach
 der Anleitung oben – GitHub stellt keine Intel-macOS-Runner mehr bereit) und
-`Miezi-linux-amd64.zip` (x86-64, gebaut auf Ubuntu 24.04; ältere Distros bauen
+`Miezi-linux-amd64.zip` (x86-64, gebaut auf Ubuntu 22.04 – läuft ab Debian 12 /
+Ubuntu 22.04, sogar auf CPUs ohne SSE4.2; noch ältere Systeme bauen
 nach der Anleitung oben). Eine
 neue Version erscheint von allein, sobald ein Versions-Tag gepusht wird – die
 GitHub-Runner bauen auf echten Windows-, Mac- und Linux-Systemen mit denselben
