@@ -71,9 +71,9 @@ jobs:
         run: bash linux/build.sh
       - name: Smoke-Test – Katze laeuft auf virtuellem X-Server
         run: |
-          timeout -k 3 15 xvfb-run -a -s "-screen 0 1280x800x24" ./linux/dist/Miezi
-          rc=$?
-          if [ $rc -ge 124 ]; then echo "Miezi lief und wurde terminiert - gut"; \
+          rc=0
+          timeout -k 3 15 xvfb-run -a -s "-screen 0 1280x800x24" ./linux/dist/Miezi || rc=$?
+          if [ "$rc" -ge 124 ]; then echo "Miezi lief und wurde terminiert - gut"; \
           else echo "Miezi vorzeitig beendet (rc=$rc)"; exit 1; fi
       - name: ZIP (erhaelt das Execute-Bit)
         run: cd linux/dist && zip -9 Miezi-linux-amd64.zip Miezi
