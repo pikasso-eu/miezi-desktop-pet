@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Miezi</string>
+    <string name="main_placeholder">Miezi – Projektgerüst.\n\nDie Katze läuft ab M2 als Overlay über den Apps;\nhier entstehen später Onboarding (Overlay-Rechte, Akku) und Einstellungen.\n\nSprites liegen schon: assets/sprites/*.json</string>
+    <string name="notification_channel">Miezi läuft</string>
+    <string name="notification_running">Die Katze läuft – tippe sie an, um sie zu streicheln.</string>
+    <string name="notification_sleep">Schlafen</string>
+    <string name="notification_floor">Etage</string>
+    <string name="notification_stop">Stopp</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Framework-Theme statt Material Components: das Geruest braucht kein AndroidX. -->
+    <style name="Theme.Miezi" parent="android:Theme.Material.Light.NoActionBar"/>
+</resources>

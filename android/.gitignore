@@ -1,0 +1,10 @@
+# Android-Studio- und Gradle-Arbeitsdateien - jederzeit neu erzeugbar
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
