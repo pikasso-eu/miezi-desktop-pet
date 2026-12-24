@@ -85,6 +85,7 @@ class MainActivity : Activity() {
                 MieziLog.warn("back dispatcher", e)
             }
         }
+        Prefs.migrateColourPerAnimal(this)
         render()
     }
 
@@ -183,7 +184,7 @@ class MainActivity : Activity() {
         val sc = if (ch == "orange") scale - 2 else scale   // Orangen-Grid ist groesser
         page.addView(ImageView(this).apply {
             setImageBitmap(MieziUi.catHero(this@MainActivity, sprite, sc,
-                    charId = ch, color = Prefs.color(this@MainActivity).ifEmpty { null }))
+                    charId = ch, color = Prefs.color(this@MainActivity, ch).ifEmpty { null }))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(topDp); gravity = Gravity.CENTER_HORIZONTAL }
@@ -494,8 +495,12 @@ class MainActivity : Activity() {
             // ihre Karte sonst einen Daumenbreit kuerzer machen – alle drei Kaerten
             // sollen gleiche Quadratgroesse haben.
             card.addView(ImageView(this).apply {
+                // Jedes Tier zeigt sich in seiner *eigenen* Farbe – so sieht man auf einen
+                // Blick, wer gerade welches Fell traegt, ohne umschalten zu muessen.
                 setImageBitmap(MieziUi.catHero(this@MainActivity, "sit1",
-                                             if (id == "orange") 4 else 3, charId = id))
+                                             if (id == "orange") 4 else 3,
+                                             charId = id,
+                                             color = Prefs.color(this@MainActivity, id).ifEmpty { null }))
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = charLabel(id)
                 layoutParams = LinearLayout.LayoutParams(
@@ -515,7 +520,7 @@ class MainActivity : Activity() {
         }
         page.addView(figs)
 
-        section(getString(R.string.set_color))
+        section("${getString(R.string.set_color)} · ${charLabel(Prefs.character(this))}")
         val colorScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             layoutParams = LinearLayout.LayoutParams(

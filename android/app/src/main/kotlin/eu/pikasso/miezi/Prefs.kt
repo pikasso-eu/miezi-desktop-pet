@@ -37,8 +37,20 @@ object Prefs {
     fun character(c: Context) = sp(c).getString("character", "schwarz")!!
     fun setCharacter(c: Context, v: String) = sp(c).edit().putString("character", v).apply()
 
-    fun color(c: Context) = sp(c).getString("color", "")!!     // "" = Originalfell
-    fun setColor(c: Context, v: String) = sp(c).edit().putString("color", v).apply()
+    /** Fellfarbe *eines* Tieres; "" = Originalfell. Jedes Tier traegt seine eigene –
+     *  die Katze auf Blau und der Hase in seinem Grau schliessen sich nicht aus. */
+    fun color(c: Context, id: String = character(c)) = sp(c).getString("color_$id", "")!!
+    fun setColor(c: Context, v: String, id: String = character(c)) =
+        sp(c).edit().putString("color_$id", v).apply()
+
+    /** Einmal umziehen: die Farbe, die allen Tieren gemeinsam war, gehoert jetzt dem Tier,
+     *  das gerade gewaehlt ist. Laeuft vor dem ersten Lesen, in Aktivitaet und Dienst. */
+    fun migrateColourPerAnimal(c: Context) {
+        val p = sp(c)
+        val alt = p.getString("color", null) ?: return
+        if (!p.contains("color_${character(c)}")) p.edit().putString("color_${character(c)}", alt).apply()
+        p.edit().remove("color").apply()
+    }
 
     fun size(c: Context) = sp(c).getString("size", "mittel")!!
     fun setSize(c: Context, v: String) = sp(c).edit().putString("size", v).apply()

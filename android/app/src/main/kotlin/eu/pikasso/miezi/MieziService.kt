@@ -27,6 +27,9 @@ class MieziService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        // Autostart nach Neustart laeuft ohne die Aktivitaet an – und die Katze will ihr
+        // Fell sofort in der Farbe *ihres* Tieres zeigen, nicht das Original.
+        Prefs.migrateColourPerAnimal(this)
         val nm = getSystemService(NotificationManager::class.java)
         // Der Kanal heisst jetzt "miezi.v2". Der alte "miezi" liegt auf LOW, und daran
         // ist nichts mehr zu drehen: createNotificationChannel aktualisiert nach der

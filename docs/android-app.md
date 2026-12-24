@@ -55,10 +55,17 @@ Alle Änderungen wirken **sofort** auf die laufende Katze (PurePrefs → `ACTION
   Pixel-Katze (orange, grober gezeichnet), Esel, Hase. Die Liste steht nicht mehr im
   Code, sie kommt aus dem Sprite-Manifest (`assets/sprites/manifest.json`) – ein neues
   Tier braucht damit nur seine JSON-Datei. Namen stehen in den Strings, unbekannte
-  Figuren-Ids fallen aufs JSON-Label zurück (der Hase heißt dort „Hase").
+  Figuren-Ids fallen aufs JSON-Label zurück (der Hase heißt dort „Hase"). Jede Karte zeigt
+  das Tier **in seiner eigenen Fellfarbe**, nicht im Neutralbild.
 - **Fellfarbe** – Teller-Reihe (horizontal scrollbar): Original, Grau, Rot, Creme,
   Weiss, Blaugrau, Braun und „Eigene". Jeder Teller in einer festen 64-dp-Spalte,
-  Name zentriert darunter. Die aktive Farbe hat den Akzent-Ring.
+  Name zentriert darunter. Die aktive Farbe hat den Akzent-Ring. **Die Farbe gehoert einem
+  Tier, nicht der App**: sie liegt als `color_<id>` in den Prefs (`Prefs.color(c, id)` mit
+  Default auf die gewaehlte Figur), die Ueberschrift nennt das Tier („Fellfarbe · Hase"),
+  und der Farb-Mischer startet mit dem Wert *dieses* Tieres. Der eine alte Schluessel `color`
+  wandert beim ersten Start auf das gerade gewaehlte Tier und wird geloescht
+  (`Prefs.migrateColourPerAnimal`, in Aktivitaet *und* Dienst – Autostart nach Neustart
+  laeuft ohne Aktivitaet, und die Katze soll ihr Fell nicht nackt zeigen).
 - **„Eigene" / Farb-Mischer** – drei Regler (Farbton, Sättigung, Helligkeit) mit
   live mitskalierendem Teller; Übernahme schreibt `#rrggbb` in die Prefs. Die
   Katze, die Startbild-Vorschau und der Teller tragen den Ton sofort.

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-24 (26)
+- **Jedes Tier traegt seine eigene Farbe.** Die Fellfarbe war ein Wert fuer die ganze App:
+  die Katze auf Blau gestellt, und der Hase war auch blau. Jetzt liegt sie pro Tier in den
+  Prefs (`color_<id>`, `Prefs.color(c, id)` mit Default auf die gewaehlte Figur), die
+  Ueberschrift der Sektion nennt das Tier – **„Fellfarbe · Hase"** – und der Farb-Mischer
+  startet mit dem Wert *dieses* Tieres. Der eine alte Schluessel `color` wandert beim ersten
+  Start auf das gerade gewaehlte Tier und wird geloescht (`migrateColourPerAnimal`, in
+  Aktivitaet *und* Dienst: Autostart nach Neustart laeuft ohne Aktivitaet, und die Katze soll
+  ihr Fell nicht nackt zeigen). Auf dem Emulator nachgeprueft: altes `color #3fb4ff` beim
+  Esel wird zu `color_esel`, der Hase bleibt beim Originalfell.
+- **Und man sieht es sofort.** Die Figurenkarten malen jedes Tier in seiner eigenen Farbe –
+  schwarze Katze, orange Pixel-Katze, blauer Esel, grauer Hase –, ohne umschalten zu muessen.
+
 ## 2026-12-24 (25)
 - **Die Startseite muss nicht mehr geschoben werden.** Bei Systemschrift 1,15 rutschte die
   Fusszeile („Einführung · Rechtliches · Info") unter den Rand – auf dem Xiaomi des Nutzers
