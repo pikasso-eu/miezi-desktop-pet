@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24 (28)
+- **README: eine Figur braucht eine durchgehende dunkle Kontur.** Steht jetzt beim
+  Design-Blatt („Der Esel-Weg", Schritt 1) und in den Tipps für KI-generierte Bilder,
+  auch im Vorlagen-Prompt-Satz. Grund ist der Hase: sein helles Fell liegt bei Wärme
+  +0…+5 und Abstand 115…190 gegen +13…+19 und 4…9 für das Papier – zu nah, als dass
+  eine Farbkregel es trennen könnte, und ohne Kontur führt der Übergang direkt ins
+  Papier, also fraß die Freistellung Brust, Gesicht und Schwanz. Dazu der sichere
+  zweite Weg im Text: Figuren gleich auf einen bunten, nicht cremefarbenen Grund setzen
+  (reines Magenta), dann ist Freistellen eine einzige Farbabstandsfrage.
+
 ## 2026-12-24 (27)
 - **Die Farbe gehört jetzt auch auf dem Desktop einem Tier.** Mac, Linux und Windows kannten
   wie Android einen Wert für die ganze App: Katze auf Blau gestellt, und der Hase war auch

@@ -228,7 +228,13 @@ leeren Ränder werden abgeschnitten.
 So ist der Esel entstanden – der Ablauf hat sich bewährt und wiederholt sich genauso:
 
 1. **Design-Blatt erzeugen** (ComfyUI Desktop): ein Bild mit dem Charakter in mehreren
-   Posen, flache Farben, heller Hintergrund. Vorlagen-Prompt:
+   Posen, flache Farben, heller Hintergrund. **Die Figur braucht einen durchgehenden
+   dunklen Rand um alles, was zu ihr gehört** – auch um helle Stellen wie Brust, Fang,
+   Bauch und Schwanzspitze. Ohne den Rand ist das nicht zu retten: beim Hasen liegt das
+   helle Fell bei einem Abstand von 115…190 zum cremefarbenen Papier und ist damit
+   *farbgleich genug*, dass keine Farbkregel es vom Hintergrund trennt; nur die Kontur
+   sagt, wo innen und außen ist. Fehlt sie, fallen beim Freistellen Brust, Gesicht und
+   Schwanz durch. Vorlagen-Prompt:
    `tools/workflows/esel_design_sdxl_desktop.json` (läuft auch direkt in der Desktop-App).
 2. **In Posen-Streifen umwandeln lassen**: das Design-Blatt **und** diese
    Posen-Übersicht [`art/moegliche_posen.svg`](art/moegliche_posen.svg) einer Chat-KI
@@ -344,7 +350,17 @@ und Text entfernen. Wie die schwarze Katze aus ihrem KI-Bild
 `tools/archiv/convert_black_cat.py` – ein Muster für einen eigenen Konverter.
 
 Im Prompt hilft: „transparenter Hintergrund, keine Beschriftung, kein Leuchten, festes
-Raster mit gleich großen Zellen, Tier schaut nach rechts, Füße auf der Zellunterkante“.
+Raster mit gleich großen Zellen, Tier schaut nach rechts, Füße auf der Zellunterkante,
+**durchgehende dunkle Kontur um den ganzen Körper, auch um helle Fellflächen**".
+
+Die Kontur ist keine Geschmacksfrage, sondern die einzige verlässliche Trennung zwischen
+Tier und Grund. Helle Fellflächen – weiße Brust, heller Fang, Schwanzspitze, Bauch –
+liegen sehr nah am Papier, beim Hasen gemessen bei Wärme +0…+5 und Abstand 115…190 gegen
++13…+19 und Abstand 4…9 für das Papier: *nahe* genug, um jede automatische Farbauswahl
+zu überlisten. Wo die Kontur fehlt, führt der Übergang vom hellen Fell direkt ins Papier,
+und die Freistellung frisst Brust, Gesicht und Schwanz. Ein sicherer zweiter Weg: die
+Figuren von vornherein auf einen **bunten, nicht cremefarbenen Grund** setzen (etwa ein
+reines Magenta), dann ist das Freistellen eine einzige Farbabstandsfrage.
 
 ## Mitwirken
 
