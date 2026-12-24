@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-24 (33)
+- **Der Ordner `neues_android_app_icon/` ist weg.** Er enthielt zwei Dateien: das
+  Icon-Vorbild `cat_icon.jpeg` (1,3 MB) und `vorgehen.txt` – eine Checkliste, die ich mir
+  vor dem Schnitt hatte geben lassen (Freistellen, Safe Zone 66 dp, Nearest Neighbor,
+  Adaptive-Ebenen). Die Arbeit steht jetzt in `tools/make_android_icon.py`, die Checkliste
+  braucht also niemand mehr, und die Datei ist gelöscht.
+- **Das JPEG bleibt, es zieht nur um: `art/archiv/cat_icon.jpeg`.** Nicht gelöscht, weil es
+  die *einzige* Quelle des Werkzeugs ist – `make_android_icon.py` ohne Argument liest es als
+  Standardquelle, und die Adaptive-Ebenen in fünf Dichten, die Monochrome-Ebene und das
+  Store-Icon 512 hängen alle daran. `art/archiv/` ist dafür der bestehende Platz: dort liegt
+  schon `schwarze_katze_ki_sheet.png` (1,4 MB), die Vorlage der schwarzen Katze. Nachgesehen
+  mit der Pfadrechnung des Skripts selbst (`ROOT` = eine Stufe über `tools/`):
+  `art/archiv/cat_icon.jpeg`, vorhanden, 1,4 MB.
+- **Zwei Verweise mitgezogen**: die Standardquelle und der Docstring in
+  `tools/make_android_icon.py`, und `docs/android-review.md:34` („Adaptive-Ebenen in fünf
+  Dichten aus …“). Der Eintrag im CHANGELOG (23) bleibt stehen, wie er ist – er beschreibt
+  den 24. Dezember und nicht den heutigen Stand. Der neue Betrachter findet die Vorlage über
+  die Ordnerkarte im README, die `art/archiv/` jetzt als „die Vorlagen, aus denen Figuren
+  wurden“ beschreibt.
+- README-Ordnerkarte außerdem vervollständigt: `make_android_icon.py` und `check_links.py`
+  waren darin nicht aufgeführt.
+
 ## 2026-12-24 (32)
 - **Das README ist von 429 auf 194 Zeilen geschrumpft – und die Länge lag nicht da, wo ich
   sie vermutet habe.** Nachgemessen vor dem Umbruch: `## Figuren malen` waren **229 Zeilen

@@ -4,7 +4,7 @@
   python3 tools/make_android_icon.py                     -> Res-Layer, Store-Icon, Vorschau
   python3 tools/make_android_icon.py pfad/zum/bild.png   -> eine andere Quelle
 
-Die Quelle (`neues_android_app_icon/cat_icon.jpeg`) zeigt die sitzende Katze mit dem
+Die Quelle (`art/archiv/cat_icon.jpeg`) zeigt die sitzende Katze mit dem
 Pixelherz auf pastellfarbenem Mint. Das Werkzeug
 
   1. halbiert das 2048er-Bild hart auf 1024 (bei Pixelkunst die einzige Verkleinerung
@@ -128,7 +128,7 @@ def masks(im, scale108, path, side=288):
 
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-        ROOT, "neues_android_app_icon", "cat_icon.jpeg")
+        ROOT, "art", "archiv", "cat_icon.jpeg")
     print("Quelle %s" % src)
     im = load(src)
     print("  %dx%d" % im.size)

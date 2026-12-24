@@ -93,13 +93,15 @@ tools/               Werkzeuge, die Sprites erzeugen (laufen nur beim Entwickeln
   comfy_run.py       ComfyUI (Desktop) über die API ansteuern
   workflows/         SDXL-Design-Workflows für Figuren-Studien
   make_icon.py       Programm-Icons aus der Sitzpose der schwarzen Katze
+  make_android_icon.py  Android-Icon: art/archiv/cat_icon.jpeg -> Adaptive-Ebenen und Store-Icon
   export_sprites_android.py  common/sprites/*.py -> assets/sprites/*.json für Kotlin
+  check_links.py     prüft alle relativen Markdown-Links (Datei und Überschrift)
   sheetlib.py        gemeinsame Helfer (PNG lesen/schreiben, Farben, Posen-Liste, Figuren-Verzeichnis)
   archiv/            convert_black_cat.py – so entstand die Katze einmal aus dem KI-Bild (nur noch Muster)
 art/
   schwarz/ orange/ esel/ bunny/   ein PNG-Streifen pro Pose + figur.json
   moegliche_posen.svg  Übersicht: welche Posen es gibt, Pflicht/optional, wie viele Bilder
-  archiv/            schwarze_katze_ki_sheet.png – das ursprüngliche KI-Bild
+  archiv/            die Vorlagen, aus denen Figuren wurden: schwarze_katze_ki_sheet.png, cat_icon.jpeg
   store/             Store-Icon und Feature-Grafiken (tools/make_store_graphics.py)
   miezi.ico / miezi.icns   Programm-Icons für EXE und App (von tools/make_icon.py erzeugt)
 docs/                Lange Texte (figuren-malen.md, art-schneiden.md, android-*.md)
