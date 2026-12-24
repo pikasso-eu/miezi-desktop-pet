@@ -23,6 +23,11 @@ später".
 > standardmäßig aus** (randlos zeichnet heute fast jede App – die Katze darf nicht ohne
 > ersichtlichen Grund verschwinden), und **Schlaf-Stunden zählen nur bei hellem
 > Bildschirm**, weil mit dem Bildschirm auch der Takt ruht.
+> Erster Lauf auf dem Emulator (API 36, Pixel 8): Katze läuft über den Startschirm, das
+> neue Launcher-Icon sitzt in der App-Schublade, und die Statusleiste zeigt die neue
+> Silhouette. Zwei Funde sind daraus geworden: die **Statusleisten-Icon-Stufe** (unter
+> `IMPORTANCE_DEFAULT` zeichnet Android gar kein Icon – Kanal auf DEFAULT, dafür tonlos)
+> und der **Kontrast der Systemleisten** (Uhr und Symbole standen weiss auf Papierton).
 > Noch nachgetragen: **`allowBackup="false"`** (die Datensicherheits-Frage ist damit
 > eindeutig zu beantworten, Preis: Einstellungen wandern nicht aufs neue Handy) und ein
 > **neues Launcher-Icon** – das sitzende orange Kätzchen mit Herz auf Pastellmint,

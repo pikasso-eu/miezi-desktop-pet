@@ -28,9 +28,18 @@ class MieziService : Service() {
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
+        // DEFAULT, nicht LOW: erst ab dieser Stufe zeichnet Android ein Icon in die
+        // Statusleiste, und die sitzende Katze mit dem Herz ist der ganze Witz – auf dem
+        // Schirm neben der Uhr ist sie zu sehen, nicht erst im ausgezogenen Schatten.
+        // Den Ton nimmt der Kanal darum ausdruecklich weg, ebenso vibrieren und das
+        // Foegerpunkt-Abzeichen: die Meldung bleibt so still wie vorher, nur sichtbar.
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, getString(R.string.notification_channel),
-                                NotificationManager.IMPORTANCE_LOW)
+                                NotificationManager.IMPORTANCE_DEFAULT).apply {
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
+            }
         )
     }
 

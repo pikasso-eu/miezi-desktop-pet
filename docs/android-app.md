@@ -105,8 +105,18 @@ Rahmens bleibt durchklickbar. 50-ms-Takt (20 tps), Zustandsmaschine 1:1 vom Desk
 
 ### 1.5 Frontdienst & Benachrichtigung
 
-Stetige, stille Meldung (Kanal „Miezi läuft", `IMPORTANCE_LOW`, Small-Icon: Miezis
-weisse Silhouette in Launcher-Form) mit drei Aktionen:
+Stetige, stille Meldung (Kanal „Miezi läuft") mit drei Aktionen:
+
+Der Kanal steht auf `IMPORTANCE_DEFAULT` und ist trotzdem still – `setSound(null, null)`,
+keine Vibration, kein Launcher-Abzeichen. Der Grund ist auf dem Emulator aufgegangen: **unterhalb
+von DEFAULT zeichnet Android kein Icon in die Statusleiste**, und die sitzende Katze mit dem
+Herz ist genau das Bild, das den ganzen Tag neben der Uhr sitzen soll. Die Stufe bringt also
+die Sichtbarkeit, der leere Kanal nimmt den Ton.
+
+Das Small-Icon ist eine nachgezogene Silhouette derselben Katze (`ic_stat_miezi.xml`,
+24 dp, Vektor): zwei Ohren, Kopf, breiter Sitzkörper, Herz oben rechts. Die Ohren müssen
+über den Kopf hinausragen – innerhalb des Kopfkreises waren sie drei Pixel und die Form
+las sich als Glocke.
 **Schlafen**, **Etage**, **Stopp**. Der Text nennt das Tier beim Namen
 („Katze läuft – zum Streicheln antippen."). `START_STICKY`; jeder Intent legt die
 Katze notfalls neu an (kein Dienst ohne Katze, siehe Widrigkeit 5).

@@ -47,6 +47,20 @@ class MainActivity : Activity() {
         }
         scroller.addView(page, LinearLayout.LayoutParams(-1, -1))
         setContentView(scroller)
+        // Die Balken des Geraets stehen ueber dem Papierton – ohne diesen Zuruf malt
+        // Android Uhr, Netz und die Katze der Statusleiste weiss auf cremefarbenem Grund,
+        // und nichts davon ist zu lesen (auf dem Emulator gesehen: weisse Uhr auf #fbf6ec).
+        // Ab API 30 regelt das der InsetsController, darunter die alten SystemUi-Flaggen.
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val light = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(light, light)
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility =
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        }
         // Ab Android 15 zeichnet jede App bis unter Status- und Navigationsleiste.
         // Feste 40/32-dp-Aende reichten dort nicht: bei Drei-Tasten-Navigation und
         // grosser Schrift lag Inhalt unter der Leiste (B.3-8).

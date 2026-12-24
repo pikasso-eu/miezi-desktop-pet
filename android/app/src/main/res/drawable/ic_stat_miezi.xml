@@ -1,14 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Statusleisten-Icon: Miezis Silhouette in derselben Form wie der Launcher-
-     Vordergrund, aber weiss – Android tintet Small-Icons ueber die Alpha-Maske.
-     (Der adaptive Launcher-Vektor darf hier nicht direkt eingesetzt werden.) -->
+<!-- Statusleisten-Icon: dieselbe sitzende Katze von vorn wie das neue Launcher-Bild,
+     mit dem Herz oben rechts – aber als Silhouette in Weiss, denn Android tintet
+     Small-Icons ueber die Alpha-Maske.
+
+     Die Proportionen sind nicht erfunden, sondern vom freigestellten Motiv abgetastet
+     (Kopf 31,5 breit, Schultern schmaler als der Boden, Fuss bei y 85 von 108).
+     Auf 24 dp bleibt von dem Bild genau ein Umriss uebrig: zwei Ohren, ein runder Kopf,
+     ein Koenig-reich-Koerper, ein Herz. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M39,40 L43,23 L51,36 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M69,40 L65,23 L57,36 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,30 a18,17 0 1,0 0.01,0 Z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M38,60 C38,49 70,49 70,60 L70,86 L38,86 Z"/>
+
+    <!-- Ohren: die Spitzen muessen ueber den Kopf hinausragen – innerhalb des Kreises
+         waren sie drei Pixel Buegel und die Silhouette las sich als Glocke, nicht als
+         Katze. Jetzt 14 Einheiten ueber dem Scheitel. -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M26,16 L44,40 L20,46 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M66,16 L48,40 L72,46 Z"/>
+
+    <!-- Kopf: ein voller Kreisbogen, Mitte bei 46/50, 52 breit und 44 hoch -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M46,28 a26,22 0 1,0 0.01,0 Z"/>
+
+    <!-- Koerper: Schultern ziehen sich ein, der Boden steht breit und rund -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M23,68 C23,58 69,58 69,68 L73,90 Q73,98 65,98 L27,98 Q19,98 19,90 Z"/>
+
+    <!-- Das Herz daneben: zwei Bogen, die sich unten zu einer Spitze treffen -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M87,44 C79,37 75,31 79,26 C82,22 86,23 87,27 C88,23 92,22 95,26 C99,31 95,37 87,44 Z"/>
 </vector>

@@ -114,6 +114,13 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
   Einfarbige Icon (Android 13+, „Themed icons") antesten: dort muss die schwarze
   Silhouette der sitzenden Katze stehen, ohne Fellfarben. Vorschau ohne Gerät:
   `/tmp/icon-masken.png` von `tools/make_android_icon.py`.
+- **7.9** Statusleisten-Icon: mit laufender Katze muss **links neben der Uhr die sitzende
+  Katze mit dem Herz** stehen (24 dp, schwarz auf hellem Grund). Fehlt es, ist der Kanal
+  unter `DEFAULT` gefallen – unterhalb dieser Stufe zeichnet Android kein Icon.
+- **7.10** Kontrast der Systemleisten: Uhr, Netz und Akku müssen auf dem Papierton
+  **dunkel** stehen. Auf dem Emulator war die Uhr weiss auf `#fbf6ec` – kaum zu lesen;
+  seit `setSystemBarsAppearance(APPEARANCE_LIGHT_STATUS_BARS …)` in `MainActivity` ist sie
+  dunkel. Auf HyperOS gegenprüfen, Xiaomi biegt Systemleisten gern selbst um.
 
 ## 8. Release-Bau (R8 ist neu)
 

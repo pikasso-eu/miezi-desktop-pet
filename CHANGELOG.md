@@ -74,6 +74,20 @@
   Pfoten schneidet kein Launcher ab. Der Hintergrund bleibt eine Farbressource, und eine
   Maskenprobe (Kreis, Quadrat, Squircle) zeigt das Ergebnis vor jedem Gerät. Braucht
   Pillow (`pip install --user --break-system-packages pillow`).
+- **Erster Lauf auf dem Emulator** (API 36, Pixel 8): Katze läuft über den Startschirm,
+  das neue Icon sitzt in der Schublade, die Silhouette in der Statusleiste ist die neue
+  Katze mit Herz. Zwei Funde:
+  - Die Statusleiste zeigte **kein** Icon – Android zeichnet eines erst ab
+    `IMPORTANCE_DEFAULT`. Der Kanal steht jetzt dort, ist aber ausdruecklich tonlos und
+    ohne Launcher-Punkt (`setSound(null, null)`, `enableVibration(false)`,
+    `setShowBadge(false)`): sichtbar, immer noch still. Am Gerät gepueft –
+    `mImportance=3, mSound=null, mShowBadge=false`.
+  - Uhr, Netz und Akku standen **weiss auf Papierton** (`#fbf6ec`), kaum zu lesen.
+    `MainActivity` setzt jetzt die helle Leistenzeichnung (`APPEARANCE_LIGHT_STATUS_BARS`
+    und `…_NAVIGATION_BARS`, darunter die alten `systemUiVisibility`-Flaggen fuer API 28
+    und 29).
+  - Ausserdem: die Ohren der Statusleisten-Silhouette lagen innerhalb des Kopfkreises und
+    die Form las sich als Glocke – jetzt ragen sie 14 Einheiten ueber den Scheitel.
 
 ## 2026-12-16 (22)
 - **Drittes Betriebssystem: Linux.** `linux/miezi_linux.py` portiert die Katze auf
