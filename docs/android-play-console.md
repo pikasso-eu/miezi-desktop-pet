@@ -402,7 +402,11 @@ Punkte, die nur Dirk klären kann:
   14 Tage vor dem Produktions-Release; das bestimmt den Termin
   (`docs/android-review.md:288`, `docs/android-test.md:135`).
 - **Store-Material** – Icon 512×512 und Feature-Grafik 1024×500 (de und en) liegen als
-  PNG in `art/store/`, erzeugt von `tools/make_store_graphics.py`. **Fehlt: vier bis
-  acht Screenshots** – Katze auf dem Homescreen, Einstellungen, Fledermaus-Modus,
-  Katzenmenü, Farb-Mischer. Die gehen nur auf dem Gerät
-  (`docs/android-review.md:285`, Aufnahme in `docs/android-test.md`).
+  PNG in `art/store/`, erzeugt von `tools/make_store_graphics.py`. **Screenshots sind
+  da** – sechs in `art/store/screenshots/`, alle 1080 × 2400 vom Emulator (Pixel 8,
+  API 36): Katze auf dem Homescreen, Katzenmenü, Fledermaus-Modus, Einstellungen mit
+  allen vier Figuren, Farb-Mischer, stille Meldung mit ihren Aktionen. Die Aufnahme
+  geht auch ohne echtes Gerät: `adb exec-out screencap -p`; Katzenort holt man sich
+  exakt aus `dumpsys window` (`frame=`), nicht aus dem Bildschirmgefühl – und die
+  flatternden Pixel-Fledermäuse über dem Startbildschirm sind das eigene
+  Schwarm-Live-Wallpaper, nicht Miezi.
