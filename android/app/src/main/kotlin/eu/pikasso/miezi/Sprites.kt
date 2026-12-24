@@ -84,6 +84,8 @@ class CharacterDef(
     val drag: List<String>,
     val hop: String,
     val extras: Map<String, List<Pair<String, Int>>>,
+    /** Wie weit x pro Tick je Laufbild vorrückt; immer so lang wie [walk], Mittelwert 1. */
+    val gait: List<Double>,
 ) {
     companion object {
         fun parse(o: JSONObject): CharacterDef {
@@ -97,9 +99,15 @@ class CharacterDef(
                 }
             }
             fun strs(key: String) = (0 until o.getJSONArray(key).length()).map { o.getJSONArray(key).getString(it) }
+            val walk = strs("walk")
+            // Gangprofil fehlt bei den Katzen: dann rollt die Figur gleichmaessig.
+            val go = o.optJSONArray("gait")
+            val gait = if (go != null && go.length() == walk.size) (0 until go.length()).map { go.getDouble(it) }
+            else List(walk.size) { 1.0 }
             return CharacterDef(
-                o.getString("label"), fur, strs("walk"), o.getInt("walk_ticks"), strs("sit"),
+                o.getString("label"), fur, walk, o.getInt("walk_ticks"), strs("sit"),
                 o.getString("blink"), strs("sleep"), strs("jump"), strs("drag"), o.getString("hop"), ex,
+                gait,
             )
         }
     }

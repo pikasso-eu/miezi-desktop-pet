@@ -475,7 +475,7 @@ class MainActivity : Activity() {
 
         section(getString(R.string.set_character))
         val figs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        for ((n, id) in listOf("schwarz", "orange", "esel").withIndex()) {
+        for ((n, id) in characterIds().withIndex()) {
             val sel = Prefs.character(this) == id
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -844,8 +844,16 @@ class MainActivity : Activity() {
 
     private fun charLabel(id: String): String = MieziUi.charName(this, id)
 
-    private var colorMenuCache: List<Pair<String, String?>>? = null
-    /** Fellfarben-Menue aus dem M0-Manifest: [label, hex|null] – Label ueersetzt. */
+    private var characterIdsCache: List<String>? = null
+    /** Welche Figuren im APK liegen, steht im Manifest – das schreibt der Sprite-Export.
+     *  Ein neues Tier braucht dann nur seine JSON-Datei, nicht noch eine Liste im Code. */
+    private fun characterIds(): List<String> = characterIdsCache ?: run {
+        val o = JSONObject(assets.open("sprites/manifest.json").bufferedReader().use { it.readText() })
+        val arr = o.getJSONArray("characters")
+        (0 until arr.length()).map { arr.getString(it) }.also { characterIdsCache = it }
+    }
+
+    private var colorMenuCache: List<Pair<String, String?>>? = null    /** Fellfarben-Menue aus dem M0-Manifest: [label, hex|null] – Label ueersetzt. */
     private fun colorMenu(): List<Pair<String, String?>> = colorMenuCache ?: run {
         val o = JSONObject(assets.open("sprites/manifest.json").bufferedReader().use { it.readText() })
         val arr = o.getJSONArray("colors")

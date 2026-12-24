@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-24 (24)
+- **Der Hase ist da – vierte Figur, und er hoppelt.** `art/bunny.jpeg` (1792×2214, glatte
+  Zeichnung) wird über `tools/cut_bunny.py` zur Figur: Zeilen und Zellen aus der
+  Farbprojektion geschnitten, Papier per **Flutfüllung von den Zellrändern** freigestellt
+  (das helle Bauchfell liegt nah an der Papierfarbe, ein Farbfilter fräße es von innen
+  weg), die gestrichelten Zellrahmen über ihre Farbdistanz gelöscht (100–200, Fell erst ab
+  240 – härftet zugleich die Kanten), dann **eine Palette für alle 24 Bilder** auf 49 Töne
+  (pro Bild quantisiert wären es ein Zeichenvorrat-Sprengung mit 240), Alpha hart auf
+  zu/off. `convert_sheet.py` daraus `common/sprites/bunny.py`: std 62×47 + 24 Effektzeilen,
+  lo 31×23, Posen deckungsgleich mit dem Esel (6 Gang, 2 Sitz, 1 Blink, 2 Schlaf, 3 Sprung,
+  2 Drag, vier Extras, Herz und Zzz). Herz und Zzz auf Eselhöhe statt Zellhöhe – sonst
+  wächst der Effektbereich auf 49 Zeilen.
+- **Gangprofil `gait` statt Laufband.** Der Hase hat keinen Gang, sondern sechs
+  Hoppsprungbilder, davon zwei ohne Bodenkontakt. Die Fortbewegung war ein fester Schub
+  (`x += unit` pro Tick) – damit gleitet ein Hüpfender. Neu: eine Zahl pro Laufbild,
+  normalisiert auf Mittelwert 1 (`common/characters.py`), also unverändertes Tempo und
+  unveränderter Laufweg. Auf dem Gerät: kauern 0,17 – abdrücken 0,6 – **fliegen 1,9** –
+  fliegen 1,9 – landen 1,0 – federn 0,44; die Katze nach jedem Bild bei 3/6/9/12, der
+  Hase bei 0,34/1,54/5,33/9,12. Eingetragen in linux, macos, windows und android
+  (`CharacterDef.gait`, im JSON fehlend = gleichmäßig), `figur.json` schreibt es,
+  `convert_sheet` prüft Länge und Vorzeichen. Der Freudenhüpfer nach dem Streicheln nutzt
+  jetzt das echte Luftbild (`hop: walk3`).
+- **Figurenliste kommt aus dem Manifest.** Die Einstellungen kannten drei Figuren als
+  feste Liste im Code – der Hase wäre unsichtbar geblieben. Jetzt liest `MainActivity`
+  `characters` aus `assets/sprites/manifest.json`, und `charName` fällt für unbekannte ids
+  aufs Sprite-Label zurück, „Hase" also aus der JSON. Geprüft auf dem Emulator: vier
+  Karten, Startseite sagt „Hase schläft noch.", Knopf „Hase starten", und er sitzt im Gras.
+- **Nebenbei bestätigt:** der Kanal heißt auf einem Gerät mit alter Fassung jetzt
+  `miezi.v2` mit `mImportance=3, mSound=null, mShowBadge=false` – der Upgrade-Pfad aus
+  `cb5c642` wirkt also. Kette grün: `clean assembleDebug testDebugUnitTest assembleRelease
+  bundleRelease lintRelease`, *No issues found*, Release-APK 310 KB.
+
 ## 2026-12-24 (23)
 - **Android vor dem Store: das Review wird abgearbeitet.** `docs/android-review.md`
   brachte 12 Punkte für „vor dem Release" und 6 für „bald danach" – die Code-Punkte

@@ -563,13 +563,17 @@ class Pet:
                         self.hunt.end(self, pounce=True)  # am Ziel: kleiner Sprung
                     else:
                         self.facing_left = target < self.relx
-                self.relx += (-1 if self.facing_left else 1) * self.unit
+                walk = ch["walk"]
+                fi = (self.t // ch["walk_ticks"]) % len(walk)
+                name = walk[fi]
+                # Gangprofil ueber den Zyklus: eine Katze rollt gleichmaessig (ueberall 1),
+                # ein Hoppler schubst in der Luft und kauert fast auf der Stelle. Der
+                # Mittelwert ist 1, darum bleibt das Tempo und die Laufstrecke in der Statistik.
+                self.relx += (-1 if self.facing_left else 1) * self.unit * ch["gait"][fi]
                 if self.relx <= 0:
                     self.relx, self.facing_left = 0, False
                 elif self.relx >= max_rel:
                     self.relx, self.facing_left = max_rel, True
-                walk = ch["walk"]
-                name = walk[(self.t // ch["walk_ticks"]) % len(walk)]
                 if not self.hunt.active and random.random() < 0.004:
                     self.facing_left = not self.facing_left
             elif self.state == "sleep":

@@ -1,0 +1,293 @@
+"""Schneidet den Hasen-Bogen (art/bunny.jpeg) in den Figuren-Ordner art/bunny/.
+
+Aufruf (im Projektordner):
+    python tools/cut_bunny.py                 schneiden und schreiben
+    python tools/cut_bunny.py --check         nur melden, nichts schreiben
+    python tools/cut_bunny.py --cell 74x56    andere Zellgroesse testen
+
+Der Bogen ist eine glatte Zeichnung, kein Pixelbild: 12 Zeilen, pro Pose eine, die Bilder
+durch gestrichelte Kästen getrennt. Daraus werden Streifen à "cell" Pixel, wie
+tools/convert_sheet.py sie verlangt (Tier schaut nach rechts, Fuss auf der Unterkante).
+
+Drei Dinge muss das Werkzeug lösen, und jede davon hat schon mal jemanden überrascht:
+
+* **Hintergrund freistellen** gescheht durch Flutfüllung von den Zellrändern, nie durch
+  einen Farbfilter über das ganze Bild. Das helle Fell am Bauch liegt dicht an der
+  Papierfarbe; ein Farbfilter frisst es von innen weg, die Flutfüllung erreicht es nicht.
+* **Farben quantisieren.** convert_sheet.py baut die Palette aus den tatsächlich
+  vorkommenden Farben (ein Zeichen pro Farbe). Ein glatt runterskaliierter JPEG hätte
+  hunderte Töne und läuft gegen die Zeichenvorrat-Grenze; darum wird vor dem Schreiben
+  auf höchstens 56 Töne ohne Dithering reduziert.* **Kanten ausbessern.** Beim Runterskalieren mischen sich Papierpixel in die Randpixel
+  und hinterlassen einen cremigen Hof. Jeder halbwegs durchsichtige Pixel bekommt darum
+  den Farbton seiner undurchsichtigen Nachbarn.
+"""
+import argparse
+import json
+import os
+import sys
+
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SRC = os.path.join(ROOT, "art", "bunny.jpeg")
+OUT = os.path.join(ROOT, "art", "bunny")
+
+PAPER = (251, 246, 236)          # Papierton des Bogens
+SENTINEL = (255, 0, 255)         # Merkzeichen für "freigestellt", in Figuren verboten
+MAX_COLORS = 56                  # Platz im Zeichenvorrat von sheetlib.CHARS
+
+# Zeile im Bogen -> (Pose-Datei, Anzahl Bilder). Die Reihenfolge ist die des Bogens.
+ROWS = [("walk", 6), ("sit", 2), ("blink", 1), ("sleep", 2), ("jump", 3), ("drag", 2),
+        ("fx_heart", 1), ("fx_z", 1), ("extra_putzen", 2), ("extra_strecken", 2),
+        ("extra_gaehnen", 2), ("extra_umdrehen", 2)]
+
+# Herz und Zzz sitzen neben einer Figur in derselben Zeile. Die Anteile sind an den
+# gemessenen Spaltenlücken des Bogens gesetzt: Herz endet bei x 731 von 668..852, die
+# Zzz bei x 707 – dahinter beginnt schlafende Katze (Dichte springt von 4 auf 9).
+FX_PART = {"fx_heart": (0.0, 0.345), "fx_z": (0.0, 0.215)}
+
+# Höhe der Effektbilder in Zeilen. convert_sheet.py nimmt die Höhe des Effekts plus zwei
+# Zeilen als Effektbereich über dem Körper; der Esel hält das Herz bei 22 Zeilen, also
+# richten sich Herz und Zzz des Hasen danach statt die ganze Zelle auszufüllen.
+FX_ROWS = {"fx_heart": 22, "fx_z": 12}
+
+FIGURE_JSON = {
+    "name": "Hase",
+    "order": 4,
+    "cell": [62, 47],
+    "walk_ticks": 2,
+    "sizes": {"klein": 1, "mittel": 1, "gross": 2},
+    "small_from_half": True,
+    "fur": "auto",
+    "hop": "walk3",               # das Bild ohne Bodenkontakt -> Freudenhüpfer
+    "gait": [0.17, 0.60, 1.90, 1.90, 1.00, 0.44],
+}
+
+
+def ink(p, tol=170):
+    """Ist dieser Pixel Farbstoff (und nicht Papier oder der helle gestrichelte Rahmen)?"""
+    return abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2]) > tol
+
+
+def bands(im, min_h=40):
+    """Zeilenbänder des Bogens über die Horizontale Projektion des Farbstoffs."""
+    px = im.load()
+    hits = [sum(1 for x in range(0, im.width, 3) if ink(px[x, y])) for y in range(im.height)]
+    out, y = [], 0
+    while y < im.height:
+        if hits[y] > 3:
+            y0 = y
+            while y < im.height and hits[y] > 3:
+                y += 1
+            if y - y0 > min_h:
+                out.append((y0, y))
+        y += 1
+    return out
+
+
+def boxes(im, y0, y1, n):
+    """Die n Zellen einer Zeile.
+
+    Bevorzugt die gestrichelten Trenner als Kanten; reicht der Farbstoff von Bild zu Bild,
+    wird gleichmäßig geteilt. Zurückgegeben werden Kästen *innerhalb* der Trenner, damit
+    kein Reststrich in der Zelle bleibt.
+    """
+    px = im.load()
+    xs, ys = [], []
+    for y in range(y0, y1):
+        for x in range(im.width):
+            if ink(px[x, y]):
+                xs.append(x)
+                ys.append(y)
+    left, right = min(xs), max(xs) + 1
+    cw = (right - left) / float(n)
+    return [(int(left + i * cw) + 5, int(left + (i + 1) * cw) - 5) for i in range(n)]
+
+
+def key_out(cell):
+    """Papier von außen wegfüllen -> RGBA. Innen liegende Flecken bleiben stehen.
+
+    Zusätzlich fallen alle Töne im Abstand 100..200 zur Papierfarbe weg. Das ist der
+    Streifen, in dem die gestrichelten Zellrahmen des Bogens liegen (gemessen: 198..220
+    warmes Grau), das eigentliche Fell beginnt erst bei 240. Nebenbei verschwindet damit
+    das weiche Anti-Aliasing der Zeichnung – die Kante wird hart, wie im Hausstil üblich.
+    """
+    rgb = cell.convert("RGB").copy()
+    w, h = rgb.size
+    for x in (0, w - 1):
+        for y in (0, h - 1):
+            ImageDraw.floodfill(rgb, (x, y), SENTINEL, thresh=46)
+    for y in (0, h - 1):                    # auch von den Kanten mitten am Rand
+        ImageDraw.floodfill(rgb, (w // 2, y), SENTINEL, thresh=46)
+    for x in (0, w - 1):
+        ImageDraw.floodfill(rgb, (x, h // 2), SENTINEL, thresh=46)
+    src = rgb.load()
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    o = out.load()
+    for y in range(h):
+        for x in range(w):
+            p = src[x, y]
+            if p == SENTINEL:
+                continue
+            dist = abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2])
+            if 100 <= dist <= 200:
+                continue                    # Zellrahmen und weiche Kanten
+            o[x, y] = (p[0], p[1], p[2], 255)
+    return out
+
+
+def defringe(im):
+    """Halbdurchsichtige Randpixel bekommen den Ton ihrer undurchsichtigen Nachbarn."""
+    px = im.load()
+    w, h = im.size
+    fix = []
+    for y in range(h):
+        for x in range(w):
+            a = px[x, y][3]
+            if 0 < a < 250:
+                fix.append((x, y))
+    for x, y in fix:
+        rs = gs = bs = n = 0
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                xx, yy = x + dx, y + dy
+                if 0 <= xx < w and 0 <= yy < h and px[xx, yy][3] == 255:
+                    r, g, b, _ = px[xx, yy]
+                    rs += r
+                    gs += g
+                    bs += b
+                    n += 1
+        if n:
+            px[x, y] = (rs // n, gs // n, bs // n, 255 if px[x, y][3] > 170 else px[x, y][3])
+    return im
+
+
+def fit_fx(cell, cw, ch, rows):
+    """Effekt (Herz, Zzz) auf feste Zeilenhoehe, unten buendig in der Zelle."""
+    sc = rows / float(cell.height)
+    w = max(1, int(round(cell.width * sc)))
+    small = cell.resize((w, rows), Image.LANCZOS)
+    out = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    out.paste(small, ((cw - w) // 2, ch - rows))
+    return defringe(out)
+
+
+def global_palette(cells, k=MAX_COLORS):
+    """Eine Palette für die *ganze* Figur.
+
+    convert_sheet.py legt die Palette über alle Bilder an und braucht pro Farbton ein
+    Zeichen; pro Bild quantisiert wären es bei 24 Zellen schnell 250 Töne. Darum wird
+    ein Montagebild aller Zellen einmal quantisiert und alle Zellen danach ausgerichtet.
+    """
+    flat = [c for row in cells for c in row]
+    cols = max(len(row) for row in cells)
+    rows = len(flat) // cols + 1
+    w = max(c.width for c in flat)
+    h = max(c.height for c in flat)
+    sheet = Image.new("RGB", (w * cols, h * rows), PAPER)
+    i = 0
+    for row in cells:
+        for c in row:
+            sheet.paste(c, ((i % cols) * w, (i // cols) * h), c)
+            i += 1
+    return sheet.quantize(colors=k, method=Image.MEDIANCUT, dither=Image.NONE)
+
+
+def snap(cell, ref):
+    """Zelle auf die gemeinsame Palette ziehen, Alpha hart auf zu/off."""
+    rgb = Image.new("RGB", cell.size, PAPER)
+    rgb.paste(cell, (0, 0), cell)
+    hard = rgb.quantize(palette=ref, dither=Image.NONE).convert("RGB").convert("RGBA")
+    apx = cell.split()[3].load()
+    px = hard.load()
+    for y in range(cell.height):
+        for x in range(cell.width):
+            r, g, b = px[x, y][:3]
+            px[x, y] = (r, g, b, 255 if apx[x, y] >= 128 else 0)
+    return hard
+
+
+def n_colors(im):
+    """Wie viele Farbtöne in den sichtbaren Pixeln stecken (für die Rückmeldung)."""
+    data = im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()
+    return len({p[:3] for p in data if p[3] > 127})
+
+
+def fit(cell, cw, ch):
+    """Zellkasten des Bogens -> Zellgröße der Figur; unten bündig, Höhe des Kastens = Boden."""
+    sc = min(cw / float(cell.width), ch / float(cell.height))
+    w, h = max(1, int(round(cell.width * sc))), max(1, int(round(cell.height * sc)))
+    small = cell.resize((w, h), Image.LANCZOS)
+    out = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    out.paste(small, ((cw - w) // 2, ch - h))
+    return defringe(out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="nur melden, nichts schreiben")
+    ap.add_argument("--cell", default="62x47", help='Zellgröße, z.B. "74x56"')
+    a = ap.parse_args()
+    cw, ch = (int(v) for v in a.cell.lower().split("x"))
+
+    src = Image.open(SRC).convert("RGB")
+    rows = bands(src)
+    if len(rows) != len(ROWS):
+        raise SystemExit(f"{len(rows)} Zeilen gefunden, erwartet {len(ROWS)} – Bogen geändert?")
+
+    print(f"{SRC}  {src.width}x{src.height}  ->  {cw}x{ch} je Zelle")
+    px = src.load()
+    raw = {}
+    for (name, count), (y0, y1) in zip(ROWS, rows):
+        if name in FX_PART:                    # Herz und Zzz: nur der linke Teil der Zeile
+            lo, hi = FX_PART[name]
+            xs = [x for x in range(src.width) if any(ink(px[x, y]) for y in range(y0, y1))]
+            left, right = min(xs), max(xs) + 1
+            x0 = int(left + (right - left) * lo)
+            x1 = int(left + (right - left) * hi)
+            cells = [src.crop((x0, y0, x1, y1))]
+        else:
+            cells = [src.crop((bx[0], y0, bx[1], y1)) for bx in boxes(src, y0, y1, count)]
+        cut = []
+        for c in cells:
+            k = key_out(c)
+            if name in FX_PART:
+                k = k.crop(k.getbbox())
+                cut.append(fit_fx(k, cw, ch, FX_ROWS[name]))
+            else:
+                cut.append(fit(k, cw, ch))
+        raw[name] = cut
+
+    ref = global_palette(list(raw.values()))
+    strips = {}
+    for name, cut0 in raw.items():
+        cut = [snap(c, ref) for c in cut0]
+        strip = Image.new("RGBA", (cw * len(cut), ch), (0, 0, 0, 0))
+        for i, c in enumerate(cut):
+            strip.paste(c, (cw * i, 0), c)
+        strips[name] = strip
+        print(f"  {name:<16} {len(cut)} Bild/er, {n_colors(strip)} Farben")
+    alle = set()
+    for s in strips.values():
+        data = s.get_flattened_data() if hasattr(s, "get_flattened_data") else s.getdata()
+        alle |= {p[:3] for p in data if p[3] > 127}
+    print(f"  {'gesamt':<16} Palette der Figur: {len(alle)} Farben")
+
+    if a.check:
+        print("--check: nichts geschrieben")
+        return
+    os.makedirs(OUT, exist_ok=True)
+    for name, strip in strips.items():
+        path = os.path.join(OUT, name + ".png")
+        strip.save(path)
+    conf = dict(FIGURE_JSON)
+    conf["cell"] = [cw, ch]
+    with open(os.path.join(OUT, "figur.json"), "w") as f:
+        json.dump(conf, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"geschrieben: {OUT} ({len(strips)} Streifen + figur.json)")
+
+
+if __name__ == "__main__":
+    main()

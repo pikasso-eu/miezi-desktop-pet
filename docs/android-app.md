@@ -51,9 +51,11 @@ Fußzeile („Einführung") jederzeit wiederholen.
 Alle Änderungen wirken **sofort** auf die laufende Katze (PurePrefs → `ACTION_SETTINGS`
 → `applySettings()`, kein Neustart nötig):
 
-- **Figur** – drei gleich große Karten mit Sprite-Vorschau: Katze (schwarz),
-  Pixel-Katze (orange, grober gezeichnet), Esel. Namen stehen in den Strings,
-  unbekannte Figuren-Ids fallen aufs JSON-Label zurück.
+- **Figur** – vier gleich große Karten mit Sprite-Vorschau: Katze (schwarz),
+  Pixel-Katze (orange, grober gezeichnet), Esel, Hase. Die Liste steht nicht mehr im
+  Code, sie kommt aus dem Sprite-Manifest (`assets/sprites/manifest.json`) – ein neues
+  Tier braucht damit nur seine JSON-Datei. Namen stehen in den Strings, unbekannte
+  Figuren-Ids fallen aufs JSON-Label zurück (der Hase heißt dort „Hase").
 - **Fellfarbe** – Teller-Reihe (horizontal scrollbar): Original, Grau, Rot, Creme,
   Weiss, Blaugrau, Braun und „Eigene". Jeder Teller in einer festen 64-dp-Spalte,
   Name zentriert darunter. Die aktive Farbe hat den Akzent-Ring.
@@ -103,6 +105,17 @@ Rahmens bleibt durchklickbar. 50-ms-Takt (20 tps), Zustandsmaschine 1:1 vom Desk
   Wunschfarbe um (Original = unangetastet); gilt für Lauf-, Sitz-, Schlaf-Sprites
   und die Startbild-Vorschau.
 
+**Der Hase hoppelt – das Gangprofil.** Fortbewegung war ein fester Schub: `x += unit`
+pro Tick, dazu lief das Bild weiter. Bei einer Katze stimmt das (Laufzyklus = Rollen),
+bei einem Hoppsprung würde das Tier auf einem Laufband gleiten: der Hase kauert und
+fliegt, während er gleichmäßig weiterwandert. Darum trägt jede Figur ein `gait`-Feld,
+eine Zahl pro Laufbild – wie weit x in dem Bild vorrückt. Normalisiert auf Mittelwert 1
+(`common/characters.py`), also ist der Hase im Schnitt so schnell wie die Katzen und sein
+Laufweg bleibt mit dem der Katzen vergleichbar. Die Katzen stehen überall auf 1,0 und rollen
+wie bisher. Auf dem Gerät: kauern 0,17 – abdrücken 0,6 – **fliegen 1,9** – fliegen 1,9 –
+landen 1,0 – federn 0,44; nach jedem Bild steht die Katze bei 3, 6, 9 … der Hase bei
+0,34, 1,54, 5,33, 9,12 – er hält an und schießt dann.
+
 ### 1.5 Frontdienst & Benachrichtigung
 
 Stetige, stille Meldung (Kanal „Miezi läuft") mit drei Aktionen:
@@ -126,7 +139,7 @@ Katze notfalls neu an (kein Dienst ohne Katze, siehe Widrigkeit 5).
 Die Katze zählt ihr Leben; der Overlay flusht alle 5 s und beim Ausblenden in die
 `SharedPreferences`:
 
-- **Laufweg** – `distPx += unit` pro Geh-Tick, **nur wenn die Katze läuft und der
+- **Laufweg** – `distPx += unit × gait[Bild]` pro Geh-Tick, **nur wenn die Katze läuft und der
   Bildschirm an ist**. Anzeige: `m / 100 dp = Meter` (≈ 2,1 Körperbreiten pro
   „Meter", Bummel-Tempo ≈ 0,24 m/s) – Dichte rausgerechnet, Gerätewechsel caveat
   bewusst hingenommen.

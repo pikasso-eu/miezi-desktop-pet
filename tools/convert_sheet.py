@@ -264,6 +264,18 @@ def build(conf, frames, fx, groups, extras, rim):
         "hop": conf.get("hop", groups["sit"][0]),
         "extras": extras,
     }
+    if conf.get("gait"):
+        # Fortbewegungsprofil ueber den Laufzyklus, eine Zahl pro Bild. Bei Tieren, deren
+        # "Gang" ein Hoppsprung ist, rueckt x waehrend der Luftbilder schnell vor und beim
+        # Kauern fast nicht. Hier landen die rohen Werte; normalisiert wird in
+        # common/characters.py, damit der Durchschnitt wieder genau 1 ist (= altes Tempo).
+        g = list(conf["gait"])
+        if len(g) != len(groups["walk"]):
+            probs.error(f"\"gait\": {len(g)} Werte, aber {len(groups['walk'])} Laufbilder")
+        elif any(v <= 0 for v in g):
+            probs.error("\"gait\": Werte muessen grosser als 0 sein (sonst steht das Tier still)")
+        else:
+            character["gait"] = [float(v) for v in g]
     if conf.get("fur") == "auto":
         # Menue "Farbe": alle gedeckten Mitteloene sind Fell (KI-Paletten ohne benannte
         # Farben). Helles Creme (Schnauze, ab Helligkeit 0.9) und dunkles (Maehne, Hufe,

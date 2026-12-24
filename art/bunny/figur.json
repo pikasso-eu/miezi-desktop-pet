@@ -1,0 +1,25 @@
+{
+  "name": "Hase",
+  "order": 4,
+  "cell": [
+    62,
+    47
+  ],
+  "walk_ticks": 2,
+  "sizes": {
+    "klein": 1,
+    "mittel": 1,
+    "gross": 2
+  },
+  "small_from_half": true,
+  "fur": "auto",
+  "hop": "walk3",
+  "gait": [
+    0.17,
+    0.6,
+    1.9,
+    1.9,
+    1.0,
+    0.44
+  ]
+}

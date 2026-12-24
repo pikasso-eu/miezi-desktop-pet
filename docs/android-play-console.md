@@ -70,7 +70,7 @@ Drehbuch, 1:45 insgesamt:
 | 5 | 0:45–0:58 | Sie baumelt am Finger und zieht auf die obere Etage | auf der Katze greifen, nach oben ziehen, loslassen (`docs/android-app.md:90-92`, `Overlay.kt:854-861`) |
 | 6 | 0:58–1:12 | Ihr Menü öffnet sich; „Oben-Stil: Fledermaus" – sie hängt kopfüber an der Oberkante | 500 ms auf die Katze drücken, dann den Punkt antippen (`strings-de:71`, `strings-de:114`) |
 | 7 | 1:12–1:25 | Toast „Miezi versteckt sich bis HH:MM", Katze weg; kurz darauf ist sie wieder da | im Menü „Kurz verstecken (15 min)", danach „Wieder zeigen" (`strings-de:118`, `strings-de:122`, `docs/android-test.md:46-48`) |
-| 8 | 1:25–1:45 | Einstellungsseite: Figur wechseln (Katze, Pixel-Katze, Esel), Fellfarbe, Farb-Mischer; dann die Meldung aufziehen und „Stopp" | Direktweg spart Klicken: `adb shell am start -n eu.pikasso.miezi/.MainActivity --es page settings` (`docs/android-test.md:10`) |
+| 8 | 1:25–1:45 | Einstellungsseite: Figur wechseln (Katze, Pixel-Katze, Esel, Hase), Fellfarbe, Farb-Mischer; dann die Meldung aufziehen und „Stopp" | Direktweg spart Klicken: `adb shell am start -n eu.pikasso.miezi/.MainActivity --es page settings` (`docs/android-test.md:10`) |
 
 Dreh-Hinweise aus der Praxis: eine laufende Katze wandert unter dem Finger weg – erst
 antippen, bis sie sitzt, dann greifen (`docs/android-app.md:201-208`); auf dem
@@ -199,7 +199,7 @@ A pixel cat that walks along the edge of your phone screen. No internet, no ads.
 
 ### Langbeschreibung (max. 4000 Zeichen)
 
-Deutsch (2187 Zeichen):
+Deutsch (2206 Zeichen):
 
 ```
 Miezi & Friends – eine Katze zieht auf dein Handy ein
@@ -209,7 +209,7 @@ Sie läuft unten am Bildschirmrand entlang, über der Navigationsleiste, oder ob
 Das ist alles. Miezi ist ein Desktop-Pet, das vom Rechner aufs Handy gewechselt hat – ein kleines Pixelhaustier, das über deinen Apps wohnt und nichts will außer ein bisschen Zuwendung.
 
 Drei Figuren, viele Felle
-Zur Wahl stehen die schwarze Katze, die grober gezeichnete Pixel-Katze und ein Esel. Jede Figur trägt jedes Fell: Original, Grau, Rot, Creme, Weiß, Blaugrau, Braun. Oder du mischst selbst eine Farbe – Farbton, Sättigung, Helligkeit – und siehst ihr beim Umfärben zu.
+Zur Wahl stehen die schwarze Katze, die grober gezeichnete Pixel-Katze, ein Esel und ein grauer Hase, der nicht läuft, sondern hoppelt. Jede Figur trägt jedes Fell: Original, Grau, Rot, Creme, Weiß, Blaugrau, Braun. Oder du mischst selbst eine Farbe – Farbton, Sättigung, Helligkeit – und siehst ihr beim Umfärben zu.
 
 Was man mit ihr machen kann
 • Tippen: streicheln. Sie hüpfet, ein Herz erscheint.
@@ -227,7 +227,7 @@ Sie hat keinen Internetzugriff und kann deshalb nichts nach außen senden: keine
 Miezi & Friends ist quelloffen (MIT-Lizenz) und auf Windows, macOS und Linux zu Hause. Auf dem Handy läuft sie ab Android 9. Einmal gestartet bleibt sie da, wenn du es willst: Autostart nach Neustart ist ein Schalter, kein Zwang.
 ```
 
-Englisch (1997 Zeichen):
+Englisch (2031 Zeichen):
 
 ```
 Miezi & Friends – a cat is moving into your phone
@@ -236,8 +236,8 @@ She walks along the bottom edge of the screen, above the navigation bar, or alon
 
 That is the whole idea. Miezi is a desktop pet that moved from the computer to the phone – a small pixel animal living on top of your apps, wanting nothing but a bit of attention.
 
-Three characters, many coats
-You can choose the black cat, the coarser-drawn Pixel Cat or a donkey. Every character wears every coat: original, grey, red, cream, white, blue-grey, brown. Or you mix your own colour – hue, saturation, brightness – and watch her change while you slide.
+Four characters, many coats
+You can choose the black cat, the coarser-drawn Pixel Cat, a donkey or a grey hare that hops instead of walking. Every character wears every coat: original, grey, red, cream, white, blue-grey, brown. Or you mix your own colour – hue, saturation, brightness – and watch her change while you slide.
 
 What you can do with her
 • Tap: a stroke. She hops, a heart appears.
@@ -270,7 +270,7 @@ Deutsch (494 Zeichen):
 ```
 Erster Release: Miezi läuft auf dem Handy, als Overlay über deinen Apps.
 
-• Drei Figuren – Katze, Pixel-Katze, Esel – in sieben Fellfarben plus eigener Farbe.
+• Vier Figuren – Katze, Pixel-Katze, Esel, Hase – in sieben Fellfarben plus eigener Farbe.
 • Zwei Etagen: unten über der Navigationsleiste, oben unter der Statusbar, auch Fledermaus.
 • Streicheln, zweimal tippen, hochheben, absetzen; halten öffnet ihr Menü.
 • „Kurz verstecken" für 15 Minuten oder eine Stunde.
@@ -283,7 +283,7 @@ Englisch (493 Zeichen):
 ```
 First release: Miezi now lives on your phone – as an overlay over your home screen and apps.
 
-• Three characters – cat, Pixel Cat, donkey – in seven coats plus your own colour.
+• Four characters – cat, Pixel Cat, donkey, hare – in seven coats plus your own colour.
 • Two floors: bottom above the navigation bar, top under the status bar, also hanging like a bat.
 • Stroke her, tap twice, pick her up and set her down; hold for her menu.
 • „Hide for a while" – 15 minutes or an hour.

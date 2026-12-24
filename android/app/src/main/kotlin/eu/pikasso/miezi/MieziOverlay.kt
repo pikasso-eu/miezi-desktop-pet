@@ -522,11 +522,16 @@ class MieziOverlay(private val context: Context,
             }
             if (t >= stateUntil && hopT < 0 && extra == null) nextBehavior()
             if (state == "walk") {
-                x += (if (facingLeft) -1f else 1f) * unit          // unit px pro Tick, wie Linux
-                if (screenOn) distPx += unit                        // Statistik: nur am hellen Tag
-                if (x <= 0f) { x = 0f; facingLeft = false }         // Rand erreicht -> umdrehen
+                val fi = (t / ch.walkTicks) % ch.walk.size
+                // Gangprofil ueber den Zyklus: die Katzen rollen gleichmaessig (ueberall 1),
+                // der Hase schubst in der Luft und kauert fast auf der Stelle. Mittelwert 1,
+                // darum bleibt das Tempo – und die Laufstrecke in der Statistik – vergleichbar.
+                val step = unit * ch.gait[fi].toFloat()
+                x += (if (facingLeft) -1f else 1f) * step              // wie auf dem Desktop
+                if (screenOn) distPx += step                          // Statistik: nur am hellen Tag
+                if (x <= 0f) { x = 0f; facingLeft = false }           // Rand erreicht -> umdrehen
                 else if (x >= maxRel) { x = maxRel; facingLeft = true }
-                name = ch.walk[(t / ch.walkTicks) % ch.walk.size]
+                name = ch.walk[fi]
                 if (Random.nextInt(1000) < 4) facingLeft = !facingLeft   // 0,4 % Umkehr-Reflex
             } else if (state == "sleep") {
                 // Schlafzeit in 50-ms-Einheiten: im Ruhetakt zählt der Takt doppelt so dick

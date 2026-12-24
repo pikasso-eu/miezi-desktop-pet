@@ -271,7 +271,10 @@ def update_registry():
     out += [f"from . import {i}" for i in ids]
     out += ["", "MODULES = {" + ", ".join(f"{i!r}: {i}" for i in ids) + "}"]
     path = os.path.join(SPRITE_DIR, "__init__.py")
-    with open(path, "w", encoding="utf-8") as f:
+    # Zeilenenden beibehalten: die Datei kam mit CRLF aus Windows, ein macOS-Lauf würde
+    # sonst alle Zeilen umdrehen und 21 Zeilen Diff für eine neue Figur erzeugen.
+    nl = "\r\n" if os.path.exists(path) and b"\r\n" in open(path, "rb").read() else "\n"
+    with open(path, "w", encoding="utf-8", newline=nl) as f:
         f.write("\n".join(out) + "\n")
     print("Figuren-Verzeichnis:", ", ".join(ids))
 

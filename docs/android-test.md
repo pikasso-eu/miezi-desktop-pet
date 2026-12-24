@@ -149,6 +149,13 @@ Laufweg). Das **signierte** Release-APK laesst sich nicht darueberspielen: ander
 waeren Einstellungen und Zaehler fort (vorher sichern:
 `adb exec-out run-as eu.pikasso.miezi cat shared_prefs/miezi.xml > miezi.xml`).
 
+- **7.13** Hase: in den Einstellungen müssen **vier** Figurenkarten stehen (Katze,
+  Pixel-Katze, Esel, Hase – die Liste kommt jetzt aus dem Manifest). Umstellen und
+  zuschauen, wie er geht: er muss **hoppeln**, also kurz halten und dann einen Satz
+  machen. Gleitet er gleichmäßig weiter, ist `gait` nicht durchgekommen
+  (`adb shell dumpsys` hilft nicht – sehen reicht). Und nach dem Streicheln muss der
+  Freudenhüpfer das gestreckte Bild zeigen (`walk3`), nicht das sitzende.
+
 ## 8. Release-Bau (R8 ist neu)
 
 ```sh

@@ -359,7 +359,7 @@ und wurde als „lebt" gedeutet. `since in 0..3_000` macht den Check dicht.
 Danach offene Punkte für v2: Touch-Jagd-Ersatz (Ausweichen verfeinern), Klettern
 an den Seitenwänden zwischen den Etagen (dafür bräuchte es neue Sprites –
 Miezi hat keine Kletterbilder), Sideloading-Release via GitHub-Releases wie bei
-den Desktop-Versionen, später Play Store. Dazu geplant: **Miezi & Friends** – weitere Mitbewohner aus dem Sprite-Fundus (der Esel ist bereits konvertiert) und neue Figuren wie Elefant, Krake oder Hase, die sich die Etagen teilen.
+den Desktop-Versionen, später Play Store. Dazu geplant: **Miezi & Friends** – weitere Mitbewohner aus dem Sprite-Fundus (der Esel ist bereits konvertiert) und neue Figuren wie Elefant oder Krake, die sich die Etagen teilen. **Der Hase ist seit 2026-12-24 vierte Figur** – geschnitten aus `art/bunny.jpeg` (`tools/cut_bunny.py`), mit Hoppsprung-Gangprofil (`gait`).
 
 ## 10. Risiken (kurz)
 

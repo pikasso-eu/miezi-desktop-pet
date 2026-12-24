@@ -31,6 +31,14 @@ def load_characters():
         c.setdefault("drag", [c["walk"][min(1, len(c["walk"]) - 1)]])
         c.setdefault("hop", c["jump"][len(c["jump"]) // 2])
         c.setdefault("extras", {})
+        # Gangprofil: eine Zahl pro Laufbild, wie weit x in dem Bild vorrueckt. Normalisiert
+        # auf Mittelwert 1, damit ein Hoppler im Schnitt so schnell ist wie eine Katze und
+        # die Laufstrecke in der Statistik vergleichbar bleibt. Ohne Angabe: gleichmaessig.
+        gait = [float(v) for v in c.get("gait") or []][:len(c["walk"])]
+        if len(gait) != len(c["walk"]):
+            gait = [1.0] * len(c["walk"])
+        mean = sum(gait) / len(gait)
+        c["gait"] = [v / mean for v in gait]
         chars[char_id] = c
     return dict(sorted(chars.items(), key=lambda kv: (kv[1].get("order", 99), kv[1]["label"])))
 
