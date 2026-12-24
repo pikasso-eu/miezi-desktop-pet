@@ -16,7 +16,7 @@
 
     <!-- Gesture card: all four hand movements, so none of them stays undiscovered. -->
     <string name="onb_gestures_title">What you can do with her</string>
-    <string name="onb_gestures_body">• Tap: a stroke – she is happy and a heart appears\n• Tap twice: she hops away\n• Hold: simple settings\n• Drag: pick her up and put her down elsewhere</string>
+    <string name="onb_gestures_body">• Tap: she is happy and a heart appears\n• Tap twice: she hops away\n• Hold: simple settings\n• Drag: pick her up and put her down elsewhere</string>
 
     <string name="onb_go_title">All set!</string>
     <string name="onb_go_body">Miezi is ready. One tap, and she hops onto her floor in the middle of the screen. Everything else – battery, notifications – you\u2019ll find later on the home screen.</string>

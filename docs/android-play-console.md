@@ -199,7 +199,7 @@ A pixel cat that walks along the edge of your phone screen. No internet, no ads.
 
 ### Langbeschreibung (max. 4000 Zeichen)
 
-Deutsch (2197 Zeichen):
+Deutsch (2185 Zeichen):
 
 ```
 Miezi & Friends – eine Katze zieht auf dein Handy ein
@@ -212,7 +212,7 @@ Drei Figuren, viele Felle
 Zur Wahl stehen die schwarze Katze, die grober gezeichnete Pixel-Katze, ein Esel und ein grauer Hase, der nicht läuft, sondern hoppelt. Jede Figur trägt jedes Fell: Original, Grau, Rot, Creme, Weiß, Blaugrau, Braun. Oder du mischst selbst eine Farbe – Farbton, Sättigung, Helligkeit – und siehst ihr beim Umfärben zu.
 
 Was man mit ihr machen kann
-• Tippen: streicheln. Sie freut sich, ein Herz erscheint.
+• Tippen: sie freut sich, ein Herz erscheint.
 • Zweimal tippen: sie springt weg und hoppelt über den Schirm.
 • Halten: ihr Menü – Etage, Größe, Schlafen legen, Kurz verstecken.
 • Ziehen: hochheben und woanders absetzen. Nahe der Oberkante zieht sie oben ein, nahe der Unterkante unten.
@@ -227,7 +227,7 @@ Sie hat keinen Internetzugriff und kann deshalb nichts nach außen senden: keine
 Miezi & Friends ist quelloffen (MIT-Lizenz) und auf Windows, macOS und Linux zu Hause. Auf dem Handy läuft sie ab Android 9. Einmal gestartet bleibt sie da, wenn du es willst: Autostart nach Neustart ist ein Schalter, kein Zwang.
 ```
 
-Englisch (2025 Zeichen):
+Englisch (2015 Zeichen):
 
 ```
 Miezi & Friends – a cat is moving into your phone
@@ -240,7 +240,7 @@ Four characters, many coats
 You can choose the black cat, the coarser-drawn Pixel Cat, a donkey or a grey hare that hops instead of walking. Every character wears every coat: original, grey, red, cream, white, blue-grey, brown. Or you mix your own colour – hue, saturation, brightness – and watch her change while you slide.
 
 What you can do with her
-• Tap: a stroke. She is happy, a heart appears.
+• Tap: she is happy, a heart appears.
 • Tap twice: she hops away and scuttles across the screen.
 • Hold: her menu – floor, size, go to sleep, hide for a while.
 • Drag: pick her up and put her down elsewhere. Near the top edge she moves upstairs, near the bottom she moves down.

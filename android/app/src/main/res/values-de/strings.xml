@@ -16,7 +16,7 @@
 
     <!-- Gesten-Karte: alle vier Handgriffe an der Katze, damit sie nicht unentdeckt bleiben. -->
     <string name="onb_gestures_title">Was man mit ihr machen kann</string>
-    <string name="onb_gestures_body">• Tippen: streicheln – sie freut sich, ein Herz erscheint\n• Zweimal tippen: sie springt weg\n• Halten: einfache Einstellungen\n• Ziehen: hochheben und woanders absetzen</string>
+    <string name="onb_gestures_body">• Tippen: sie freut sich, ein Herz erscheint\n• Zweimal tippen: sie springt weg\n• Halten: einfache Einstellungen\n• Ziehen: hochheben und woanders absetzen</string>
 
     <string name="onb_go_title">Fertig!</string>
     <string name="onb_go_body">Miezi sitzt bereit. Ein Knopfdruck, und sie hüpft mitten auf dem Bildschirm auf ihre Etage. Alles Weitere – Akku, Meldungen – findest du später auf dem Hauptbildschirm.</string>
