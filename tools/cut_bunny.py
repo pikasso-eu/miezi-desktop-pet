@@ -45,12 +45,12 @@ ROWS = [("walk", 6), ("sit", 2), ("blink", 1), ("sleep", 2), ("jump", 3), ("drag
 # Herz und Zzz sitzen neben einer Figur in derselben Zeile. Die Anteile sind an den
 # gemessenen Spaltenlücken des Bogens gesetzt: Herz endet bei x 731 von 668..852, die
 # Zzz bei x 707 – dahinter beginnt schlafende Katze (Dichte springt von 4 auf 9).
-FX_PART = {"fx_heart": (0.0, 0.345), "fx_z": (0.0, 0.215)}
+FX_PART = {"fx_heart": (0.0, 0.345), "fx_z": (0.0, 0.15)}   # Schnitt in die Lücke: 24..29
 
 # Höhe der Effektbilder in Zeilen. convert_sheet.py nimmt die Höhe des Effekts plus zwei
 # Zeilen als Effektbereich über dem Körper; der Esel hält das Herz bei 22 Zeilen, also
 # richten sich Herz und Zzz des Hasen danach statt die ganze Zelle auszufüllen.
-FX_ROWS = {"fx_heart": 22, "fx_z": 12}
+FX_ROWS = {"fx_heart": 22, "fx_z": 18}
 
 FIGURE_JSON = {
     "name": "Hase",
@@ -102,7 +102,17 @@ def boxes(im, y0, y1, n):
                 ys.append(y)
     left, right = min(xs), max(xs) + 1
     cw = (right - left) / float(n)
-    return [(int(left + i * cw) + 5, int(left + (i + 1) * cw) - 5) for i in range(n)]
+    grenzen = [int(left + i * cw) for i in range(n + 1)]
+    # Gleichmaessig geteilt schneidet durch Zeichnungen durch: die gestreckte Vorderpfote
+    # und der Sprung liefen bis an die Zelle, mehrere Bilder waren am Rand abgeschnitten.
+    # Darum wird jede innere Grenze zur naechsten Spalte *ohne Farbstoff* gezogen.
+    leer = [x for x in range(left, right)
+            if not any(ink(px[x, y]) for y in range(y0, y1))]
+    for i in range(1, n):
+        nahe = [x for x in leer if abs(x - grenzen[i]) <= 34]
+        if nahe:
+            grenzen[i] = min(nahe, key=lambda x: abs(x - grenzen[i]))
+    return [(grenzen[i] + 2, grenzen[i + 1] - 2) for i in range(n)]
 
 
 def key_out(cell):
@@ -124,7 +134,10 @@ def key_out(cell):
     # Gemessen am Bogen: Papier 0..59, Zellrahmen und weiche Kante 100..200, Fell ab 240.
     # 92 als Füllgrenze lässt dem Verlauf Luft, ohne ans Fell zu kommen.
     def paperish(p):
-        return abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2]) <= 92
+        # Papier ist warm (gemessen R-B = +11..+19). Das Weiss auf Brust und Bauch des
+        # Hasen ist kuehl (R-B = 0..+7) und lag damit innerhalb der reinen Abstandsregel –
+        # es wurde mit weggefuellt und die Brust war durchsichtig.
+        return (p[0] - p[2]) >= 8 and abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2]) <= 92
 
     seen = [bytearray(w) for _ in range(h)]
     stack = []
@@ -152,8 +165,10 @@ def key_out(cell):
                 continue
             p = px[x, y]
             dist = abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2])
-            if 100 <= dist <= 200:
-                continue                    # Zellrahmen und weiche Kanten
+            if 100 <= dist <= 200 and (p[0] - p[2]) >= -10:
+                continue                    # Zellrahmen und weiche Kanten – aber nur die
+                # warmen: das Zzz des schlafenden Hasen ist violett (R-B bis -57) und fiel
+                # sonst mit in dasselbe Abstandband, Buchstabe fuer Buchstabe weg.
             o[x, y] = (p[0], p[1], p[2], 255)
     return out
 
@@ -181,6 +196,40 @@ def defringe(im):
                     n += 1
         if n:
             px[x, y] = (rs // n, gs // n, bs // n, 255 if px[x, y][3] > 170 else px[x, y][3])
+    return im
+
+
+def drop_specks(im, min_px=4):
+    """Zusammenhaengende Flecken unter min_px Pixel entfernen.
+
+    Zwei Splitterpixel unten in der Zzz-Zelle (ein Rest des gestrichelten Zellrahmens)
+    zogen die Begrenzung von 30 auf 64 Zeilen, und weil fit_fx die Begrenzung auf die
+    Effekthoehe skaliert, schrumpften die Buchstaben auf wenige Pixel: das Z war nicht
+    mehr zu erkennen.
+    """
+    w, h = im.size
+    px = im.load()
+    seen = [bytearray(w) for _ in range(h)]
+
+    def komponente(x, y):
+        stack, teil = [(x, y)], []
+        seen[y][x] = 1
+        while stack:
+            cx, cy = stack.pop()
+            teil.append((cx, cy))
+            for nx, ny in ((cx+1, cy), (cx-1, cy), (cx, cy+1), (cx, cy-1)):
+                if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and px[nx, ny][3] > 0:
+                    seen[ny][nx] = 1
+                    stack.append((nx, ny))
+        return teil
+
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] > 0 and not seen[y][x]:
+                teil = komponente(x, y)
+                if len(teil) < min_px:
+                    for tx, ty in teil:
+                        px[tx, ty] = (0, 0, 0, 0)
     return im
 
 
@@ -235,14 +284,61 @@ def n_colors(im):
     return len({p[:3] for p in data if p[3] > 127})
 
 
+def content_x(im):
+    """Mittlere x-Kante des Inhalts einer fertigen Zelle (None wenn leer)."""
+    bb = im.getbbox()
+    return (bb[0] + bb[2] - 1) / 2.0 if bb else None
+
+
+def shift_x(im, dx):
+    """Zelle um dx Pixel seitlich verschieben – der Inhalt bleibt ganz erhalten."""
+    if not dx:
+        return im
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(im, (dx, 0), im)
+    return out
+
+
+def breathe(frames, atmen=1):
+    """Zwei Schlafbilder auf gemeinsame Bildmitte, dann ein Pixel Versatz.
+
+    Im Bogen liegen die beiden Schlafbilder fuenf Pixel auseinandergeschoben, und weil die
+    Zelle gleich mitwandert, war bei einem Bild der Rand abgeschnitten: die Katze wirkt
+    schlafend nicht ruhig, sie wandert. Ein Pixel gegen den anderen gelesen = Atemzug.
+    """
+    m = [content_x(f) for f in frames]
+    if any(v is None for v in m):
+        return frames
+    z = sum(m) / len(m)
+    return [keep_inside(shift_x(fr, int(round(z - m[i])) + (atmen if i else 0)))
+            for i, fr in enumerate(frames)]
+
+
+def keep_inside(im):
+    """Eine Zelle, deren Inhalt die Kante beruehrt, ein Pixel zurueckziehen."""
+    bb = im.getbbox()
+    if not bb:
+        return im
+    cw = im.width
+    if bb[0] == 0 and bb[2] - 1 < cw - 1:
+        return shift_x(im, 1)
+    if bb[2] - 1 == cw - 1 and bb[0] > 0:
+        return shift_x(im, -1)
+    return im
+
+
 def fit(cell, cw, ch):
     """Zellkasten des Bogens -> Zellgröße der Figur; unten bündig, Höhe des Kastens = Boden."""
-    sc = min(cw / float(cell.width), ch / float(cell.height))
+    # Drei Prozent kleiner eingepasst: mehrere Bilder fullen den Kasten des Bogens aus,
+    # und dann laeuft die Pfote auf der letzten Spalte der Zelle aus – eine hart
+    # abgeschnittene Kante im Lauf. Die drei Prozent sind 1-2 Pixel Luft an beiden Seiten.
+    sc = min(cw / float(cell.width), ch / float(cell.height)) * 0.97
     w, h = max(1, int(round(cell.width * sc))), max(1, int(round(cell.height * sc)))
     small = cell.resize((w, h), Image.LANCZOS)
     out = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     out.paste(small, ((cw - w) // 2, ch - h))
-    return defringe(out)
+    out = defringe(out)
+    return keep_inside(out)
 
 
 def main():
@@ -274,10 +370,13 @@ def main():
         for c in cells:
             k = key_out(c)
             if name in FX_PART:
+                k = drop_specks(k)
                 k = k.crop(k.getbbox())
                 cut.append(fit_fx(k, cw, ch, FX_ROWS[name]))
             else:
                 cut.append(fit(k, cw, ch))
+        if name == "sleep":
+            cut = breathe(cut)
         raw[name] = cut
 
     ref = global_palette(list(raw.values()))
