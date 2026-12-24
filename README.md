@@ -199,7 +199,7 @@ Die Übersicht wird beim Bauen aus derselben Liste erzeugt, nach der auch geprü
 | `walk.png` | ja | 4–8 | Laufzyklus, läuft als Schleife |
 | `sit.png` | ja | 1–3 | Sitzen; mehrere Bilder = schaut mal hierhin, mal dorthin |
 | `blink.png` | – | 1 | Augen zu; ohne Datei wird nicht geblinzelt |
-| `sleep.png` | ja | 1–2 | Schlafen; zwei Bilder im Wechsel = Atmen |
+| `sleep.png` | ja | 1–2 | Schlafen; ein Bild reicht – die Bewegung trägt das Zzz |
 | `jump.png` | – | 1–3 | Hinhüpfen: Absprung, Flug, Landung; ohne Datei ein Laufbild |
 | `drag.png` | – | 1–2 | beim Herumziehen mit der Maus; ohne Datei ein Laufbild |
 | `fx_heart.png` | ja | 1 | Herz beim Streicheln, erscheint über dem Kopf |
@@ -222,6 +222,48 @@ leeren Ränder werden abgeschnitten.
   Unterkante** (bei `walk`, `sit`, `blink`, `sleep` gibt es sonst einen Hinweis), Kopf in
   allen Laufbildern an derselben Stelle (sonst wackelt er).
 - Höchstens ca. 80 Farben (mehr wird automatisch reduziert).
+
+### Briefing für die Grafik
+
+Was beim Hasen Zeit gekostet hat, steht hier, damit es niemand noch einmal durchläuft.
+Reihenfolge = Wichtigkeit.
+
+1. **Pixel-Art, nicht gemalt.** Am endgültigen Raster arbeiten: ein Bild ist 62 × 47,
+   also in 124 × 94 (das Doppelte) zeichnen und hart halbieren. Eine gemalte Vorlage –
+   der Hase ist ein JPEG – bringt beim Herunterrechnen 40…50 Mitteltöne mit, weiche
+   Übergänge an den Rändern und wirkt neben den Katzen sofort unsauber. Flache Flächen,
+   keine Verläufe, kein Weichzeichnen, kein Antialiasing.
+2. **Durchgehende dunkle Kontur** um alles, was zum Tier gehört – auch um helle Stellen
+   wie Brust, Fang, Bauch, Schwanzspitze und Innenseite der Löffel. Ohne die Kontur ist
+   helles Fell vom hellen Grund nicht zu trennen (unten nachgemessen). Die Kontur muss
+   *geschlossen* sein: eine einzige Stelle, wo das helle Fell ohne Linie in den Grund
+   übergeht, genügt, und beim Freistellen fehlt dann ein ganzes Stück Tier.
+3. **Ein Grundton, der im Tier gar nicht vorkommt**, ohne Muster und ohne Verlauf –
+   ein reines Magenta oder ein gesättigtes Grün. Cremefarbenes Papier ist der teure Fall:
+   Es liegt so nah am hellen Fell, dass keine Farbkregel die beiden trennt (unten
+   nachgemessen). Auf dem Design-Blatt ist Magenta erlaubt; nur in den fertigen Streifen
+   darf es nicht stehen (es macht unter Windows das Fenster durchsichtig).
+4. **Kein Rahmen um die Posen.** Kein Kasten, keine gestrichelte Hilfslinie, keine
+   Nummern. Was davon im Bild bleibt, steht später als Punktreihe im Sprite – die
+   Reste sind im fertigen Tier als linienförmige Körner sichtbar und nur mühsam zu
+   entfernen. Zahlen und Pfeile lieber außerhalb der Bilddatei notieren.
+5. **Herz und Zzz als eigene kleine Bilder**, ohne Rahmen, ca. 21 × 19, mittig über dem
+   Kopf platziert. Sie liegen in einer eigenen Zeile über der Figur und werden nicht
+   mit der Figur zusammen geschnitten.
+6. **Schlaf: ein Bild.** Der liegende Körper bewegt sich nicht – die Bewegung trägt das
+   Zzz. Zwei leicht verschiedene Schlafbilder, gegeneinander abgespielt, werden als Hin
+   und Her gelesen – auch bei einem Pixel Abstand.
+7. **Höchstens ein Dutzend Farbtöne** für das ganze Tier, dazu ein Ton für die Kontur.
+   Die Prüfung reduziert über ca. 80, aber flach ist näher am Look der Katzen.
+8. **Abgabe**: PNGs mit echtem Alpha (ein Streifen pro Pose, Bilder seitlich aneinander)
+   oder ein Blatt, aus dem `tools/extract_sheet.py` die Streifen schneidet. Danach
+   `python tools/convert_sheet.py art/<figur> --check` – die Prüfung nennt jede
+   Datei mit Bildnummer, die etwas moniert.
+
+Nachgemessen am Hasen (`art/bunny.jpeg`, cremefarbener Grund): das helle Fell liegt bei
+Wärme +0…+5 und einem Farbabstand von 115…190 zum Grund, das Papier selbst bei +13…+19
+und 4…9. Das ist zu nah für jede automatische Farbauswahl – die Kontur ist die einzige
+Trennung, die trägt.
 
 ### Neue Figur aus KI-Bildern (der Esel-Weg)
 

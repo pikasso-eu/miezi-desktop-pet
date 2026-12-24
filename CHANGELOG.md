@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24 (29)
+- **README: Briefing für die Grafik** (neuer Abschnitt vor „Neue Figur aus KI-Bildern").
+  Acht Punkte in der Reihenfolge der Kosten: Pixel-Art statt gemalter Vorlage (am
+  endgültigen Raster arbeiten, 124 × 94 zeichnen, hart halbieren), durchgehende
+  geschlossene Kontur auch um helle Fellflächen, ein Grundton, der im Tier gar nicht
+  vorkommt, kein Rahmen und keine Nummern um die Posen, Herz und Zzz als eigene kleine
+  Bilder, ein Schlafbild, ein Dutzend Farbtöne, Abgabe als Streifen mit echtem Alpha.
+  Dazu die Messung am Hasen, damit „Kontur" nicht als Geschmack gilt. Schlaf-Zeile in
+  der Pose-Tabelle auf „ein Bild reicht – die Bewegung trägt das Zzz" gestellt.
+
 ## 2026-12-24 (28)
 - **README: eine Figur braucht eine durchgehende dunkle Kontur.** Steht jetzt beim
   Design-Blatt („Der Esel-Weg", Schritt 1) und in den Tipps für KI-generierte Bilder,
