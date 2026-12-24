@@ -45,8 +45,8 @@ CHARACTER = {'label': 'Esel',
          'K',
          '2',
          'S',
-         'J',
          'Y',
+         'J',
          'V',
          'X']}
 

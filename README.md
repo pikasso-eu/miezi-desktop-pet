@@ -263,6 +263,11 @@ Reihenfolge = Wichtigkeit.
    `python tools/convert_sheet.py art/<figur> --check` – die Prüfung nennt jede
    Datei mit Bildnummer, die etwas moniert.
 
+Falls das Blatt trotzdem schon gemalt ist und nicht im Raster gezeichnet wurde:
+[docs/art-schneiden.md](docs/art-schneiden.md) sammelt die Regeln, die das Zuschneiden
+solcher Vorlagen billig machen (gehärteter Alphakanal, keine Farbfernungs­bänder im
+Zellinnern, Rahmenreste nach der Quantisierung, Prüfen auf Magenta).
+
 Nachgemessen am Hasen (`art/bunny.jpeg`, cremefarbener Grund): das helle Fell liegt bei
 Wärme +0…+5 und einem Farbabstand von 115…190 zum Grund, das Papier selbst bei +13…+19
 und 4…9. Das ist zu nah für jede automatische Farbauswahl – die Kontur ist die einzige

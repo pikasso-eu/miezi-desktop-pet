@@ -92,7 +92,9 @@ Rahmens bleibt durchklickbar. 50-ms-Takt (20 tps), Zustandsmaschine 1:1 vom Desk
   aufstehen und 2–10 s spazieren (dabei 40 % Richtungswechsel). Beim **Aufwachen**
   2–4 s dösen, dann normaler Alltag. Beim Sitzen chance 6/1000 pro Tick für eine
   **Einlage** (Putzen, Dehnen, Gähnen, Umdrehen – Sprite-Sequenzen aus den
-  Character-JSONs). Schlafen atmet, Zzz-Effect.
+  Character-JSONs). Schlafen atmet **in der Höhe** – ein Pixel, gemeinsame Bildmitte,
+  die Füße bleiben auf der Unterkante; seitlich versetzt würde es als Gewackel gelesen.
+  Das Zzz läuft in drei Phasen und trägt damit die Bewegung im Schlaf.
 - **Streicheln** (kurzer Tap) – Herz-Effect, Freudenhüpfer, sie wacht auf und setzt
   sich hin; zählt als Streicheleinheit.
 - **Zweit-Tap 0,3–2 s später** – sie springt der Hand aus: zuerst **zur Bildschirm-

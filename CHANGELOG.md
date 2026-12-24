@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-24 (31)
+- **Neues Dokument: `docs/art-schneiden.md`** – die Lehren aus dem Hasen für das nächste
+  gemalte Bildblatt: Kette (Schneider mit Pillow, Konverter ohne), gehärteter Alphakanal
+  statt `getbbox()`, kein Farbfernungsband im Zellinnern, Rahmenreste erst nach der
+  Quantisierung, Splitter vor der Effekt-Begrenzung, Atmung in der Höhe, Prüfen auf
+  Magenta mit Augen. Verlinkt aus dem README-Briefing und aus `CLAUDE.md` (dort drei
+  Kurzregeln, damit der nächste Schnitt sie vor dem ersten Farbschwellen-Griff liest).
+- **Mac-Build**: `macos/dist/Miezi.app` neu gebaut (11 MB, `.venv-build`, PyInstaller mit
+  `PYINSTALLER_CONFIG_DIR` in den Workspace umgelenkt) und gestartet – die alte
+  eingefrorene Instanz sah weder die Farbe pro Tier noch die Höhenatmung.
+- **Doku**: `docs/android-app.md` beschreibt den Schlaf jetzt richtig (ein Pixel Höhe,
+  gemeinsame Bildmitte, Füße auf der Unterkante; Zzz in drei Phasen). Die Posen-Übersicht
+  `art/moegliche_posen.svg` zieht die neue Schlaf-Regel automatisch nach.
+
 ## 2026-12-24 (30)
 - **Die Schlafregel heißt: in der Höhe atmen, nicht seitlich wandern.** Ich hatte „Schlaf:
   ein Bild" als Regel ins Briefing geschrieben – zu grob. Nachgemessen: der Esel wechselt
