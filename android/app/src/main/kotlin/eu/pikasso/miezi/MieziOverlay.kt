@@ -536,7 +536,7 @@ class MieziOverlay(private val context: Context,
             } else if (state == "sleep") {
                 // Schlafzeit in 50-ms-Einheiten: im Ruhetakt zählt der Takt doppelt so dick
                 sleepTicks += tickStep                              // Statistik: Schlafzeit
-                name = ch.sleep[(t / 24) % 2]                      // Atmen
+                name = ch.sleep[(t / 24) % ch.sleep.size]           // Atmen
                 fxNow = "zzz"
                 phase = (t / 12) % 3
             } else {

@@ -32,7 +32,7 @@ def poses(ch):
     """Dieselbe Posen-Ableitung wie preview() in miezi_linux.py."""
     shots = [(n, False, None, 0) for n in (ch["walk"] * 2)[:4]]
     shots += [(ch["sit"][0], False, "heart", 1), (ch["blink"], False, None, 0),
-              (ch["sleep"][0], False, "zzz", 1), (ch["sleep"][1], True, "zzz", 2),
+              (ch["sleep"][0], False, "zzz", 1), (ch["sleep"][-1], True, "zzz", 2),
               (ch["jump"][-1], True, "heart", 1)]
     for key in sorted(ch["extras"]):
         shots += [(n, False, None, 0) for n in sorted({f for f, _ in ch["extras"][key]})]

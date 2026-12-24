@@ -336,8 +336,14 @@ def trim_halo(im, tiefe=5):
 
 
 def content_x(im):
-    """Mittlere x-Kante des Inhalts einer fertigen Zelle (None wenn leer)."""
-    bb = im.getbbox()
+    """Mittlere x-Kante des *sichtbaren* Inhalts einer Zelle (None wenn leer).
+
+    Ueber getbbox() geht das nicht: das zaehlt ein Pixel nur als leer, wenn alle vier
+    Kanaele 0 sind – und nach dem Lanczos-Skalieren liegt unter volltransparenten Pixeln
+    noch die Farbe des Nachbarn. Da war die Begrenzung dann die ganze eingefuegte Box,
+    bei beiden Bildern gleich, und die Zentrierung hat nichts verschoben.
+    """
+    bb = im.split()[3].getbbox()
     return (bb[0] + bb[2] - 1) / 2.0 if bb else None
 
 
@@ -350,12 +356,15 @@ def shift_x(im, dx):
     return out
 
 
-def breathe(frames, atmen=1):
-    """Zwei Schlafbilder auf gemeinsame Bildmitte, dann ein Pixel Versatz.
+def breathe(frames, atmen=0):
+    """Zwei Schlafbilder auf gemeinsame Bildmitte – und damit still.
 
     Im Bogen liegen die beiden Schlafbilder fuenf Pixel auseinandergeschoben, und weil die
     Zelle gleich mitwandert, war bei einem Bild der Rand abgeschnitten: die Katze wirkt
-    schlafend nicht ruhig, sie wandert. Ein Pixel gegen den anderen gelesen = Atemzug.
+    schlafend nicht ruhig, sie wandert. Ein Pixel Versatz als Atemzug war der erste
+    Versuch – nach dem Ansehen auf dem Handy: auch ein Pixel wird als Hin und Her gelesen,
+    wenn der Koerfer sich sonst nicht ruehrt. Die Bewegung traegt hier das Zzz, das laeuft
+    in drei Phasen; der schlfende Koerfer bleibt darum auf der gleichen Bildmitte.
     """
     m = [content_x(f) for f in frames]
     if any(v is None for v in m):
@@ -366,8 +375,13 @@ def breathe(frames, atmen=1):
 
 
 def keep_inside(im):
-    """Eine Zelle, deren Inhalt die Kante beruehrt, ein Pixel zurueckziehen."""
-    bb = im.getbbox()
+    """Eine Zelle, deren Inhalt die Kante beruehrt, ein Pixel zurueckziehen.
+
+    Ebenfalls nach dem Alphakanal, nicht nach getbbox(): sonst gilt die ganze eingefuegte
+    Box als Inhalt, jede Zelle beruehrt eine Kante, und die Korrektur zieht zurueck, was
+    gerade zentriert wurde.
+    """
+    bb = im.split()[3].getbbox()
     if not bb:
         return im
     cw = im.width
@@ -438,7 +452,12 @@ def main():
                 # Zielgroesse ist jeder dieser Punkte 1 Pixel, die kleinste Figur 900.
                 cut.append(drop_specks(fit(k, cw, ch), 6))
         if name == "sleep":
-            cut = breathe(cut)
+            # Ein Schlafbild statt zwei. Der Hase hat im Bogen zwei leicht verschiedene
+            # Zeichenungen; whichever man davon gegeneinander abspielt, auf dem Handy ist
+            # es ein Hin und Her, weil der Koerfer sonst nichts tut – und ein Pixel Versatz
+            # reicht dafuer. Die Bewegung traegt das Zzz, das laeuft in drei Phasen.
+            if name == "sleep":
+                cut = cut[:1]
         raw[name] = cut
 
     ref = global_palette(list(raw.values()))

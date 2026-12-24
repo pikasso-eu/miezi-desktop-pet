@@ -27,7 +27,7 @@ POSES = [
     ("walk", True, 4, 8, "Laufen", "Laufzyklus, läuft als Schleife"),
     ("sit", True, 1, 3, "Sitzen", "mehrere Bilder: schaut mal hierhin, mal dorthin"),
     ("blink", False, 1, 1, "Blinzeln", "Augen zu; ohne Datei wird nicht geblinzelt"),
-    ("sleep", True, 1, 2, "Schlafen", "zwei Bilder im Wechsel = Atmen"),
+    ("sleep", True, 1, 2, "Schlafen", "ein Bild reicht – die Bewegung trägt das Zzz; zwei im Wechsel wirken Hin und Her"),
     ("jump", False, 1, 3, "Springen", "Absprung, Flug, Landung; ohne Datei ein Laufbild"),
     ("drag", False, 1, 2, "Tragen", "beim Herumziehen mit der Maus; ohne Datei ein Laufbild"),
     ("fx_heart", True, 1, 1, "Herz", "erscheint beim Streicheln über dem Kopf"),

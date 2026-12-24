@@ -34,7 +34,7 @@ class SpritesGoldenTest {
         shots += Pose(ch.sit[0], false, "heart", 1)
         shots += Pose(ch.blink, false, null, 0)
         shots += Pose(ch.sleep[0], false, "zzz", 1)
-        shots += Pose(ch.sleep[1], true, "zzz", 2)
+        shots += Pose(ch.sleep[1.coerceAtMost(ch.sleep.lastIndex)], true, "zzz", 2)
         shots += Pose(ch.jump.last(), true, "heart", 1)
         for ((_, seq) in ch.extras.toSortedMap()) {
             shots += seq.map { it.first }.toSortedSet().map { Pose(it, false, null, 0) }

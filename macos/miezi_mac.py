@@ -687,7 +687,7 @@ class Pet:
                 if not self.hunt.active and random.random() < 0.004:
                     self.facing_left = not self.facing_left
             elif self.state == "sleep":
-                name = ch["sleep"][(self.t // 24) % 2]  # Atmen
+                name = ch["sleep"][(self.t // 24) % len(ch["sleep"])]  # Atmen
                 fx, phase = "zzz", (self.t // 12) % 3
             else:
                 if not self.extra and ch["extras"] and self.hop_t < 0 and random.random() < 0.006:
@@ -916,7 +916,7 @@ def preview(path, char=DEFAULTS["char"], size="mittel", color=None):
     walk = (ch["walk"] * 2)[:4]
     shots = [(n, False, None, 0) for n in walk] + [
         (ch["sit"][0], False, "heart", 0), (ch["blink"], False, None, 0),
-        (ch["sleep"][0], False, "zzz", 1), (ch["sleep"][1], True, "zzz", 2),
+        (ch["sleep"][0], False, "zzz", 1), (ch["sleep"][-1], True, "zzz", 2),
         (ch["jump"][-1], True, "heart", 1)]
     shots += [(n, False, None, 0) for seq in ch["extras"].values() for n in sorted({f for f, _ in seq})]
     W, H = look["W"], look["BODY_H"] + look["FX_H"]
