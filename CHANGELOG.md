@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 (30)
+- **Die Schlafregel heißt: in der Höhe atmen, nicht seitlich wandern.** Ich hatte „Schlaf:
+  ein Bild" als Regel ins Briefing geschrieben – zu grob. Nachgemessen: der Esel wechselt
+  bei gleicher Bildmitte (x 23) und gleicher Unterkante nur die Höhe 37 ↔ 39 Pixel, und
+  *das* ist der Atemzug, den alle schön finden. Seitlich versetzte Bilder sind derselbe
+  Abstand in die falsche Richtung. Nebenbei zeigt die Messung, dass die **schwarze Katze**
+  so schläft: ihre beiden Bilder stehen drei Pixel auseinandergeschoben, der Körper
+  rutscht. Regel im Briefing, in der Pose-Tabelle und in `sheetlib.POSES` umgestellt.
+
 ## 2026-12-24 (29)
 - **README: Briefing für die Grafik** (neuer Abschnitt vor „Neue Figur aus KI-Bildern").
   Acht Punkte in der Reihenfolge der Kosten: Pixel-Art statt gemalter Vorlage (am

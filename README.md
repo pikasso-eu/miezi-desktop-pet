@@ -199,7 +199,7 @@ Die Übersicht wird beim Bauen aus derselben Liste erzeugt, nach der auch geprü
 | `walk.png` | ja | 4–8 | Laufzyklus, läuft als Schleife |
 | `sit.png` | ja | 1–3 | Sitzen; mehrere Bilder = schaut mal hierhin, mal dorthin |
 | `blink.png` | – | 1 | Augen zu; ohne Datei wird nicht geblinzelt |
-| `sleep.png` | ja | 1–2 | Schlafen; ein Bild reicht – die Bewegung trägt das Zzz |
+| `sleep.png` | ja | 1–2 | Schlafen; zwei Bilder atmen *in der Höhe* (gleiche Bildmitte, gleiche Unterkante) – seitlich versetzt wirkt Wackeln |
 | `jump.png` | – | 1–3 | Hinhüpfen: Absprung, Flug, Landung; ohne Datei ein Laufbild |
 | `drag.png` | – | 1–2 | beim Herumziehen mit der Maus; ohne Datei ein Laufbild |
 | `fx_heart.png` | ja | 1 | Herz beim Streicheln, erscheint über dem Kopf |
@@ -250,9 +250,13 @@ Reihenfolge = Wichtigkeit.
 5. **Herz und Zzz als eigene kleine Bilder**, ohne Rahmen, ca. 21 × 19, mittig über dem
    Kopf platziert. Sie liegen in einer eigenen Zeile über der Figur und werden nicht
    mit der Figur zusammen geschnitten.
-6. **Schlaf: ein Bild.** Der liegende Körper bewegt sich nicht – die Bewegung trägt das
-   Zzz. Zwei leicht verschiedene Schlafbilder, gegeneinander abgespielt, werden als Hin
-   und Her gelesen – auch bei einem Pixel Abstand.
+6. **Zwei Schlafbilder: in der Höhe atmen, nicht seitlich wandern.** Der Esel ist das
+   Vorbild – beide Bilder haben dieselbe Bildmitte (x 23) und dieselbe Unterkante, nur die
+   Höhe wechselt 37 ↔ 39 Pixel. *Das* wird als Atemzug gelesen, und es ist schön. Seitlich
+   versetzte Bilder sind derselbe Abstand in die falsche Richtung und werden als Hin und
+   Her gelesen; die schwarze Katze schläft so, und ihr Körper rutscht drei Pixel. Ein
+   einzelnes Bild ist die sichere Wahl, wenn keiner von beiden Fällen sauber gelingt – die
+   Bewegung trägt dann das Zzz.
 7. **Höchstens ein Dutzend Farbtöne** für das ganze Tier, dazu ein Ton für die Kontur.
    Die Prüfung reduziert über ca. 80, aber flach ist näher am Look der Katzen.
 8. **Abgabe**: PNGs mit echtem Alpha (ein Streifen pro Pose, Bilder seitlich aneinander)
