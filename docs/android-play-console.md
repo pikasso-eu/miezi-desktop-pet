@@ -31,11 +31,11 @@ Meldung, Autostart nach Neustart – **keine** Internetberechtigung
 wird von Hand: Knopf „Katze starten"/„Katze stoppen" (`strings-de:26-27`) und
 Meldungsaktion „Stopp" (`strings-de:133`).
 
-Deutsch (392 Zeichen):
+Deutsch (386 Zeichen):
 
 > Miezi ist ein Desktop-Pet: eine kleine Pixelkatze, die als sichtbares Overlay über Startbildschirm und anderen Apps läuft. Der specialUse-Dienst hält genau diese Anzeige am Leben – ohne Dienst ist das Tier weg. Nutzer starten und stoppen es ausdrücklich per Knopfdruck oder Meldungsaktion. Kein eigenständiger Hintergrundprozess: bei Bildschirm aus oder versteckter Katze ruht der Takt.
 
-Englisch (399 Zeichen):
+Englisch (378 Zeichen):
 
 > Miezi is a desktop pet: a small pixel cat that walks as a visible overlay on top of the home screen and other apps. The specialUse service keeps exactly that view alive – without a service the animal is gone. Users explicitly start and stop it from the app or from the notification. No standalone background process: when the screen is off, or the cat is hidden, the tick stops.
 
@@ -98,8 +98,8 @@ bei allen Datenkategorien „Wird nicht erfasst". Begründung je Punkt:
   Standort-API. „Ort" im Formular meint geografischen Standort; die „Etage" unten/oben
   ist ein Bildschirmrand.
 - **Löschen:** Der Nutzer löscht in der App („Zähler zurücksetzen" `strings-de:95`, mit
-  Rückfrage `strings-de:96-97`) oder räumt die App-Daten. Es gibt keine Serverkopie –
-  also auch kein Auskunfts- oder Löschersuchen an uns.
+  Rückfrage `strings-de:96-97`) oder räumt die App-Daten. Eine Kopie bei uns gibt es
+  nicht; die Gerätesicherung im Google-Konto des Nutzers siehe Prüfpunkt unten.
 - **Werbung und Tracking** (separate Fragen im App-Inhalt): beides **Nein**. Ohne Netz
   ist Verfolgen technisch ausgeschlossen.
 
@@ -111,11 +111,13 @@ geht in die Zwischenablage, damit der Nutzer ihn selbst in eine Support-Mail fü
 auch nicht der Puffer (`docs/android-test.md:128-129`).
 
 **Prüfpunkt Auto-Backup – hier steht keine Gewissheit.** `android:allowBackup="true"`
-(`AndroidManifest.xml:26`) mit `fullBackupContent` auf genau eine Datei, die
-Einstellungen `miezi.xml` (`backup_rules.xml:5-6`), ebenso für Cloud-Backup und
-Gerät-zu-Gerät-Übertrag (`res/xml/data_extraction_rules.xml:4-11`). Das heißt: Android
-sichert diese Einstellungsdatei im Rahmen seiner automatischen Sicherung in das
-Google-Konto des Nutzers; `docs/android-test.md:108` prüft, dass es genau diese eine
+(`AndroidManifest.xml:26`) mit `fullBackupContent` auf genau eine Datei: die
+SharedPreferences `miezi.xml` (`backup_rules.xml:5-6`), ebenso für Cloud-Backup und
+Gerät-zu-Gerät-Übertrag (`res/xml/data_extraction_rules.xml:4-11`). In dieser Datei
+stehen die Einstellungen **und** die Zähler der Statistik (`Prefs.kt:19-20`, `:58-77`) –
+die früheren Lauf-Zustände `running`/`last_beat` sind dagegen fort (`Prefs.kt:12-16`).
+Das heißt: Android sichert diese eine Datei im Rahmen seiner automatischen Sicherung in
+das Google-Konto des Nutzers; `docs/android-test.md:108` prüft, dass es genau diese eine
 Datei ist. Play definiert „Erfassung" als das Übertragen von Daten von einem Gerät weg –
 ob ein systemseitiges Backup in das Konto des Nutzers darunter unter „App-Backups" bzw.
 „gerätespeichert" anzukreuzen ist, ist **nicht eindeutig belegt**. Vorgehen:
@@ -168,8 +170,8 @@ Zwei Felder, bei denen man kurz nachdenkt:
 
 ## 5. Zielgruppe
 
-Ankreuzen: **nicht für Kinder**; Zielgruppen-Haken bei 13+ und darüber lassen, kein
-Haken bei „Kinder". Begründung:
+Ankreuzen: **nicht für Kinder** – die Altersstufen ab 13 ankreuzen, kein Haken bei
+„Kinder" (unter 13). Begründung:
 
 - Nichts an Miezi ist kindgerichtet. Store-Texte, Screenshots und Onboarding sprechen
   Erwachsene an, die ein Haustier auf dem Rechner hatten (`strings-de:9`: „eine Katze
@@ -203,7 +205,7 @@ A pixel cat that walks along the edge of your phone screen. No internet, no ads.
 
 ### Langbeschreibung (max. 4000 Zeichen)
 
-Deutsch (1915 Zeichen):
+Deutsch (2187 Zeichen):
 
 ```
 Miezi & Friends – eine Katze zieht auf dein Handy ein
@@ -226,12 +228,12 @@ Miezis Leben
 Die App merkt sich, was sie getrieben hat: wie viele Meter sie spaziert ist, wie lange sie geschlafen hat, wie oft sie gestreichelt und verschoben wurde. Alles sichtbar, alles auf dem Gerät, alles auf Wunsch zurückgesetzt.
 
 Was die App nicht tut
-Sie hat keinen Internetzugriff und kann deshalb nichts nach außen senden: keine Werbung, kein Tracking, kein Konto, kein Analysedienst. Deine Einstellungen liegen auf dem Gerät und wandern nur dorthin, wohin dein Handy sie selbst mitnimmt, wenn du Geräte-Backups eingeschaltet hast. Die stille Meldung in der Leiste dient nur dem Dienst, der die Katze am Leben hält; mit „Stopp" ist sie weg. Braucht sie Ruhe, versteckt sie sich für 15 Minuten oder eine Stunde – und kommt von allein zurück.
+Sie hat keinen Internetzugriff und kann deshalb nichts nach außen senden: keine Werbung, kein Tracking, kein Konto, kein Analysedienst. Deine Einstellungen und Zähler liegen auf dem Gerät und wandern nur dorthin, wohin dein Handy sie selbst mitnimmt, wenn du Geräte-Backups eingeschaltet hast. Die stille Meldung in der Leiste dient nur dem Dienst, der die Katze am Leben hält; mit „Stopp" ist sie weg. Braucht sie Ruhe, versteckt sie sich für 15 Minuten oder eine Stunde – und kommt von allein zurück.
 
 Miezi & Friends ist quelloffen (MIT-Lizenz) und auf Windows, macOS und Linux zu Hause. Auf dem Handy läuft sie ab Android 9. Einmal gestartet bleibt sie da, wenn du es willst: Autostart nach Neustart ist ein Schalter, kein Zwang.
 ```
 
-Englisch (1888 Zeichen):
+Englisch (1997 Zeichen):
 
 ```
 Miezi & Friends – a cat is moving into your phone
@@ -254,7 +256,7 @@ Miezi's life
 The app remembers what she has been up to: metres walked, hours slept, how often she was petted and picked up. All visible, all on the device, all resettable.
 
 What the app does not do
-It has no internet access and therefore cannot send anything out: no ads, no tracking, no account, no analytics. Your settings stay on the device and only go where your phone takes them, if you have device backups switched on. The silent notification in the bar exists only to keep the cat alive; tap „Stop" and she is gone. If she needs quiet, she hides for 15 minutes or an hour – and comes back on her own.
+It has no internet access and therefore cannot send anything out: no ads, no tracking, no account, no analytics. Your settings and counters stay on the device and only go where your phone takes them, if you have device backups switched on. The silent notification in the bar exists only to keep the cat alive; tap „Stop" and she is gone. If she needs quiet, she hides for 15 minutes or an hour – and comes back on her own.
 
 Miezi & Friends is open source (MIT licence) and at home on Windows, macOS and Linux. On the phone it runs from Android 9 up. Once started she stays if you want that: autostart after reboot is a switch, not a demand.
 ```
@@ -266,31 +268,32 @@ Beide Texte nennen keine Zahlenkolonnen und keine SDK-Stufen – die Fakten steh
 
 ## 7. Versionshinweise (What's new) für 1.0.0
 
-Deutsch (545 Zeichen):
+Das Feld in der Console fasst **500 Zeichen je Sprache** – beide Texte bleiben knapp
+darunter (Zählung inklusive der Zeilenumbrüche).
+
+Deutsch (494 Zeichen):
 
 ```
-Erster Release: Miezi läuft jetzt auch auf dem Handy.
+Erster Release: Miezi läuft auf dem Handy, als Overlay über deinen Apps.
 
-• Die Katze zieht als Overlay über deinen Startbildschirm und deine Apps ein.
 • Drei Figuren – Katze, Pixel-Katze, Esel – in sieben Fellfarben plus eigener Farbe.
-• Zwei Etagen: unten über der Navigationsleiste, oben unter der Statusbar; oben auch kopfüber als Fledermaus.
-• Zum Anfassen: streicheln, zweimal tippen, hochheben und absetzen; langes Drücken öffnet ihr Menü.
-• „Kurz verstecken" für 15 Minuten oder eine Stunde, wenn sie mal Ruhe braucht.
-• Statistik: Laufweg, Schlaf, Streicheleinheiten und Verschieben – lokal, zurücksetzbar.
+• Zwei Etagen: unten über der Navigationsleiste, oben unter der Statusbar, auch Fledermaus.
+• Streicheln, zweimal tippen, hochheben, absetzen; halten öffnet ihr Menü.
+• „Kurz verstecken" für 15 Minuten oder eine Stunde.
+• Laufweg, Schlaf und Streicheleinheiten zählt sie lokal, zurücksetzbar.
 • Ohne Internet, ohne Werbung, ohne Konto.
 ```
 
-Englisch (559 Zeichen):
+Englisch (493 Zeichen):
 
 ```
-First release: Miezi now lives on your phone too.
+First release: Miezi now lives on your phone – as an overlay over your home screen and apps.
 
-• The cat moves in as an overlay on your home screen and on top of your apps.
-• Three characters – cat, Pixel Cat, donkey – in seven coat colours plus a mixed one.
-• Two floors: bottom above the navigation bar, top under the status bar; upstairs she can also hang upside down, like a bat.
-• To touch: stroke her, tap twice, pick her up and put her down; hold for her menu.
-• „Hide for a while" – 15 minutes or an hour when she needs some quiet.
-• Statistics: distance walked, sleep, pets and moves – local, resettable.
+• Three characters – cat, Pixel Cat, donkey – in seven coats plus your own colour.
+• Two floors: bottom above the navigation bar, top under the status bar, also hanging like a bat.
+• Stroke her, tap twice, pick her up and set her down; hold for her menu.
+• „Hide for a while" – 15 minutes or an hour.
+• She counts metres walked, sleep and pets – local, resettable.
 • No internet, no ads, no account.
 ```
 
@@ -324,11 +327,12 @@ Gerät. Die Zähler lassen sich in der App zurücksetzen, die Einstellungen vers
 mit dem Löschen der App-Daten.
 
 **Backups** – Die App nimmt am automatischen Backup von Android teil. Dabei sichert das
-Betriebssystem – nicht die App – genau eine Datei: die Einstellungen. Dieses Backup
-liegt im Konto des Nutzers und folgt den Backup-Einstellungen seines Geräts; beim Umzug
-auf ein neues Handy wandern diese Einstellungen mit. Wer das nicht will, schaltet die
-Gerätesicherung aus oder nimmt Miezi in den Backup-Einstellungen von Android aus.
-Laufweg, Schlafstunden und Streicheleinheiten gehören nicht dazu.
+Betriebssystem – nicht die App – genau eine Datei: die App-Einstellungen samt den
+Zählern der Statistik. Dieses Backup liegt im Konto des Nutzers und folgt den
+Backup-Einstellungen seines Geräts; beim Umzug auf ein neues Handy wandert es mit. An
+diesen Zahlen ist kein Personenbezug: kein Name, keine Adresse, keine Kennung, kein
+Standort. Wer das nicht will, schaltet die Gerätesicherung aus oder nimmt Miezi in den
+Backup-Einstellungen von Android aus.
 
 **Fehlermeldungen** – Die App führt ein kurzes Gedächtnis interner Meldungen: die
 letzten fünfzig Zeilen, im Arbeitsspeicher. Diese Meldungen verlassen das Gerät nicht
@@ -366,11 +370,11 @@ walked, sleep, pets, moves). Both sit in the app's private data on the device. C
 can be reset inside the app; settings go away when you clear the app data.
 
 **Backups** – The app takes part in Android's automatic backup. There the operating
-system – not the app – saves exactly one file: the settings. That backup lives in the
-user's own account and follows the backup settings of their device; when moving to a new
-phone, the settings travel along. To avoid it, turn the device backup off or exclude
-Miezi in Android's backup settings. Distance walked, sleep hours and pets are not part
-of it.
+system – not the app – saves exactly one file: the app settings along with the
+statistics counters. That backup lives in the user's own account and follows the backup
+settings of their device; when moving to a new phone, it travels along. The figures carry
+no personal reference: no name, no address, no identifier, no location. To avoid it, turn
+the device backup off or exclude Miezi in Android's backup settings.
 
 **Error messages** – The app keeps a short memory of internal messages: the last fifty
 lines, in memory. These messages never leave the device on their own. The info dialog

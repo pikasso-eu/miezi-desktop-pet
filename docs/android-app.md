@@ -29,8 +29,12 @@ und Framework-Views.
 - **„Damit Miezi zuverlässig läuft"** – Zeilen mit Häkchen-Status für die Overlay-
   Berechtigung („Über andere Apps") und Benachrichtigungen; Tippen öffnet die
   jeweilige Systemeinstellung.
-- **„Bei Problemen hilft oft"** – Akku-Optimierung ignorieren (`REQUEST_IGNORE_
-  BATTERY_OPTIMIZATIONS`), die häufigste Todesursache Hintergrund-Katze.
+- **„Damit Miezi zuverlässig läuft" auch hier** – die Akku-Zeile seit 24.12. ohne
+  Berechtigung: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ist raus (Play lehnt die für ein
+  Desktop-Pet erfahrungsgemäß ab). Stattdessen ein Dialog, der erklärt, wofür sie gut
+  wäre, und zwei Sprünge anbietet: die Systemliste „Nicht optimieren" und die
+  App-Infos – auf Xiaomi HyperOS der einzig brauchbare Weg. Die häufigste
+  Todesursache Hintergrund-Katze ist damit nicht behoben, nur ehrlich benannt.
 - **Fußzeile** `Einführung · Rechtliches · Info` – Onboarding erneut anzeigen;
   Datenschutz-Dialog mit anklickbarem Website-Link; Info-Dialog mit Submarke
   „Miezi & Friends", Version, Website (`pikasso.eu.org/miezi-desktop-pet.html`),
@@ -122,10 +126,13 @@ Die Katze zählt ihr Leben; der Overlay flusht alle 5 s und beim Ausblenden in d
 
 ### 1.7 Mehrsprachigkeit
 
-Alle sichtbaren Texte in `res/values/strings.xml` (Deutsch, Default) und
-`res/values-en/strings.xml` (Englisch, britische Schreibweise); Android wählt nach
-Telefonsprache. Launcher-Name bleibt „Miezi" (sprachneutral). Das Katzenmenü teilt
-die Wert-Chips (unten/oben …) über `%1$s`-Formatstrings.
+Alle sichtbaren Texte in `res/values/strings.xml` und `res/values-de/strings.xml`;
+Android wählt nach Telefonsprache. **Seit 24.12. ist Englisch der Default** in
+`values/`, Deutsch liegt in `values-de/` – vorher war es umgekehrt, und ein
+französisches Handy sah Deutsch (`values-en/` ist weg, 102 Schlüssel, eins zu eins
+verglichen). Schreibweise vereinheitlicht: Größe, groß, Weiß. Launcher-Name bleibt
+„Miezi" (sprachneutral). Das Katzenmenü teilt die Wert-Chips (unten/oben …) über
+`%1$s`-Formatstrings.
 
 ### 1.8 Debug-Abkürzungen
 
