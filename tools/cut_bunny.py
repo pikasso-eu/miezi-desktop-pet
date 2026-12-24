@@ -134,10 +134,15 @@ def key_out(cell):
     # Gemessen am Bogen: Papier 0..59, Zellrahmen und weiche Kante 100..200, Fell ab 240.
     # 92 als Füllgrenze lässt dem Verlauf Luft, ohne ans Fell zu kommen.
     def paperish(p):
-        # Papier ist warm (gemessen R-B = +11..+19). Das Weiss auf Brust und Bauch des
-        # Hasen ist kuehl (R-B = 0..+7) und lag damit innerhalb der reinen Abstandsregel –
-        # es wurde mit weggefuellt und die Brust war durchsichtig.
-        return (p[0] - p[2]) >= 8 and abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2]) <= 92
+        # Papier ist warm (gemessen R-B = +13..+19), das weisse Fell auf Brust, Fang und
+        # Schwanz ist kuehl (+0..+7). Dazwischen liegt der Verblendungsring der Kontur bei
+        # +8..+10 – und ueber den ist die Flutfuellung bisher von aussen *durch die Kontur
+        # hindurch* ins weisse Fell gelaufen: Brust, Fang und Schwanz waren Locher. Darum
+        # fuellt erst ab +11, damit die Kontur eine Mauer bleibt.
+        # Papier ist warm (gemessen R-B = +13..+19), das helle Fell des Hasen ist kuehl
+        # und liegt dazu weit weg vom Papier (Brust (200,184,195) = Abstand 151). Die
+        # Waerme allein trennt also sauber, der Abstand darf wieder grosszuegig sein.
+        return (p[0] - p[2]) >= 11 and abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2]) <= 92
 
     seen = [bytearray(w) for _ in range(h)]
     stack = []
@@ -157,6 +162,21 @@ def key_out(cell):
             if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and paperish(px[nx, ny]):
                 seen[ny][nx] = 1
                 stack.append((nx, ny))
+    # Zweite Stufe: von dem, was schon frei ist, in die verblendeten Papiertone hinein
+    # wachsen. Das Papier zwischen den Ohren und entlang der Kontur ist durch die JPEG-
+    # Unscharfe bis auf Waerme +8..+10 gemischt und entkommt der ersten Stufe. ueber
+    # Waerme >= 8 gefaehrdet das das Fell nicht: das helle Fell des Hasen liegt bei
+    # Waerme +0..+5 *und* bei Abstand 115..190, beides ausserhalb dieser Regel.
+    def nearpaper(p):
+        return (p[0] - p[2]) >= 8 and abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2]) <= 92
+    stack = [(x, y) for y in range(h) for x in range(w) if seen[y][x]]
+    while stack:
+        x, y = stack.pop()
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and nearpaper(px[nx, ny]):
+                seen[ny][nx] = 1
+                stack.append((nx, ny))
+
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     o = out.load()
     for y in range(h):
@@ -165,10 +185,15 @@ def key_out(cell):
                 continue
             p = px[x, y]
             dist = abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2])
-            if 100 <= dist <= 200 and (p[0] - p[2]) >= -10:
-                continue                    # Zellrahmen und weiche Kanten – aber nur die
-                # warmen: das Zzz des schlafenden Hasen ist violett (R-B bis -57) und fiel
-                # sonst mit in dasselbe Abstandband, Buchstabe fuer Buchstabe weg.
+            # Geloescht wird nur der Zellrahmen, und der liegt am Rand – nicht das Band
+            # 100..200 partout. Das war der groebste Fehler dieses Schneiderchens und der
+            # aelteste: das ganze helle Fell des Hasen sitzt in genau diesem Band (Brust
+            # (200,184,195) = Abstand 151, Gesicht 115..190, Schwanz ebenso), also waren
+            # Brust, Gesicht und Schwanz durchsichtig, egal wie die Papierregel heisst.
+            # Die Zzz (violett, 267..282) und der helle Rand (115) waren mit drin.
+            amrand = x < 5 or y < 5 or x >= w - 5 or y >= h - 5
+            if amrand and 100 <= dist <= 200 and (p[0] - p[2]) >= -10:
+                continue
             o[x, y] = (p[0], p[1], p[2], 255)
     return out
 
@@ -284,6 +309,32 @@ def n_colors(im):
     return len({p[:3] for p in data if p[3] > 127})
 
 
+def trim_halo(im, tiefe=5):
+    """Den warmen Papier-Ring abtragen, den die strengere Papierregel stehen laesst.
+
+    Nach der Fuellung ab Waerme +11 bleibt entlang der Kontur ein Streifen stehen, weil
+    die JPEG-Kontur das Papier bis auf +8..+10 verblaesst. Der Streifen wird von der
+    freien Kante her abgetragen – ueber die dunkle Kontur kommt er nicht hinueber, das
+    weisse Fell im Innern bleibt also unberuehrt.
+    """
+    w, h = im.size
+    px = im.load()
+
+    def restlich(p):
+        return (p[0] - p[2]) >= 8 and abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2]) <= 70
+
+    for _ in range(tiefe):
+        loch = [(x, y) for y in range(h) for x in range(w)
+                if px[x, y][3] > 0 and restlich(px[x, y])
+                and any(0 <= xx < w and 0 <= yy < h and px[xx, yy][3] == 0
+                        for xx, yy in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)))]
+        if not loch:
+            break
+        for x, y in loch:
+            px[x, y] = (0, 0, 0, 0)
+    return im
+
+
 def content_x(im):
     """Mittlere x-Kante des Inhalts einer fertigen Zelle (None wenn leer)."""
     bb = im.getbbox()
@@ -368,13 +419,24 @@ def main():
             cells = [src.crop((bx[0], y0, bx[1], y1)) for bx in boxes(src, y0, y1, count)]
         cut = []
         for c in cells:
-            k = key_out(c)
+            # drop_specks galt nur den Effektbildern; die gestrichelten Zellrahmen stehen
+            # als kurze Striche in den Zellen (gemessen: 1 Pixel an fester Spalte, bei
+            # 57, 54, 45 – eine Punktreihe im fertigen Bild). Auf Quellengroesse sind das
+            # 3..8 Pixel, darum hier 20: die kleinste Figur wiegt 900 Pixel, alles
+            # darunter ist Rahmen. Erst nach trim_halo, weil der Ringabtrag erst Pixel
+            # freilegt, die danach allein stehen. Effektbilder behalten ihre kleinere
+            # eigenen Schwelle.
+            k = drop_specks(trim_halo(key_out(c)), 20)
             if name in FX_PART:
                 k = drop_specks(k)
                 k = k.crop(k.getbbox())
                 cut.append(fit_fx(k, cw, ch, FX_ROWS[name]))
             else:
-                cut.append(fit(k, cw, ch))
+                # Noch mal nach dem Einpassen: die Rahmenlinie ist auf Quellengroesse ein
+                # einziges 208-Pixel-Teil und entkommt der Splitterregel, aber defringe
+                # nagelt sie beim Randabtrag an, und uebrig bleibt eine Punktreihe – auf
+                # Zielgroesse ist jeder dieser Punkte 1 Pixel, die kleinste Figur 900.
+                cut.append(drop_specks(fit(k, cw, ch), 6))
         if name == "sleep":
             cut = breathe(cut)
         raw[name] = cut
@@ -382,7 +444,13 @@ def main():
     ref = global_palette(list(raw.values()))
     strips = {}
     for name, cut0 in raw.items():
-        cut = [snap(c, ref) for c in cut0]
+        # Die endgueltige Säuberung gehoert hinter snap: davor haengt alles Weiche (Alpha
+        # unter 128) noch an der Figur und laesst die Rahmenkoerner wie Teile von 6..33
+        # Pixel aussehen; snap macht das Alpha hart, und ploetzlich stehen die harten Kerne
+        # der Rahmenlinie als 1-Pixel-Koerner da. Erst hier ist das Bild das wirkliche.
+        # Schwelle 12: das kleinste echte Teil der Figur sind 839 Pixel (Herz 354, Zzz
+        # 243), der langste Rahmenrest 8.
+        cut = [drop_specks(snap(c, ref), 12) for c in cut0]
         strip = Image.new("RGBA", (cw * len(cut), ch), (0, 0, 0, 0))
         for i, c in enumerate(cut):
             strip.paste(c, (cw * i, 0), c)
