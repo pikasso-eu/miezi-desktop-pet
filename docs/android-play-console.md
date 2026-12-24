@@ -1,7 +1,7 @@
 # Miezi für Android – die Play-Console-Texte
 
 Stand 24.12.2026. Fertige Entwürfe für die Freitext-Felder der Play Console zum
-ersten Release (`applicationId eu.pikasso.miezi`, `versionName 1.3.0` –
+ersten Release (`applicationId org.eu.pikasso.miezi`, `versionName 1.3.0` –
 `android/app/build.gradle.kts:21` und `:25`). Kein Tutorial, nur Text.
 
 Alles in Blöcken ist zum wörtlichen Übernehmen gedacht; die Umbrüche in den
@@ -14,7 +14,7 @@ Vorarbeit zu **C.1-11** – `docs/android-review.md:279-288`.
 `build.gradle.kts` (= `android/app/build.gradle.kts`) · `strings.xml` =
 `res/values/strings.xml` (englischer Standard) · `strings-de` =
 `res/values-de/strings.xml` · `Overlay.kt`, `Prefs.kt`, `MieziLog.kt`,
-`MainActivity.kt` = `kotlin/eu/pikasso/miezi/…` · `backup_rules.xml` =
+`MainActivity.kt` = `kotlin/org/eu/pikasso/miezi/…` · `backup_rules.xml` =
 `res/xml/backup_rules.xml`
 
 ---
@@ -53,7 +53,7 @@ Aufnahme mit Bordmitteln, eine Aufnahme für alles, fertig in zwei Minuten:
 
 ```sh
 A="adb -s <gerät>"
-$A shell appops set eu.pikasso.miezi SYSTEM_ALERT_WINDOW allow   # Overlay-Recht vorab
+$A shell appops set org.eu.pikasso.miezi SYSTEM_ALERT_WINDOW allow   # Overlay-Recht vorab
 $A shell screenrecord --time-limit 170 /sdcard/miezi-demo.mp4    # eine Aufnahme, max. 3 min
 # … jetzt das Drehbuch durchspielen …
 $A pull /sdcard/miezi-demo.mp4 .
@@ -70,7 +70,7 @@ Drehbuch, 1:45 insgesamt:
 | 5 | 0:45–0:58 | Sie baumelt am Finger und zieht auf die obere Etage | auf der Katze greifen, nach oben ziehen, loslassen (`docs/android-app.md:90-92`, `Overlay.kt:854-861`) |
 | 6 | 0:58–1:12 | Ihr Menü öffnet sich; „Oben-Stil: Fledermaus" – sie hängt kopfüber an der Oberkante | 500 ms auf die Katze drücken, dann den Punkt antippen (`strings-de:71`, `strings-de:114`) |
 | 7 | 1:12–1:25 | Toast „Miezi versteckt sich bis HH:MM", Katze weg; kurz darauf ist sie wieder da | im Menü „Kurz verstecken (15 min)", danach „Wieder zeigen" (`strings-de:118`, `strings-de:122`, `docs/android-test.md:46-48`) |
-| 8 | 1:25–1:45 | Einstellungsseite: Figur wechseln (Katze, Pixel-Katze, Esel, Hase), Fellfarbe, Farb-Mischer; dann die Meldung aufziehen und „Stopp" | Direktweg spart Klicken: `adb shell am start -n eu.pikasso.miezi/.MainActivity --es page settings` (`docs/android-test.md:10`) |
+| 8 | 1:25–1:45 | Einstellungsseite: Figur wechseln (Katze, Pixel-Katze, Esel, Hase), Fellfarbe, Farb-Mischer; dann die Meldung aufziehen und „Stopp" | Direktweg spart Klicken: `adb shell am start -n org.eu.pikasso.miezi/.MainActivity --es page settings` (`docs/android-test.md:10`) |
 
 Dreh-Hinweise aus der Praxis: eine laufende Katze wandert unter dem Finger weg – erst
 antippen, bis sie sitzt, dann greifen (`docs/android-app.md:201-208`); auf dem

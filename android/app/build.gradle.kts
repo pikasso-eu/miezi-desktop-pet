@@ -14,11 +14,11 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "eu.pikasso.miezi"
+    namespace = "org.eu.pikasso.miezi"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "eu.pikasso.miezi"
+        applicationId = "org.eu.pikasso.miezi"
         minSdk = 28          // Android 9 - wie ANeko Reborn, deckt ~alle tauglichen Geraete ab
         targetSdk = 36
         versionCode = 1

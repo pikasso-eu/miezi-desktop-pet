@@ -1,4 +1,4 @@
-package eu.pikasso.miezi
+package org.eu.pikasso.miezi
 
 import android.content.BroadcastReceiver
 import android.content.Context

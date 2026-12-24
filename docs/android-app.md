@@ -168,9 +168,9 @@ verglichen). Schreibweise vereinheitlicht: Größe, groß, Weiß. Launcher-Name 
 
 ### 1.8 Debug-Abkürzungen
 
-- `am start -n eu.pikasso.miezi/.MainActivity --es page settings` (bzw. `picker`)
+- `am start -n org.eu.pikasso.miezi/.MainActivity --es page settings` (bzw. `picker`)
   springt direkt auf die Seite; im Warmstart via `onNewIntent` (mit `render()`).
-- Prefs liegen in `shared_prefs/miezi.xml` (`run-as eu.pikasso.miezi cat …`).
+- Prefs liegen in `shared_prefs/miezi.xml` (`run-as org.eu.pikasso.miezi cat …`).
 - Herzschlag `last_beat` und Zähler lassen sich von der Shell aus beobachten.
   *(Seit 24.12.: `last_beat` und `running` gibt es nicht mehr – ob die Katze lebt,
   steht allein als `MieziService.alive` im Speicher. Die Zähler sind es weiterhin.)*

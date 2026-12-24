@@ -252,11 +252,11 @@ Material-Theme aus dem OS), AndroidX kommt erst, wenn die Settings-UI es braucht
 android/
 ├── settings.gradle.kts / build.gradle.kts / gradle.properties
 ├── gradlew (+ Wrapper-Jar, Gradle 8.11.1)
-├── app/build.gradle.kts          namespace eu.pikasso.miezi
+├── app/build.gradle.kts          namespace org.eu.pikasso.miezi
 └── app/src/main/
     ├── AndroidManifest.xml         Overlay-, Frontdienst-, Boot-, Notification-Rechte
     ├── assets/sprites/*.json       M0-Export (schwarz, orange, esel, manifest)
-    ├── kotlin/eu/pikasso/miezi/    MainActivity (Platzhalter), MieziService
+    ├── kotlin/org/eu/pikasso/miezi/    MainActivity (Platzhalter), MieziService
     │                               (still + START_STICKY), BootReceiver (noch leer)
     └── res/                        Strings, Theme, Vektor-Launcher-Icon (schwarze
                                     Katze, gelbe Augen, Creme-Hintergrund)
@@ -283,7 +283,7 @@ nicht im Code):
    (Sicherheitseinstellungen)“; ohne tippt der Mensch selbst (soll ja so).
 
 Overlay-Rechte dagegen ohne Dialog setzbar: `adb shell appops set
-eu.pikasso.miezi SYSTEM_ALERT_WINDOW allow` – praktisch, weil das vollstaendige
+org.eu.pikasso.miezi SYSTEM_ALERT_WINDOW allow` – praktisch, weil das vollstaendige
 Onboarding (Kapitel 7) erst in M5 kommt.
 
 ### Touch-Modell: Wisch muss AUF der Katze beginnen

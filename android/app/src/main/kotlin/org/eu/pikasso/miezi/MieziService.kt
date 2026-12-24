@@ -1,4 +1,4 @@
-package eu.pikasso.miezi
+package org.eu.pikasso.miezi
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -148,13 +148,13 @@ class MieziService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
-        const val ACTION_STOP = "eu.pikasso.miezi.STOP"
-        const val ACTION_SLEEP = "eu.pikasso.miezi.SLEEP"
-        const val ACTION_FLOOR = "eu.pikasso.miezi.FLOOR"
-        const val ACTION_SETTINGS = "eu.pikasso.miezi.SETTINGS"
-        const val ACTION_STATS = "eu.pikasso.miezi.STATS"
-        const val ACTION_HIDE = "eu.pikasso.miezi.HIDE"
-        const val ACTION_SHOW = "eu.pikasso.miezi.SHOW"
+        const val ACTION_STOP = "org.eu.pikasso.miezi.STOP"
+        const val ACTION_SLEEP = "org.eu.pikasso.miezi.SLEEP"
+        const val ACTION_FLOOR = "org.eu.pikasso.miezi.FLOOR"
+        const val ACTION_SETTINGS = "org.eu.pikasso.miezi.SETTINGS"
+        const val ACTION_STATS = "org.eu.pikasso.miezi.STATS"
+        const val ACTION_HIDE = "org.eu.pikasso.miezi.HIDE"
+        const val ACTION_SHOW = "org.eu.pikasso.miezi.SHOW"
 
         /** Dauer des „Kurz verstecken"-Knopfs in der Meldungsleiste. */
         const val HIDE_MINUTES = 15

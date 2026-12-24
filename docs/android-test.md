@@ -7,7 +7,7 @@ Session nicht verfügbar, und mehrere Punkte (HyperOS-Vollbild, Predictive Back,
 Insets) sind genau dort anders.
 
 `adb`-Kürzel: `A="adb -s <gerät>"`. Direktwege in die App:
-`$A shell am start -n eu.pikasso.miezi/.MainActivity --es page settings`.
+`$A shell am start -n org.eu.pikasso.miezi/.MainActivity --es page settings`.
 
 ---
 
@@ -37,7 +37,7 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
 - **2.3 Schlaf-Stunden:** `Einstellungen` → „x h geschlafen" zählt jetzt nur noch,
   **während der Bildschirm an ist**. Nachtschlaf wird also nicht mehr gutgeschrieben –
   Absicht, bitte als Verhalten akzeptieren oder als eigene Zahl zurückholen.
-- **2.4 Schreibvorgänge:** `adb shell dumpsys batterystats --charged eu.pikasso.miezi`
+- **2.4 Schreibvorgänge:** `adb shell dumpsys batterystats --charged org.eu.pikasso.miezi`
   – die „wake lock"- und „job"-Zahlen sollten gegenüber dem alten Stand deutlich
   kleiner sein. Kein `last_beat`-Schreiben mehr.
 
@@ -105,7 +105,7 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
 - **7.5** Info-Dialog: „Interne Meldungen kopieren" erscheint nur, wenn etwas lief;
   der Text geht in die Zwischenablage.
 - **7.6** Autostart nach Neustart prüfen (HyperOS: Autostart in den App-Infos nötig).
-- **7.7** Kein Backup mehr: `adb shell bmgr backupnow eu.pikasso.miezi` meldet, dass
+- **7.7** Kein Backup mehr: `adb shell bmgr backupnow org.eu.pikasso.miezi` meldet, dass
   nichts gesichert wird – die App ist mit `allowBackup="false"` gebaut. Figur und Zähler
   beginnen auf einem zweiten Gerät also bei null (absichtlich, siehe
   `docs/android-play-console.md` Teil 3).
@@ -158,11 +158,11 @@ Debug-Schluessel der vorigen Fassung blockiert das Überspielen
 dabei verloren gehen, der Nutzer hat das ausdrücklich gewünscht** (auch künftig kein
 Prefs-Backup vor dem Aufspielen). Seit dem Release-Lauf auf dem Gerät: Onboarding zeichnet
 die Katze, `sprites/schwarz.json` parst also durch R8 hindurch, kein Absturz im
-crash-Buffer. Overlay-Recht vorab gesetzt: `adb shell appops set eu.pikasso.miezi
+crash-Buffer. Overlay-Recht vorab gesetzt: `adb shell appops set org.eu.pikasso.miezi
 SYSTEM_ALERT_WINDOW allow` – damit zeigt Schritt 1 „Gewährt" und die Katze startet.
 
 Der Direktweg in die Einstellungen funktioniert auch vor dem Onboarding
-(`am start -n eu.pikasso.miezi/.MainActivity --es page settings`), nützlich für
+(`am start -n org.eu.pikasso.miezi/.MainActivity --es page settings`), nützlich für
 Screenshots. `run-as` geht auf dem Release-Bau **nicht** (nicht debugbar), Prefs lassen
 sich von der Konsole also nicht mehr biegen.
 

@@ -1,4 +1,4 @@
-package eu.pikasso.miezi
+package org.eu.pikasso.miezi
 
 import android.content.Context
 import android.graphics.Bitmap
