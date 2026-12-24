@@ -22,7 +22,7 @@ android {
         minSdk = 28          // Android 9 - wie ANeko Reborn, deckt ~alle tauglichen Geraete ab
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0.0"        // erster Store-Release (Review C.1-7)
+        versionName = "1.3.0"        // erster Store-Release, an Desktop 1.3.0 angeglichen (Review C.1-7)
     }
 
     signingConfigs {

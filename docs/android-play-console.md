@@ -1,7 +1,7 @@
 # Miezi für Android – die Play-Console-Texte
 
 Stand 24.12.2026. Fertige Entwürfe für die Freitext-Felder der Play Console zum
-ersten Release (`applicationId eu.pikasso.miezi`, `versionName 1.0.0` –
+ersten Release (`applicationId eu.pikasso.miezi`, `versionName 1.3.0` –
 `android/app/build.gradle.kts:21` und `:25`). Kein Tutorial, nur Text.
 
 Alles in Blöcken ist zum wörtlichen Übernehmen gedacht; die Umbrüche in den
@@ -260,7 +260,7 @@ Beide Texte nennen keine Zahlenkolonnen und keine SDK-Stufen – die Fakten steh
 
 ---
 
-## 7. Versionshinweise (What's new) für 1.0.0
+## 7. Versionshinweise (What's new) für 1.3.0
 
 Das Feld in der Console fasst **500 Zeichen je Sprache** – beide Texte bleiben knapp
 darunter (Zählung inklusive der Zeilenumbrüche).
