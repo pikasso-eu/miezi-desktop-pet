@@ -110,10 +110,11 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
 ## 8. Release-Bau (R8 ist neu)
 
 ```sh
-cd android && ./gradlew assembleRelease        # ohne keystore.properties: unteschrieben
+cd android && ./gradlew assembleRelease        # mit keystore.properties: signiert
 ```
-- **8.1** Die unteschriebene Release-APK auf ein Gerät: `adb install -r
-  app/build/outputs/apk/release/app-release-unsigned.apk` (Testgerät erlaubt das).
+- **8.1** Die Release-APK auf ein Gerät: `adb install -r
+  app/build/outputs/apk/release/app-release.apk` (Testgerät erlaubt das). Sie ist jetzt
+  mit dem Upload-Key signiert (`android/miezi-upload.jks`, nicht im Repository).
 - **8.2** Damit komplett durchklicken: Onboarding, alle drei Figuren, alle Fellfarben,
   Mischer, Menü an der Katze, Meldung, Autostart. R8 entfernt Code – der Code kennt
   keine Reflexion, aber „kennt" hat man auch vorher geglaubt.

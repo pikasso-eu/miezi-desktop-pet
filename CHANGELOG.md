@@ -49,6 +49,17 @@
   eingecheckt), R8 + Ressourcenschrumpfung an, `roundIcon` mit Monochrome-Ebene,
   `data_extraction_rules` auf die Einstellungen, `versionName 1.0.0`.
 
+- **Signatur und Store-Bilder**: Upload-Key `android/miezi-upload.jks` mit
+  `keystore.properties` (beide in `.gitignore`) – `assembleRelease` und `bundleRelease`
+  liefern jetzt signiert (APK im v2-Schema, AAB mit `MIEZI-UP.RSA`). Store-Icon
+  512×512 und Feature-Grafik 1024×500 (de/en) entstehen aus den echten Sprites in
+  `tools/make_store_graphics.py` → `art/store/`; die Pixel-Wortmarke hat eine selbst
+  gezeichnete 5×7-Schrift, weil zu dem Raster kein Fontsatz passt.
+- **Play-Console-Texte** in `docs/android-play-console.md`: specialUse-Begründung de/en,
+  Drehbuch fürs Funktionsvideo, Datensicherheit (mit dem ehrlichen Prüfpunkt Auto-Backup),
+  IARC, Zielgruppe, Kurz- und Langbeschreibung, Versionshinweise und der Android-Absatz
+  der Datenschutzerklärung. Die deutsche Kurzbeschreibung war 81 Zeichen – eines zu viel.
+
 ## 2026-12-16 (22)
 - **Drittes Betriebssystem: Linux.** `linux/miezi_linux.py` portiert die Katze auf
   X11 – ohne ein einziges Zusatzpaket: Fensterform und Klick-durch-via `XShapeCombineMask`
