@@ -335,6 +335,17 @@ def trim_halo(im, tiefe=5):
     return im
 
 
+def sichtbar(im):
+    """Der Alphakanal, hart auf zu/off wie die Quantisierung es spaeter tut.
+
+    Der Alphakanal allein reicht nicht: nach dem Lanczos-Skalieren stehen an den Raendern
+    Pixel mit Deckkraft 1..127, und die machen die Begrenzung – gemessen an einer
+    Schlafzelle x 1..59 statt x 2..57. Auf sie zentriert zu wollen, verschiebt nichts,
+    weil sie beide Bilder gleichweit tragen; nach der Quantisierung sind sie weg.
+    """
+    return im.split()[3].point(lambda v: 255 if v >= 128 else 0)
+
+
 def content_x(im):
     """Mittlere x-Kante des *sichtbaren* Inhalts einer Zelle (None wenn leer).
 
@@ -343,7 +354,7 @@ def content_x(im):
     noch die Farbe des Nachbarn. Da war die Begrenzung dann die ganze eingefuegte Box,
     bei beiden Bildern gleich, und die Zentrierung hat nichts verschoben.
     """
-    bb = im.split()[3].getbbox()
+    bb = sichtbar(im).getbbox()
     return (bb[0] + bb[2] - 1) / 2.0 if bb else None
 
 
@@ -353,6 +364,25 @@ def shift_x(im, dx):
         return im
     out = Image.new("RGBA", im.size, (0, 0, 0, 0))
     out.paste(im, (dx, 0), im)
+    return out
+
+
+def grow(im, dh=1):
+    """Den Inhalt einer Zelle um dh Pixel hoeher machen – nach oben, die Fuesse bleiben
+    auf der Unterkante stehen.
+
+    Der Esel hat zwei von Hand verschiedene Schlafbilder (37 und 39 Pixel hoch, gleiche
+    Bildmitte, gleiche Unterkante) und wirkt dadurch schlafend. Der Hase hat im Bogen zwei
+    Zeichnungen *gleicher* Hoehe; bei ihm erzeugt erst diese Streckung den Atemzug.
+    Einen Pixel auf 25 Hoehe sind vier Prozent, das naechste Pixel auf der ganzen Kante.
+    """
+    bb = sichtbar(im).getbbox()
+    if not bb or bb[1] - dh < 0:
+        return im
+    x0, y0, x1, y1 = bb
+    teil = im.crop((x0, y0, x1, y1)).resize((x1 - x0, y1 - y0 + dh), Image.NEAREST)
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(teil, (x0, y1 - teil.height), teil)
     return out
 
 
@@ -381,7 +411,7 @@ def keep_inside(im):
     Box als Inhalt, jede Zelle beruehrt eine Kante, und die Korrektur zieht zurueck, was
     gerade zentriert wurde.
     """
-    bb = im.split()[3].getbbox()
+    bb = sichtbar(im).getbbox()
     if not bb:
         return im
     cw = im.width
@@ -452,12 +482,14 @@ def main():
                 # Zielgroesse ist jeder dieser Punkte 1 Pixel, die kleinste Figur 900.
                 cut.append(drop_specks(fit(k, cw, ch), 6))
         if name == "sleep":
-            # Ein Schlafbild statt zwei. Der Hase hat im Bogen zwei leicht verschiedene
-            # Zeichenungen; whichever man davon gegeneinander abspielt, auf dem Handy ist
-            # es ein Hin und Her, weil der Koerfer sonst nichts tut – und ein Pixel Versatz
-            # reicht dafuer. Die Bewegung traegt das Zzz, das laeuft in drei Phasen.
+            # Schlafen: gleiche Bildmitte, gleiche Unterkante, ein Pixel Hoehenunterschied.
+            # Das ist der Esel-Trick – bei ihm wechselt nur die Hoehe (37 zu 39), und das
+            # wird als Atemzug gelesen. Was der Hase im Bogen hat, sind zwei gleich hohe
+            # Zeichenungen, die drei Pixel seitlich auseinanders stehen: seitlich gelesen =
+            # Gewackel. Also zentrieren und das zweite Bild einen Pixel hoeher machen.
             if name == "sleep":
-                cut = cut[:1]
+                cut = breathe(cut)
+                cut = [cut[0], grow(cut[1], 1)]
         raw[name] = cut
 
     ref = global_palette(list(raw.values()))

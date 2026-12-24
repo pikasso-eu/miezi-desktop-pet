@@ -254,9 +254,8 @@ Reihenfolge = Wichtigkeit.
    Vorbild – beide Bilder haben dieselbe Bildmitte (x 23) und dieselbe Unterkante, nur die
    Höhe wechselt 37 ↔ 39 Pixel. *Das* wird als Atemzug gelesen, und es ist schön. Seitlich
    versetzte Bilder sind derselbe Abstand in die falsche Richtung und werden als Hin und
-   Her gelesen; die schwarze Katze schläft so, und ihr Körper rutscht drei Pixel. Ein
-   einzelnes Bild ist die sichere Wahl, wenn keiner von beiden Fällen sauber gelingt – die
-   Bewegung trägt dann das Zzz.
+   Her gelesen. Ein einzelnes Bild ist die sichere Wahl, wenn keiner von beiden Fällen
+   sauber gelingt – die Bewegung trägt dann das Zzz, wie beim Hasen.
 7. **Höchstens ein Dutzend Farbtöne** für das ganze Tier, dazu ein Ton für die Kontur.
    Die Prüfung reduziert über ca. 80, aber flach ist näher am Look der Katzen.
 8. **Abgabe**: PNGs mit echtem Alpha (ein Streifen pro Pose, Bilder seitlich aneinander)

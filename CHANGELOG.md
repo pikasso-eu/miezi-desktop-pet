@@ -5,9 +5,11 @@
   ein Bild" als Regel ins Briefing geschrieben – zu grob. Nachgemessen: der Esel wechselt
   bei gleicher Bildmitte (x 23) und gleicher Unterkante nur die Höhe 37 ↔ 39 Pixel, und
   *das* ist der Atemzug, den alle schön finden. Seitlich versetzte Bilder sind derselbe
-  Abstand in die falsche Richtung. Nebenbei zeigt die Messung, dass die **schwarze Katze**
-  so schläft: ihre beiden Bilder stehen drei Pixel auseinandergeschoben, der Körper
-  rutscht. Regel im Briefing, in der Pose-Tabelle und in `sheetlib.POSES` umgestellt.
+  Abstand in die falsche Richtung. Regel im Briefing, in der Pose-Tabelle und in
+  `sheetlib.POSES` umgestellt. (Eine frühere Messung schrieb der schwarzen Katze dasselbe
+  Übel zu – drei Pixel seitlich. Stimmt nicht: ich hatte die Zellhöhe für die Bildbreite
+  gehalten und damit quer durch zwei Bilder geschnitten. Sauber gemessen liegen ihre zwei
+  Bilder 0,5 Pixel auseinander. Die Katze ist sauber.)
 
 ## 2026-12-24 (29)
 - **README: Briefing für die Grafik** (neuer Abschnitt vor „Neue Figur aus KI-Bildern").
