@@ -28,6 +28,13 @@ class MieziService : Service() {
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
+        // Der Kanal heisst jetzt "miezi.v2". Der alte "miezi" liegt auf LOW, und daran
+        // ist nichts mehr zu drehen: createNotificationChannel aktualisiert nach der
+        // Anlage nur Name, Beschreibung und Gruppe – Importance und Sound bleiben, wie
+        // sie beim ersten Start gesetzt wurden. Auf einem Geraet, das die alte Fassung
+        // kennt, waere die Statusleiste also leer geblieben. Geloeschte Kanal-IDs stellt
+        // Android nicht wieder her, darum hilft nur eine neue; der alte wird weggeraeumt.
+        nm.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         // DEFAULT, nicht LOW: erst ab dieser Stufe zeichnet Android ein Icon in die
         // Statusleiste, und die sitzende Katze mit dem Herz ist der ganze Witz – auf dem
         // Schirm neben der Uhr ist sie zu sehen, nicht erst im ausgezogenen Schatten.
@@ -40,8 +47,7 @@ class MieziService : Service() {
                 enableVibration(false)
                 setShowBadge(false)
             }
-        )
-    }
+        )    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Erst melde, dann handle: jede startForegroundService()-Anlieferung muss
@@ -156,7 +162,8 @@ class MieziService : Service() {
         @Volatile
         var alive = false
 
-        private const val CHANNEL_ID = "miezi"
+        private const val CHANNEL_ID = "miezi.v2"
+        private const val LEGACY_CHANNEL_ID = "miezi"     // vor dem Statusleisten-Icon
         private const val NOTIFICATION_ID = 1
         private const val REQ_OPEN = 3
     }

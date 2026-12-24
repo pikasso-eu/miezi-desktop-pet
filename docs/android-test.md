@@ -122,6 +122,33 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
   seit `setSystemBarsAppearance(APPEARANCE_LIGHT_STATUS_BARS …)` in `MainActivity` ist sie
   dunkel. Auf HyperOS gegenprüfen, Xiaomi biegt Systemleisten gern selbst um.
 
+- **7.11** Kanalwechsel am echten Gerät: die Kanal-ID ist auf `miezi.v2` gestiegen. Auf
+  einem Handy, das die vorige Fassung kennt, pruefen, dass der alte Kanal fort und der neue
+  richtig gestellt ist – Importance und Sound lassen sich nach der Anlage **nicht** aendern
+  (`createNotificationChannel` schreibt nur Name, Beschreibung und Gruppe fort), darum
+  haette ein reines Umbiegen auf `DEFAULT` auf einem Upgrade-Geraet nichts gebracht:
+
+  ```sh
+  adb shell dumpsys notification --noredact | grep -o "mId='miezi[^']*'.\{0,90\}"
+  # erwartet: nur miezi.v2 mit mImportance=3, mSound=null, mShowBadge=false
+  ```
+
+- **7.12** HyperOS laesst adb nicht tippen: `input tap` antwortet mit
+  `SecurityException: Injecting input events requires … INJECT_EVENTS`. Ohne den Schalter
+  **Entwickleroptionen → „USB-Debugging (Sicherheitseinstellungen)"** bleibt adb auf
+  Screenshots, `dumpsys`, `am start` und `appops` beschraenkt – Antippen muss der Nutzer.
+  Mit dem Schalter laeuft die ganze Kette von der Konsole aus (auch Wischen).
+
+## 7a. Geratestand
+
+Erster echter Anlauf: Xiaomi mit **Android 16 (API 36)**, HyperOS `OS3.0.302.0.WMFMIXM` –
+dasselbe Niveau wie `targetSdk`. Aufgespielt mit `adb install -r` ueber den Debug-Schluessel
+der laufenden Fassung, darum blieben die Einstellungen erhalten (Figur `orange`, 108.741 px
+Laufweg). Das **signierte** Release-APK laesst sich nicht darueberspielen: anderes Signatursystem,
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE` – dafuer muesste die Debug-Fassung vom Geraet, und damit
+waeren Einstellungen und Zaehler fort (vorher sichern:
+`adb exec-out run-as eu.pikasso.miezi cat shared_prefs/miezi.xml > miezi.xml`).
+
 ## 8. Release-Bau (R8 ist neu)
 
 ```sh
