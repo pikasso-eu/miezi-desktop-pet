@@ -133,6 +133,8 @@ die Wert-Chips (unten/oben …) über `%1$s`-Formatstrings.
   springt direkt auf die Seite; im Warmstart via `onNewIntent` (mit `render()`).
 - Prefs liegen in `shared_prefs/miezi.xml` (`run-as eu.pikasso.miezi cat …`).
 - Herzschlag `last_beat` und Zähler lassen sich von der Shell aus beobachten.
+  *(Seit 24.12.: `last_beat` und `running` gibt es nicht mehr – ob die Katze lebt,
+  steht allein als `MieziService.alive` im Speicher. Die Zähler sind es weiterhin.)*
 
 ---
 
@@ -168,6 +170,12 @@ Die App prüft beim Öffnen, ob die Katze wirklich lebt (`elapsedRealtime - last
 < 3 s`). Nach einem Reboot startet `elapsedRealtime` bei null – die Differenz zum
 gespeicherten Puls ist **negativ** und bestand den Test: „Katze läuft.", obwohl
 längst tot. Lösung: `since in 0..3_000`.
+
+> **Seit 24.12. hinfällig.** Der Herzschlag schrieb jede Sekunde eine XML-Datei
+> (rund 86 000 Schreibvorgänge am Tag) und ist darum ganz weg: `MieziService.alive`
+> lebt im Speicher desselben Prozesses und ist nach jedem Prozess-Kill – Reboot
+> inklusive – per Definition `false`. Die ganze Fehlerklasse ist damit nicht gelöst,
+> sondern abgeschafft.
 
 ### 2.5 Dienst ohne Katze (Zombie-Meldung)
 
@@ -211,6 +219,12 @@ Jeder Install killt den Prozess; `Prefs.running` bleibt `true` stehen, und inner
 der 3-Sekunden-Herzschlags-Toleranz zeigt die App noch „läuft". Nach dem Bauen
 also: Herzschlag zweimal messen, bevor man Taps zählt – oder die Katze sauber
 neu starten.
+
+> **Seit 24.12. entschärft:** mit dem Herzschlag ist auch `running` aus den Prefs
+> verschwunden. Der Install killt den Prozess, und `MieziService.alive` ist mit ihm
+> weg – die App zeigt sofort „schläft noch". (Der Dienst wird dadurch nicht neu
+> gestartet: Autostart greift erst beim nächsten Neustart, also Katze nach dem
+> Installieren einmal an tippen.)
 
 ### 2.11 Emulator-Locale: lesen beim Booten
 

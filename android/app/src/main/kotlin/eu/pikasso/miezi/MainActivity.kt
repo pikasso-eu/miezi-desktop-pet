@@ -10,6 +10,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -19,8 +20,8 @@ import android.widget.Toast
 import org.json.JSONObject
 
 /**
- * Fensterliche Startseite (M5): Onboarding in drei Schritten – Willkommen,
- * Overlay-Recht, Los (Plan Kapitel 7; Akku und Benachrichtigung sind optional
+ * Fensterliche Startseite (M5): Onboarding in vier Schritten – Willkommen,
+ * Overlay-Recht, Gesten, Los (Plan Kapitel 7; Akku und Benachrichtigung sind optional
  * und wohnen im „Damit Miezi zuverlaessig laeuft"-Abschnitt des Hauptbilds).
  * Alles programmatisch und im Framework-Theme gebaut, im selben warmen Design
  * wie das Kater-Menue (MieziUi). fillViewport + Gewichte strecken jede Seite
@@ -29,7 +30,7 @@ import org.json.JSONObject
 class MainActivity : Activity() {
 
     private lateinit var page: LinearLayout
-    private var step = -1                       // -1 = Hauptbildschirm, -2 = Einstellungen, 0..2 = Onboarding
+    private var step = -1                       // -1 = Hauptbildschirm, -2 = Einstellungen, 0..3 = Onboarding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,17 +42,48 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             val p = MieziUi.dp(this@MainActivity, 30f)
-            setPadding(p, MieziUi.dp(this@MainActivity, 40f), p, MieziUi.dp(this@MainActivity, 32f))
+            // Nur der Design-Abstand – die Balken des Geraets kommen oben als Insets dazu.
+            setPadding(p, MieziUi.dp(this@MainActivity, 22f), p, MieziUi.dp(this@MainActivity, 24f))
         }
         scroller.addView(page, LinearLayout.LayoutParams(-1, -1))
         setContentView(scroller)
+        // Ab Android 15 zeichnet jede App bis unter Status- und Navigationsleiste.
+        // Feste 40/32-dp-Aende reichten dort nicht: bei Drei-Tasten-Navigation und
+        // grosser Schrift lag Inhalt unter der Leiste (B.3-8).
+        scroller.setOnApplyWindowInsetsListener { v, insets ->
+            val bars = barsOf(insets)
+            v.setPadding(bars[0], bars[1], bars[2], bars[3])
+            insets
+        }
         step = when (intent?.getStringExtra("page")) {
             "settings" -> -2                    // adb-Direktweg fuer Screenshots und Tests
             "picker" -> -3
             else -> if (Prefs.onboarded(this)) -1 else 0
         }
+        // Zurueck-Navigation: ab Android 16 (targetSdk 36) ruft das System onBackPressed()
+        // nicht mehr auf – Predictive Back ist Pflicht. Darum zusaetzlich der neue
+        // Dispatcher; die alte Ueberschreibung bleibt fuer Android 9–12 (A.3-1).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            try {
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
+            } catch (e: Exception) {
+                MieziLog.warn("back dispatcher", e)
+            }
+        }
         render()
     }
+
+    /** Die System-Bar-Insets als [links, oben, rechts, unten] – auf API 28 wie auf 36. */
+    @Suppress("DEPRECATION")
+    private fun barsOf(insets: WindowInsets): IntArray =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val b = insets.getInsets(WindowInsets.Type.systemBars())
+            intArrayOf(b.left, b.top, b.right, b.bottom)
+        } else {
+            intArrayOf(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                       insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+        }
 
     // Laeuft die App schon, bringt ein Start aus dem Katzenmenue nur die Aufgabe
     // nach vorn – das page-Extra kaeme in onCreate nie an. Also hier anwenden;
@@ -67,28 +99,27 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // Der running-Flag ist eine Erinnerung, keine Wahrheit: nach Neuinstallation,
-        // force-stop oder ROM-Kill lief kein onDestroy und er sagt "true", obwohl langst
-        // nichts mehr laeuft. Die ehrliche Quelle ist der Herzschlag des Overlays –
-        // sein Takt klopft jede Sekunde in die Prefs. Blieb er >3 s aus, ist die Katze tot.
-        // (Der erste Takt nach show() braucht bis zu 20 Tick; bis dahin zaehlt der Startpuls.)
-        val beat = Prefs.lastBeat(this)
-        // Nach einem Reboot start elapsedRealtime bei null neu – die Differenz zum
-        // letzten Puls kann dann negativ sein. Tot ist die Katze auch dann.
-        val since = android.os.SystemClock.elapsedRealtime() - beat
-        val alive = beat > 0 && since in 0..3_000
-        if (alive != Prefs.running(this)) Prefs.setRunning(this, alive)
+        // Ob die Katze laeuft, fragt die App jetzt den Dienst im selben Prozess –
+        // kein Herzschlag mehr, der jede Sekunde eine Datei beschreibt (A.3-3).
         render()
     }
 
-    @Suppress("DEPRECATION")                   // Back-Taste: Seiten eine Ebene zurueck
-    override fun onBackPressed() {
+    /** Eine Ebene zurueck. Dieselbe Sprungliste fuer Systemtaste, Geste und den Pfeil „←".
+     *  Auf der Startseite heisst „zurueck": App in den Hintergrund, Miezi bleibt auf dem
+     *  Schirm und laeuft weiter. */
+    private fun back() {
         when {
             step > 0 -> { step--; render() }
             step == -2 -> { step = -1; render() }
             step == -3 -> { step = -2; render() }
-            else -> super.onBackPressed()
+            step == -1 -> moveTaskToBack(true)
+            else -> finish()
         }
+    }
+
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")   // Android 9–12 rufen noch onBackPressed,
+    override fun onBackPressed() {                              // ab Android 16 nur der Dispatcher
+        back()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
@@ -104,7 +135,8 @@ class MainActivity : Activity() {
         when (step) {
             0 -> welcome()
             1 -> stepOverlay()
-            2 -> stepGo()
+            2 -> stepGestures()
+            3 -> stepGo()
             -2 -> settings()
             -3 -> colorPicker()
             else -> home()
@@ -121,7 +153,7 @@ class MainActivity : Activity() {
     /** Fortschritts-Punkte (fuelft sich bis zum aktuellen Schritt) + Titel + Text. */
     private fun head(active: Int, title: String, body: String) {
         val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        for (i in 0..2) dots.addView(View(this).apply {
+        for (i in 0..3) dots.addView(View(this).apply {
             background = MieziUi.rounded(this@MainActivity, 5f,
                                           if (i <= active) MieziUi.ACCENT else MieziUi.DIVIDER)
             layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(9) }
@@ -196,15 +228,24 @@ class MainActivity : Activity() {
         spacer(0.6f)
     }
 
-    /** Schritt 2: Los – Katze hüpft auf ihre Etage. Akku/Meldungen warten im Hauptbild. */
+    /** Schritt 2: die Gesten-Karte. Ohne sie findet höchstens jemand das Streicheln (B.2-1). */
+    private fun stepGestures() {
+        head(2, getString(R.string.onb_gestures_title), getString(R.string.onb_gestures_body))
+        spacer(1f)
+        hero("sit1", 8)
+        primary(getString(R.string.onb_next)) { step = 3; render() }
+        spacer(0.8f)
+    }
+
+    /** Schritt 3: Los – Katze hüpft auf ihre Etage. Akku/Meldungen warten im Hauptbild. */
     private fun stepGo() {
-        head(2, getString(R.string.onb_go_title), getString(R.string.onb_go_body))
+        head(3, getString(R.string.onb_go_title), getString(R.string.onb_go_body))
         spacer(1f)
         hero("jump1", 9)
         primary(getString(R.string.main_start, charLabel(Prefs.character(this)))) {
             Prefs.setOnboarded(this, true)
             step = -1
-            if (!Prefs.running(this)) toggleCat() else render()
+            if (!MieziService.alive) toggleCat() else render()
         }
         spacer(1.4f)
     }
@@ -219,6 +260,7 @@ class MainActivity : Activity() {
         }
         top.addView(TextView(this).apply {
             text = "\u2190"
+            contentDescription = getString(R.string.back)
             textSize = 26f
             setTextColor(MieziUi.MUTED)
             setPadding(dp(4), dp(12), dp(16), dp(12))
@@ -228,7 +270,7 @@ class MainActivity : Activity() {
         })
         page.addView(top)
         hero("sit1", 8, 4)
-        val isRunning = Prefs.running(this)
+        val isRunning = MieziService.alive
         val who = charLabel(Prefs.character(this))
         page.addView(TextView(this).apply {
             text = getString(if (isRunning) R.string.home_running else R.string.home_idle, who)
@@ -246,6 +288,14 @@ class MainActivity : Activity() {
             primary(getString(R.string.main_start, who)) { toggleCat() }
             flat(getString(R.string.set_title)) { step = -2; render() }
         }
+        // „Kurz verstecken" aus dem Katzenmenue: hier ist der einzige Ort, sie
+        // vorzeitig zurueckzuholen (an der Katze kommt man ja nicht mehr dran).
+        val hidden = MieziService.alive && Prefs.hideUntil(this) > System.currentTimeMillis()
+        if (hidden) flat(getString(R.string.menu_show)) {
+            startForegroundService(Intent(this, MieziService::class.java)
+                                       .setAction(MieziService.ACTION_SHOW))
+            render()
+        }
 
         page.addView(View(this).apply {
             setBackgroundColor(MieziUi.DIVIDER)
@@ -259,17 +309,15 @@ class MainActivity : Activity() {
             setTextColor(MieziUi.MUTED)
             setPadding(dp(4), dp(8), 0, 0)
         })
-        permRow("\uD83D\uDC41", getString(R.string.home_overlay), Settings.canDrawOverlays(this)) {
-            openOverlaySettings()
-        }
+        permRow("\uD83D\uDC41", getString(R.string.home_overlay), Settings.canDrawOverlays(this),
+                optional = false) { openOverlaySettings() }
         section(getString(R.string.home_problems))
-        permRow("\uD83D\uDD0B", getString(R.string.home_battery), ignoringBatteryOptimization()) {
-            openBatterySettings()
-        }
+        permRow("\uD83D\uDD0B", getString(R.string.home_battery), ignoringBatteryOptimization(),
+                optional = true) { batteryDialog() }
         permRow("\uD83D\uDD14", getString(R.string.home_notify),
                 Build.VERSION.SDK_INT < 33 ||
                 checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED) {
+                        PackageManager.PERMISSION_GRANTED, optional = true) {
             if (Build.VERSION.SDK_INT >= 33) {
                 requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
             } else {
@@ -332,11 +380,14 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** Info-Dialog: Version, Website und GitHub – Links oeffnen den Browser. */
+    /** Info-Dialog: Version, Website und GitHub – Links oeffnen den Browser.
+     *  Dazu der Fehlerbericht: die letzten internen Meldungen wandern in die
+     *  Zwischenablage und von dort in die Support-Mail (A.3-4). */
     private fun infoDialog() {
         val version = try {
             packageManager.getPackageInfo(packageName, 0).versionName
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            MieziLog.warn("versionName", e)
             ""
         }
         val content = LinearLayout(this).apply {
@@ -352,6 +403,8 @@ class MainActivity : Activity() {
         content.addView(footLink(getString(R.string.info_website), MieziUi.ACCENT) { openUrl(getString(R.string.info_website_url)) })
         content.addView(footLink(getString(R.string.info_github), MieziUi.ACCENT) { openUrl(getString(R.string.info_github_url)) })
         content.addView(footLink(getString(R.string.info_email), MieziUi.ACCENT) { openUrl(getString(R.string.info_email_url)) })
+        if (!MieziLog.isEmpty())
+            content.addView(footLink(getString(R.string.info_log), MieziUi.ACCENT) { copyLog() })
         android.app.AlertDialog.Builder(this)
             .setTitle(R.string.app_name)
             .setView(content)
@@ -359,12 +412,22 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun copyLog() {
+        try {
+            val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Miezi", MieziLog.report()))
+            Toast.makeText(this, R.string.info_log_copied, Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            MieziLog.warn("copyLog", e)
+        }
+    }
+
     private fun openUrl(url: String) {
         try {
-            startActivity(android.content.Intent(
-                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
-        } catch (_: Exception) {
-            // Kein Browser auf dem Geraet – dann eben still.
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: Exception) {
+            // Kein Browser auf dem Geraet – dann eben still, aber im Protokoll.
+            MieziLog.warn("openUrl", e)
         }
     }
 
@@ -376,6 +439,7 @@ class MainActivity : Activity() {
         }
         row.addView(TextView(this).apply {
             text = "\u2190"
+            contentDescription = getString(R.string.back)
             textSize = 26f
             setTextColor(MieziUi.MUTED)
             setPadding(dp(4), dp(12), dp(16), dp(12))
@@ -419,6 +483,7 @@ class MainActivity : Activity() {
                 setImageBitmap(MieziUi.catHero(this@MainActivity, "sit1",
                                              if (id == "orange") 4 else 3, charId = id))
                 scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = charLabel(id)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, dp(58)
                 ).apply { gravity = Gravity.CENTER }
@@ -430,6 +495,8 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(6), 0, 0)
             })
+            // TalkBack soll hoeren, welche Figur gewaehlt ist (B.3-5).
+            card.isSelected = sel
             figs.addView(card)
         }
         page.addView(figs)
@@ -450,6 +517,8 @@ class MainActivity : Activity() {
                 setPadding(dp(6), dp(6), dp(6), dp(4))
                 MieziUi.ripple(this)
                 isClickable = true
+                contentDescription = label
+                isSelected = now
                 setOnClickListener { Prefs.setColor(this@MainActivity, hex ?: ""); applyNow(); render() }
             }
             item.addView(View(this).apply {
@@ -483,6 +552,8 @@ class MainActivity : Activity() {
             setPadding(dp(6), dp(6), dp(6), dp(4))
             MieziUi.ripple(this)
             isClickable = true
+            contentDescription = getString(R.string.color_custom)
+            isSelected = ownActive
             setOnClickListener { step = -3; render() }
         }
         custom.addView(View(this).apply {
@@ -529,27 +600,59 @@ class MainActivity : Activity() {
                    { Prefs.setTopStyle(this, it); applyNow(); render() } as () -> Unit)
         })
 
-        // Autostart als letzte Karte – analog zum Desktop-Menuepunkt.
-        val auto = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = MieziUi.rounded(this@MainActivity, 16f, MieziUi.CARD, 1)
-            setPadding(dp(18), dp(10), dp(12), dp(10))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(20) }
-        }
-        auto.addView(TextView(this).apply {
-            text = getString(R.string.set_autostart)
-            textSize = 16f
+        // Gesten-Karte auch hier: wer die Einfuehrung ueberschlagen hat, findet die
+        // Handgriffe trotzdem noch (B.3-1).
+        section(getString(R.string.set_gestures))
+        page.addView(TextView(this).apply {
+            text = getString(R.string.onb_gestures_body)
+            textSize = 15f
             setTextColor(MieziUi.INK)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setLineSpacing(dp(4).toFloat(), 1f)
+            background = MieziUi.rounded(this@MainActivity, 14f, MieziUi.CARD, 1)
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         })
-        auto.addView(android.widget.Switch(this).apply {
-            isChecked = Prefs.autostart(this@MainActivity)
-            setOnCheckedChangeListener { _, on -> Prefs.setAutostart(this@MainActivity, on) }
+
+        // Autostart und Vollbild-Rückzug: die beiden Schalter der Seite.
+        fun switchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = MieziUi.rounded(this@MainActivity, 16f, MieziUi.CARD, 1)
+                setPadding(dp(18), dp(10), dp(12), dp(10))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(20) }
+            }
+            row.addView(TextView(this).apply {
+                text = label
+                textSize = 16f
+                setTextColor(MieziUi.INK)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(android.widget.Switch(this).apply {
+                isChecked = checked
+                setOnCheckedChangeListener { _, on -> onChange(on) }
+            })
+            page.addView(row)
+        }
+        // Autostart – analog zum Desktop-Menuepunkt.
+        switchRow(getString(R.string.set_autostart), Prefs.autostart(this)) {
+            Prefs.setAutostart(this, it)
+        }
+        // Der Vollbild-Rückzug kommt standardmäßig nicht: randlos zeichnet heute
+        // fast alles, und „die Katze ist einfach weg" irritiert mehr, als es hilft.
+        switchRow(getString(R.string.set_fullscreen), Prefs.fullscreenHide(this)) {
+            Prefs.setFullscreenHide(this, it)
+            applyNow()                              // die laufende Katze bewertet es sofort neu
+        }
+        page.addView(TextView(this).apply {
+            text = getString(R.string.set_fullscreen_hint)
+            textSize = 13f
+            setTextColor(MieziUi.MUTED)
+            setPadding(dp(6), dp(6), 0, 0)
         })
-        page.addView(auto)
 
         // Gamification: die Katza zaehlt ihr Leben mit (Overlay fluenscht in die Prefs).
         // Ueberschrift traegt den Geburtstag – "Miezis Leben seit 24.12.2026".
@@ -567,23 +670,34 @@ class MainActivity : Activity() {
         statRow("\u270B", getString(R.string.stat_dragged, Prefs.drags(this)))
         statRow("\uD83D\uDC97", getString(R.string.stat_petted, Prefs.pets(this)))
         statRow("\uD83D\uDE34", getString(R.string.stat_slept,
-                                           String.format("%.1f", Prefs.sleepTicks(this) * 0.05 / 3600.0)))
+                                           String.format(java.util.Locale.getDefault(), "%.1f",
+                                            Prefs.sleepTicks(this) * 0.05 / 3600.0)))
+        // Zuruecksetzen loescht Miezis ganzes Leben – eine Rueckfrage vorher ist billig (B.3-10).
         flat(getString(R.string.stats_reset)) {
-            Prefs.resetStats(this)
-            // Die laufende Katze traegt die Zaehler im Speicher und fluenscht alle 5 s –
-            // ohne Hinweis wuerden ihre alten Werte die Zuruecksetzung ueberschreiben.
-            if (Prefs.running(this)) {
-                startForegroundService(Intent(this, MieziService::class.java)
-                                           .setAction(MieziService.ACTION_STATS))
-            }
-            render()
+            android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.stats_reset_title)
+                .setMessage(R.string.stats_reset_body)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.stats_reset_yes) { _, _ -> resetStats() }
+                .show()
         }
         spacer(1f)
     }
 
+    private fun resetStats() {
+        Prefs.resetStats(this)
+        // Die laufende Katze traegt die Zaehler im Speicher und fluenscht alle 5 s –
+        // ohne Hinweis wuerden ihre alten Werte die Zuruecksetzung ueberschreiben.
+        if (MieziService.alive) {
+            startForegroundService(Intent(this, MieziService::class.java)
+                                       .setAction(MieziService.ACTION_STATS))
+        }
+        render()
+    }
+
     private fun statRow(icon: String, text: String) {
         page.addView(TextView(this).apply {
-            this.text = "$icon  $text"
+            this.text = getString(R.string.stat_row_fmt, icon, text)
             textSize = 15f
             setTextColor(MieziUi.INK)
             background = MieziUi.rounded(this@MainActivity, 14f, MieziUi.CARD, 1)
@@ -595,24 +709,31 @@ class MainActivity : Activity() {
     }
 
     private fun fmtMeters(m: Float): String =
-        if (m < 10f) String.format("%.1f", m) else m.toInt().toString()
+        if (m < 10f) String.format(java.util.Locale.getDefault(), "%.1f", m) else m.toInt().toString()
 
     // ---------------------------------------------------------------- Farb-Mischer
     private val hsv = FloatArray(3)
 
-    /** "Eigene Farbe …" wie auf dem Desktop: HSV-Regler, liveer Teller, Uebernehmen. */
+    /** "Eigene Farbe …" wie auf dem Desktop: HSV-Regler, live die Katze selbst, Uebernehmen.
+     *  Vorher zeigte ein farbiger Kreis, was die Katze bekommen soll – jetzt sitzt sie
+     *  selbst da und changing den Ton mit (B.3-10). */
     private fun colorPicker() {
         headerRow(getString(R.string.set_color)) { step = -2; render() }
         android.graphics.Color.colorToHSV(
             android.graphics.Color.parseColor(Prefs.color(this).ifEmpty { "#e6d2a6" }), hsv)
-        val preview = View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(96), dp(96)).apply {
-                topMargin = dp(18); gravity = Gravity.CENTER_HORIZONTAL
-            }
+        val preview = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(18); gravity = Gravity.CENTER_HORIZONTAL }
         }
+        var painted = ""
         fun paint() {
-            preview.background = MieziUi.rounded(this, 48f,
-                                                 android.graphics.Color.HSVToColor(hsv), 1, MieziUi.DIVIDER)
+            val hex = String.format(java.util.Locale.US, "#%06x",
+                      0xFFFFFF and android.graphics.Color.HSVToColor(hsv))
+            if (hex == painted) return                  // nicht jeden Reglerstrich, nur jede echte Aenderung
+            painted = hex
+            preview.setImageBitmap(MieziUi.catHero(this@MainActivity, "sit1", 7,
+                    charId = Prefs.character(this@MainActivity), color = hex))
         }
         paint()
         page.addView(preview)
@@ -620,7 +741,8 @@ class MainActivity : Activity() {
         sliderRow(getString(R.string.picker_sat), 100, hsv[1] * 100) { hsv[1] = it / 100f; paint() }
         sliderRow(getString(R.string.picker_val), 100, hsv[2] * 100) { hsv[2] = it / 100f; paint() }
         primary(getString(R.string.picker_apply)) {
-            Prefs.setColor(this, String.format("#%06x", 0xFFFFFF and android.graphics.Color.HSVToColor(hsv)))
+            Prefs.setColor(this, String.format(java.util.Locale.US, "#%06x",
+                    0xFFFFFF and android.graphics.Color.HSVToColor(hsv)))
             applyNow()
             step = -2
             render()
@@ -677,6 +799,7 @@ class MainActivity : Activity() {
                 setPadding(dp(20), dp(10), dp(20), dp(10))
                 MieziUi.ripple(this)
                 isClickable = true
+                isSelected = sel            // TalkBack meldet die aktive Pille als ausgewählt
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     .apply { marginStart = if (i == 0) 0 else dp(8) }
                 setOnClickListener { onClick() }
@@ -688,7 +811,7 @@ class MainActivity : Activity() {
 
     /** Einstellungen sind in den Prefs – die laufende Katze soll sie sofort holen. */
     private fun applyNow() {
-        if (Prefs.running(this)) {
+        if (MieziService.alive) {
             startForegroundService(Intent(this, MieziService::class.java)
                                        .setAction(MieziService.ACTION_SETTINGS))
         }
@@ -720,7 +843,10 @@ class MainActivity : Activity() {
         }.also { colorMenuCache = it }
     }
 
-    private fun permRow(icon: String, label: String, ok: Boolean, onClick: () -> Unit) {
+    /** Zeile mit Pille. `optional` = grau „Aus" statt rot „Noch nicht" (nur die
+     *  Overlay-Berechtigung ist ein Muss, alles andere ist freiwillig). */
+    private fun permRow(icon: String, label: String, ok: Boolean, optional: Boolean = false,
+                        onClick: () -> Unit) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -741,24 +867,28 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 .apply { marginStart = dp(14) }
         })
-        row.addView(MieziUi.pill(this, ok, getString(R.string.perm_granted), getString(R.string.perm_missing)))
+        row.addView(MieziUi.pill(this, ok, getString(R.string.perm_granted),
+                                 getString(if (optional) R.string.perm_off else R.string.perm_missing),
+                                 optional))
         page.addView(row)
     }
 
     // ---------------------------------------------------------------- Aktionen
     private fun toggleCat() {
-        if (!Prefs.running(this) && !Settings.canDrawOverlays(this)) {
+        if (!MieziService.alive && !Settings.canDrawOverlays(this)) {
             Toast.makeText(this, R.string.toast_no_overlay, Toast.LENGTH_LONG).show()
             openOverlaySettings()
             render()                              // auch beim Abort zurueck auf den Hauptbildschirm zeichnen
             return
         }
         val intent = Intent(this, MieziService::class.java)
-        if (Prefs.running(this)) {
+        if (MieziService.alive) {
             intent.action = MieziService.ACTION_STOP
-            Prefs.setRunning(this, false)
+            MieziService.alive = false
         } else {
-            Prefs.setRunning(this, true)        // der Dienst schreibt nach, aber die App zeigt sofort "laeuft"
+            // Der Dienst setzt den Flag selbst – aber erst in seiner naechsten
+            // Nachricht, und die Startseite will sofort "laeuft" zeigen.
+            MieziService.alive = true
         }
         startForegroundService(intent)
         render()
@@ -771,12 +901,29 @@ class MainActivity : Activity() {
     private fun ignoringBatteryOptimization(): Boolean =
         (getSystemService(POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
 
-    private fun openBatterySettings() {
+    /** Kein Direkt-Dialog mehr: `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` braucht die
+     *  gleichnamige Berechtigung, und Google laesst sie einem Desktop-Pet nicht durch
+     *  (A.3-10, Play-Ablehnungsrisiko). Erst erklaeren, dann die Liste oeffnen. */
+    private fun batteryDialog() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.home_battery)
+            .setMessage(R.string.home_battery_hint)
+            .setItems(arrayOf(getString(R.string.home_battery_list),
+                              getString(R.string.home_battery_app))) { d, which ->
+                if (which == 0) openBatteryList() else openAppDetails()
+                d.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Die Systemliste „Nicht optimieren" – braucht keine Berechtigung. */
+    private fun openBatteryList() {
         try {
-            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                   Uri.parse("package:$packageName")))
-        } catch (_: Exception) {                // ROM ohne Direkt-Dialog -> immerhin die Liste
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        } catch (e: Exception) {
+            MieziLog.warn("battery settings", e)
+            openAppDetails()
         }
     }
 
@@ -784,7 +931,8 @@ class MainActivity : Activity() {
         try {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                    Uri.parse("package:$packageName")))
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            MieziLog.warn("app details", e)
         }
     }
 

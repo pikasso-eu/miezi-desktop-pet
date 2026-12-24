@@ -8,7 +8,6 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.TextView
-import org.json.JSONObject
 
 /**
  * Kleines Design-Kit fuer alle Miezi-Fenster (Onboarding, Hauptbildschirm,
@@ -21,7 +20,11 @@ object MieziUi {
     const val CREAM   = 0xFFE6D2A6L.toInt()   // Fellfarbe "Creme" (wie Launcher-Hintergrund)
     const val INK     = 0xFF35302BL.toInt()   // Text
     const val MUTED   = 0xFF7A6E5E.toInt()   // Sekundaertext
-    const val ACCENT  = 0xFFC9913FL.toInt()   // Bernstein: Primaerbuttons
+
+    /** Bernstein, aber abgedunkelt: weißer Text darauf erreicht 5,2:1, dunkler Text
+     *  auf der Creme 4,9:1. Das helle `#C9913F` schaffte nur 2,8:1 – TalkBack-Nutzer
+     *  und jede WCAG-Prüfung fanden das zu dünn (Review B.3-5). */
+    const val ACCENT  = 0xFF8F6420.toInt()    // Bernstein dunkel: Primaerbuttons, Links
     const val OK      = 0xFF5B8E4EL.toInt()
     const val BAD     = 0xFFC4574AL.toInt()
     const val DIVIDER = 0xFFEADFC9L.toInt()
@@ -37,9 +40,11 @@ object MieziUi {
                         "esel" to R.string.char_esel)[id]
         if (res != null) return c.getString(res)
         return try {
-            JSONObject(c.assets.open("sprites/$id.json").bufferedReader().use { it.readText() })
-                .getJSONObject("character").getString("label")
-        } catch (_: Exception) { id }
+            CharacterCache.assets(c, id).ch.label
+        } catch (e: Exception) {
+            MieziLog.warn("charName($id)", e)
+            id
+        }
     }
 
     fun rounded(c: Context, radiusDp: Float, color: Int, strokeDp: Int = 0, strokeColor: Int = DIVIDER) =
@@ -111,14 +116,22 @@ object MieziUi {
         setOnClickListener { onClick() }
     }
 
-    /** Status-Pille: "✓ Gewaehrt" / "✗ Noch nicht". */
-    fun pill(c: Context, ok: Boolean, textOk: String, textBad: String) = TextView(c).apply {
-        text = if (ok) "\u2713 $textOk" else "\u2717 $textBad"
-        textSize = 14f
-        setTextColor(if (ok) OK else BAD)
-        background = rounded(c, 15f, tint(if (ok) OK else BAD, 0x22))
-        setPadding(dp(c, 13f), dp(c, 6f), dp(c, 13f), dp(c, 6f))
-    }
+    /** Status-Pille. Pflicht: „✓ Gewährt" / „✗ Noch nicht" (grün/rot).
+     *  Optionale Punkte (Akku, Meldungen) bekommen statt der roten „Noch nicht"-Pille
+     *  ein graues „Aus" – sie sind ja nicht kaputt, nur nicht eingeschaltet (B.3-6). */
+    fun pill(c: Context, ok: Boolean, textOk: String, textBad: String, optional: Boolean = false) =
+        TextView(c).apply {
+            val color = when {
+                ok -> OK
+                optional -> MUTED
+                else -> BAD
+            }
+            text = if (ok) "\u2713 $textOk" else if (optional) textBad else "\u2717 $textBad"
+            textSize = 14f
+            setTextColor(color)
+            background = rounded(c, 15f, tint(if (ok) OK else if (optional) MUTED else BAD, 0x22))
+            setPadding(dp(c, 13f), dp(c, 6f), dp(c, 13f), dp(c, 6f))
+        }
 
     fun title(c: Context, text: String) = TextView(c).apply {
         this.text = text
@@ -142,19 +155,6 @@ object MieziUi {
      *  darum mit Rueckfallkette bis zum ersten vorhandenen Rahmen. */
     fun catHero(c: Context, sprite: String = "sit1", scale: Int = 7,
                 facingLeft: Boolean = false, charId: String = "schwarz",
-                color: String? = null): Bitmap {
-        val o = JSONObject(c.assets.open("sprites/$charId.json").bufferedReader().use { it.readText() })
-        val ch = CharacterDef.parse(o.getJSONObject("character"))
-        val looks = Look.parseLooks(o.getJSONObject("looks"))
-        // Wie im Overlay: die eigene Fellfarbe auch aufs Startbild legen.
-        val look = Sprites.recolorLook(ch, looks,
-                looks["std"] ?: looks.values.first(), color)
-        val frame = listOf(sprite, sprite.trimEnd { it.isDigit() }, "sit1", "sit")
-            .firstOrNull { look.sprites.containsKey(it) }
-            ?: look.sprites.keys.first()
-        val w = look.W * scale
-        val h = look.h * scale
-        val argb = Sprites.gridToArgb(Sprites.compose(look, frame, facingLeft), scale, look.palette)
-        return Bitmap.createBitmap(argb, 0, w, w, h, Bitmap.Config.ARGB_8888)
-    }
+                color: String? = null): Bitmap =
+        CharacterCache.hero(c, sprite, scale, facingLeft, charId, color)
 }

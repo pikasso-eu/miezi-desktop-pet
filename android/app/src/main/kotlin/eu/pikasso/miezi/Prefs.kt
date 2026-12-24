@@ -5,10 +5,15 @@ import android.content.Context
 /**
  * SharedPreferences "miezi" – der Einstellungsdatensatz, den der Plan fuer M5
  * vorsieht (Schluesselstil wie settings.json der Desktop-Versionen).
- * `running` schreibt der Dienst; die App zeigt damit beim Oeffnen den echten Zustand.
  * Die Figurschluessel (character/color/size/floor/topStyle) sind die einzige
  * Wahrheit: Menue an der Katze, Notification und Einstellungen-Seite schreiben
  * hierhin, das Overlay holt sich alles per applySettings() zurueck.
+ *
+ * Frueher standen hier auch `running` und `last_beat`. Beides ist fort: der
+ * Herzschlag schrieb jede Sekunde die ganze XML-Datei neu (rund 86 000
+ * Schreibvorgaenge am Tag), und `running` war nur sein Stellvertreter. Ob die
+ * Katze laeuft, weiss jetzt der Dienst selbst im Speicher (MieziService.alive) –
+ * nach einem Prozess-Kill ist der Wert von selbst weg, ehrlicher geht es nicht.
  */
 object Prefs {
     private const val FILE = "miezi"
@@ -17,14 +22,17 @@ object Prefs {
     fun onboarded(c: Context) = sp(c).getBoolean("onboarded", false)
     fun setOnboarded(c: Context, v: Boolean) = sp(c).edit().putBoolean("onboarded", v).apply()
 
-    fun running(c: Context) = sp(c).getBoolean("running", false)
-    fun setRunning(c: Context, v: Boolean) = sp(c).edit().putBoolean("running", v).apply()
+    /** „Kurz verstecken": Wandzeit bis zur Rueckkehr; 0 = nicht versteckt.
+     *  Nur die Wunschzeit auf der Platte – ob die Katze gerade sichtbar ist,
+     *  entscheidet das Overlay im Speicher (und nach einem Neustart ist sie weg). */
+    fun hideUntil(c: Context) = sp(c).getLong("hide_until", 0L)
+    fun setHideUntil(c: Context, v: Long) = sp(c).edit().putLong("hide_until", v).apply()
 
-    /** Herzschlag des Overlays (elapsedRealtime ms): der Takt klopft jede Sekunde.
-     *  Bleibt er aus, ist die Katze tot – auch wenn der running-Flag noch true sagt
-     *  (force-stop, ROM-Kill, Neuinstallation lassen keinen onDestroy). */
-    fun lastBeat(c: Context) = sp(c).getLong("last_beat", 0L)
-    fun setLastBeat(c: Context, v: Long) = sp(c).edit().putLong("last_beat", v).apply()
+    /** Vollbild-Rueckzug ist eine Einstellung und kommt standardmaessig nicht: eine
+     *  App fuellt heute oft den ganzen Bildschirm, und „die Katze ist einfach weg"
+     *  ist schwer zu durchschauen. Wer es will, schaltet es an. */
+    fun fullscreenHide(c: Context) = sp(c).getBoolean("fullscreen_hide", false)
+    fun setFullscreenHide(c: Context, v: Boolean) = sp(c).edit().putBoolean("fullscreen_hide", v).apply()
 
     fun character(c: Context) = sp(c).getString("character", "schwarz")!!
     fun setCharacter(c: Context, v: String) = sp(c).edit().putString("character", v).apply()

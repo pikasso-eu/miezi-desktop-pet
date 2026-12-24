@@ -2,10 +2,12 @@ package eu.pikasso.miezi
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.annotation.SuppressLint
 import android.graphics.PixelFormat
 import android.graphics.Point
 import android.os.Build
 import android.os.Handler
+import android.os.SystemClock
 import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
@@ -16,7 +18,8 @@ import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import org.json.JSONObject
+import android.widget.Toast
+import java.text.DateFormat
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -24,19 +27,29 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * M2: die Katze als Overlay. Ein View in Sprite-Rahmengroesse (alles ausserhalb
- * ist automatisch durchklickbar – Miezis X11-Input-Maske als Nebenprodukt der
- * Fenstergroesse), Bewegung per updateViewLayout, 50-ms-Takt wie auf dem Desktop.
+ * M2: die Katze als Overlay. Ein View in Sprite-Rahmengroesse, Bewegung per
+ * updateViewLayout, 50-ms-Takt wie auf dem Desktop.
  *
  * Enthaelt die volle Tick-Schleife (M3): next_behavior, walk, sleep+Zzz, Extras.
  * M4: Etagen aus echten WindowInsets – unten steht sie auf der Navigationsleiste,
  * oben haengt sie unter der Statusbar (Körper zur Bildschirmmitte, Bitmap kopfueber);
  * Tastatur offen + Etage unten -> Rueckzug nach oben; Rotation -> Reise-Neuberechnung.
+ *
+ * Sparsam seit dem Review (A.3-2): Der Takt haelt an, wenn der Bildschirm aus ist
+ * oder die Katze versteckt wird, im Sitzen und Schlafen laeuft er mit 10 Hz statt
+ * 20 Hz, Bild wird nur gesetzt wenn es sich aendert, und das Fenster nur bewegt
+ * wenn sie wirklich woanders steht. Der Rahmen endet am Körper – die durchsichtige
+ * Flaeche ueber dem Kopf ( fuer Zzz und Herz) schluckt keine Taps mehr, solange kein
+ * Effekt laeuft (B.2-2).
  */
-class MieziOverlay(private val context: Context) {
+@SuppressLint("ClickableViewAccessibility")   // die Katze ist ein gemaltes Overlay, kein Bedienelement
+                                          // (Barrierefreiheit spielt auf den App-Seiten)
+class MieziOverlay(private val context: Context,
+                   private val onShownChanged: () -> Unit = {}) {
 
     private val wm = context.getSystemService(WindowManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
+    private val timeFmt: DateFormat = DateFormat.getTimeInstance(DateFormat.SHORT)
 
     // ---------------------------------------------------------------- Figurendaten
     // M5: Figur, Farbe, Groesse, Etage und Oben-Stand kommen aus den Prefs –
@@ -54,13 +67,13 @@ class MieziOverlay(private val context: Context) {
     }
 
     private fun loadCharacter(id: String) {
-        val o = JSONObject(context.assets.open("sprites/$id.json").bufferedReader().use { it.readText() })
+        val a = CharacterCache.assets(context, id)      // parsen und merken tut der Cache
         charId = id
-        ch = CharacterDef.parse(o.getJSONObject("character"))
-        looks = Look.parseLooks(o.getJSONObject("looks"))
-        baseLook = looks.getValue("std")
+        ch = a.ch
+        looks = a.looks
+        baseLook = a.looks.getValue("std")
         colorNow = Prefs.color(context).ifEmpty { null }
-        look = Sprites.recolorLook(ch, looks, baseLook, colorNow)
+        look = CharacterCache.baseLook(context, id, colorNow)
     }
 
     /** Alle Prefs ins laufende Overlay holen; groessen-/farbenanderungen clearn den Frame-Cache. */
@@ -69,22 +82,32 @@ class MieziOverlay(private val context: Context) {
         val cid = Prefs.character(context)
         if (cid != charId) { loadCharacter(cid); geom = true }
         val col = Prefs.color(context).ifEmpty { null }
-        if (col != colorNow) { look = Sprites.recolorLook(ch, looks, baseLook, col); colorNow = col; geom = true }
+        if (col != colorNow) {
+            look = CharacterCache.baseLook(context, cid, col); colorNow = col; geom = true
+        }
         val sc = when (Prefs.size(context)) { "klein" -> 2; "gross" -> 6; else -> 4 }
         if (sc != scale) { scale = sc; geom = true }
         if (geom) {
             frames.clear()                          // Cache-Keys fuehren Figur/Farbe/Groesse nicht
+            lastKey = null                          // sonst bleibt das alte Bild auf dem Schirm
+            forgetLayout()
             params.width = frameW
-            params.height = frameH
             startTravel()                           // neue Fuesse auf der Etage, x wird geklemmt
         }
         floor = Prefs.floor(context)               // surfKey-Zweig in step() loest die Reise aus
         topStyle = Prefs.topStyle(context)
+        // Vollbild-Schalter an/aus: sofort neu bewerten – sonst bleibt sie weg,
+        // obwohl der Nutzer den Rueckzug gerade abgestellt hat.
+        hideOnFullscreen = Prefs.fullscreenHide(context)
+        hiddenByFullscreen = hideOnFullscreen && statusBar == 0 && navBar == 0
+        applyVisibility()
     }
 
     private var scale = 4                       // Android "mittel" = std x4 (Plan Kap. 2)
     private val frameW get() = look.W * scale
     private val frameH get() = look.h * scale
+    private val bodyH get() = look.bodyH * scale        // ohne das Kopfband fuer Zzz und Herz
+    private val fxPx get() = look.fxH * scale
     private val unit get() = frameW / 40f      // Bewegungseinheit = 1/40 Koerperbreite
 
     private var screen: Point = realSize()
@@ -98,6 +121,7 @@ class MieziOverlay(private val context: Context) {
     private var navBar = 0
     private var floor = "bottom"              // M5: Einstellung; M4 per Notification umschaltbar
     private var topStyle = "upright"          // oben: "upright" (Kopf in die Statusbar) oder "hang" (Fledermaus)
+    private var hideOnFullscreen = false      // Einstellung: im echten Vollbild abtreten (standardmaessig aus)
     private var kbOpen = false
     private val effFloor: String get() = if (kbOpen && floor == "bottom") "top" else floor
     private val hangingTop: Boolean get() = effFloor == "top" && topStyle == "hang"
@@ -120,7 +144,9 @@ class MieziOverlay(private val context: Context) {
     /** Laeuft NICHT ueber den Insets-Listener des Overlay-Fensters: Overlays
      *  schweben ueber den Bars und bekommen dafuer null Insets zurueck (auf dem
      *  Geraet bewiesen). Quelle ist currentWindowMetrics – die echten Balken der
-     *  Anzeige, unabhaengig vom eigenen Fenster. */
+     *  Anzeige, unabhaengig vom eigenen Fenster.
+     *  Randvoll gefuellte Balken = ein App zeichnet vollbildlich (Video, Spiel) ->
+     *  Miezi tritt zurueck, bis der Rahmen wieder da ist (B.3-2). */
     private fun refreshInsets() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val wi = wm.currentWindowMetrics.windowInsets
@@ -129,16 +155,101 @@ class MieziOverlay(private val context: Context) {
             statusBar = bars.top
             navBar = bars.bottom
             kbOpen = ime > 300
-            android.util.Log.v("Miezi", "cwInsets status=$statusBar nav=$navBar ime=$ime kb=$kbOpen")
+            MieziLog.debug("cwInsets status=$statusBar nav=$navBar ime=$ime kb=$kbOpen")
+            // Nur auf Wunsch: „vollbildlich" ist heute die Norm (edge-to-edge zeichnet
+            // fast jede App) – gezaehlt wird erst, wenn beide Balken wirklich weg sind.
+            hiddenByFullscreen = hideOnFullscreen && statusBar == 0 && navBar == 0
         } else {
             statusBar = dimen("status_bar_height")
             navBar = dimen("navigation_bar_height")
         }
     }
 
+    /** Nur fuer Android 9 und 10 noetig: die Balkhoehe heisst im Framework nach
+     *  Namen, nicht nach Id – ab API 30 nimmt currentWindowMetrics den Umweg ab. */
+    @SuppressLint("DiscouragedApi")
     private fun dimen(name: String): Int {
         val id = context.resources.getIdentifier(name, "dimen", "android")
         return if (id > 0) context.resources.getDimensionPixelSize(id) else 0
+    }
+
+    // ---------------------------------------------------------------- Sichtbarkeit
+    // Vier Gruende, die Katze nicht zu zeigen: der Dienst hat sie ausgeklinkt
+    // (attached), der Nutzer hat „Kurz verstecken" gewaehlt, eine App ist im
+    // Vollbild (nur wenn zugeschaltet), oder der Bildschirm ist aus (dann ruht
+    // auch der Takt).
+    private var attached = false
+    private var shown = false
+    private var hiddenByUser = false
+    private var hiddenByFullscreen = false
+    private val wantShown get() = attached && !hiddenByUser && !hiddenByFullscreen
+
+    /** „Kurz verstecken" aus Menue oder Meldung: bis `hideUntil` bleibt sie weg. */
+    fun hideFor(minutes: Int) {
+        Prefs.setHideUntil(context, System.currentTimeMillis() + minutes * 60_000L)
+        hiddenByUser = true
+        applyVisibility()
+        scheduleUnhide()
+        Toast.makeText(context, context.getString(R.string.hide_toast,
+                MieziUi.charName(context, charId),
+                timeFmt.format(java.util.Date(Prefs.hideUntil(context)))),
+                Toast.LENGTH_SHORT).show()
+        onShownChanged()
+    }
+
+    /** Vorzeitig zurueck: der Knopf in der Meldung und auf der Startseite. */
+    fun showAgain() {
+        Prefs.setHideUntil(context, 0L)
+        hiddenByUser = false
+        applyVisibility()
+        onShownChanged()
+    }
+
+    private val unhide = Runnable {
+        Prefs.setHideUntil(context, 0L)
+        hiddenByUser = false
+        applyVisibility()
+        onShownChanged()
+    }
+
+    private fun scheduleUnhide() {
+        handler.removeCallbacks(unhide)
+        val left = Prefs.hideUntil(context) - System.currentTimeMillis()
+        if (hiddenByUser && left > 0) handler.postDelayed(unhide, left)
+    }
+
+    /** Sichtbarkeit und Takt in einen konsistenten Zustand bringen. */
+    private fun applyVisibility() {
+        if (wantShown == shown) return
+        if (wantShown) {
+            refreshInsets()
+            if (!wantShown) return
+            params.width = frameW
+            params.height = if (shownFx) frameH else bodyH
+            try {
+                wm.addView(view, params)
+            } catch (e: Exception) {
+                MieziLog.warn("addView", e)
+                return
+            }
+            shown = true
+            forgetLayout()
+            layout()
+            startTravel()                   // zurueck auf die Etage, x wird eingeklemmt
+            startTick()
+        } else {
+            stopTick()
+            flushStats()
+            try {
+                wm.removeView(view)
+            } catch (e: IllegalArgumentException) {
+                MieziLog.warn("removeView", e)
+            }
+            shown = false
+            // Der Takt ist tot – aber jemand muss weiter beobachten, wann die Katze
+            // zurueck darf. Ohne den Waechter schliefe er seinen eigenen Tod.
+            if (attached && hiddenByFullscreen) startWatch()
+        }
     }
 
     // ---------------------------------------------------------------- Zustand (Namen wie in miezi_linux.py)
@@ -168,6 +279,7 @@ class MieziOverlay(private val context: Context) {
     private var sleepTicks = Prefs.sleepTicks(context)
     private var pets = Prefs.pets(context)
     private var drags = Prefs.drags(context)
+    private var lastFlushMs = 0L
 
     /** Nach "Zaehler zuruecksetzen" in den Einstellungen: die laufenden Werte neu lesen,
      *  sonst wuerde der 5-s-Flush die Zuruecksetzung mit den Speicherwerten ueberschreiben. */
@@ -179,15 +291,20 @@ class MieziOverlay(private val context: Context) {
     }
 
     // Laufweg nur bei hellem Bildschirm: nachts unsichtbar durchs Dunkle laufen
-    // und dabei Meter zaehlen waere geschummelt.
+    // und dabei Meter zaehlen waere geschummelt. Bei dunklem Bildschirm ruht auch
+    // der Takt – die Katze steht still, solange niemand hinsieht (A.3-2).
     private var screenOn = true
     private val screenReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(c: Context, i: android.content.Intent) {
             screenOn = i.action != android.content.Intent.ACTION_SCREEN_OFF
+            if (!screenOn) { stopTick(); stopWatch() }
+            else if (wantShown) startTick()
+            else if (attached && hiddenByFullscreen) startWatch()
         }
     }
 
     private fun flushStats() {
+        lastFlushMs = SystemClock.elapsedRealtime()
         Prefs.setDistPx(context, distPx)
         Prefs.setSleepTicks(context, sleepTicks)
         Prefs.setPets(context, pets)
@@ -216,17 +333,27 @@ class MieziOverlay(private val context: Context) {
 
     private val frames = HashMap<String, Bitmap>()
 
+    /** Der Schluessel eines Bildes: alles, was die Bitmap veraendert. Mit `fx` auch
+     *  der Effekt – ohne Effekt wird der Rahmen beschnitten, das ist ein anderes Bild. */
+    private fun frameKey(name: String, facing: Boolean, fxNow: String?, phase: Int) =
+        "$name/$facing/$fxNow/$phase/$hangingTop/${fxNow != null}"
+
     /** Ein Einzelbild als Bitmap, im Cache wie Pet.frames auf dem Desktop.
-     *  Auf der oberen Etage haengt die Katze kopfueber -> Zeilen des Frames gespiegelt. */
+     *  Auf der oberen Etage haengt die Katze kopfueber -> Zeilen des Frames gespiegelt.
+     *  Laeuft kein Effekt, fehlt das Kopfband: der Rahmen ist koerpergross, und ueber
+     *  dem Kopf liegt nichts mehr, das Tips der App unter ihr verschluckt (B.2-2). */
     private fun frame(name: String, facing: Boolean, fxNow: String? = null, phase: Int = 0): Bitmap {
         val hang = hangingTop
-        val key = "$name/$facing/$fxNow/$phase/$hang"
+        val showFx = fxNow != null
+        val key = frameKey(name, facing, fxNow, phase)
         frames[key]?.let { return it }
         val grid = Sprites.compose(look, name, facing, fxNow, phase)
         var argb = Sprites.gridToArgb(grid, scale, look.palette)
         if (hang) argb = flipRows(argb)
-        val bmp = Bitmap.createBitmap(frameW, frameH, Bitmap.Config.ARGB_8888)
-        bmp.setPixels(argb, 0, frameW, 0, 0, frameW, frameH)
+        val top = if (showFx || hang) 0 else fxPx        // hangend liegt das Band unten
+        val h = if (showFx) frameH else bodyH
+        val bmp = Bitmap.createBitmap(frameW, h, Bitmap.Config.ARGB_8888)
+        bmp.setPixels(argb, top * frameW, frameW, 0, 0, frameW, h)
         frames[key] = bmp
         return bmp
     }
@@ -238,18 +365,26 @@ class MieziOverlay(private val context: Context) {
         return out
     }
 
+    /** Das Bild nur tauschen, wenn ein anderes gemeint ist – nicht jeden Tick. */
+    private var lastKey: String? = null
+    private var shownFx = true
+
+    private fun drawFrame(name: String, facing: Boolean, fxNow: String? = null, phase: Int = 0) {
+        val key = frameKey(name, facing, fxNow, phase)
+        if (key == lastKey) return
+        lastKey = key
+        shownFx = fxNow != null
+        view.setImageBitmap(frame(name, facing, fxNow, phase))
+    }
+
     fun show() {
         applySettings()                             // Figur/Farbe/Groesse/Etage aus den Prefs
-        Prefs.setLastBeat(context, android.os.SystemClock.elapsedRealtime())   // Startpuls, bis der Takt einlaeuft
         // Begruessung wie auf dem Desktop: erscheint mitten auf dem Schirm und huepft auf ihren Platz
         x = (screen.x - frameW) / 2f
         y = (screen.y - frameH) / 2f
         startTravel()
-        view.setImageBitmap(frame(ch.jump[0], facingLeft))
+        drawFrame(ch.jump[0], facingLeft)
         view.setOnTouchListener(onTouch)
-        refreshInsets()
-        wm.addView(view, params)
-        layout()
         if (Prefs.statsSince(context) == 0L)                 // Miezis Geburtstag: heute
             Prefs.setStatsSince(context, System.currentTimeMillis())
         val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
@@ -259,41 +394,90 @@ class MieziOverlay(private val context: Context) {
             addAction(android.content.Intent.ACTION_SCREEN_OFF)
         }
         context.registerReceiver(screenReceiver, filter)      // lauffaehig ohne Berechtigung
-        handler.postDelayed(ticker, TICK_MS)
+        // Wer vor dem Neustart „Kurz verstecken" gewaehlt hat, bleibt weg – die Frist laeuft weiter.
+        if (Prefs.hideUntil(context) > System.currentTimeMillis()) hiddenByUser = true
+        else Prefs.setHideUntil(context, 0L)
+        attached = true
+        refreshInsets()
+        applyVisibility()
+        scheduleUnhide()
     }
 
     fun hide() {
-        handler.removeCallbacks(ticker)
+        attached = false
+        stopTick()
+        stopWatch()
         handler.removeCallbacks(longPress)
+        handler.removeCallbacks(unhide)
         try {
             context.unregisterReceiver(screenReceiver)
-        } catch (_: IllegalArgumentException) {
+        } catch (e: IllegalArgumentException) {
+            MieziLog.warn("unregisterReceiver", e)
         }
         flushStats()
         menuDialog?.dismiss()
         menuDialog = null
-        try {
-            wm.removeView(view)
-        } catch (_: IllegalArgumentException) {
-        }
+        applyVisibility()
     }
 
     // ---------------------------------------------------------------- Tick
+    /** Der Takt haelt an, wenn die Katze nicht zu sehen ist oder der Bildschirm aus ist. */
+    private var ticking = false
+    private var tickMs = TICK_MS
+    private var tickStep = 1                    // in 50-ms-Einheiten: 1 = 20 Hz, 2 = 10 Hz
+    private var lastInsetsMs = 0L
+
+    private fun startTick() {
+        if (ticking || !wantShown || !screenOn) return
+        stopWatch()
+        ticking = true
+        handler.postDelayed(ticker, tickMs)
+    }
+
+    private fun stopTick() {
+        ticking = false
+        handler.removeCallbacks(ticker)
+    }
+
+    /** Traegt ein Vollbild die Katze vom Schirm, hoelt ein langsamer Waechter die
+     *  Insets ab (alle 2 s) und holt sie zurueck, sobald der Rahmen wieder da ist.
+     *  Teurer als der Takt ist das nicht – es ist ja genau ein Insets-Abholen. */
+    private var watching = false
+
+    private fun startWatch() {
+        if (watching || !screenOn) return
+        watching = true
+        handler.postDelayed(watcher, WATCH_MS)
+    }
+
+    private fun stopWatch() {
+        watching = false
+        handler.removeCallbacks(watcher)
+    }
+
+    private val watcher = object : Runnable {
+        override fun run() {
+            if (!watching) return
+            refreshInsets()
+            if (wantShown) applyVisibility() else handler.postDelayed(this, WATCH_MS)
+        }
+    }
+
     private val ticker = object : Runnable {
         override fun run() {
+            if (!ticking) return
             try {
                 step()
-            } catch (_: Exception) {  // nie die Schleife sterben lassen (Miezis log_error kommt in M5)
+            } catch (e: Exception) {  // nie die Schleife sterben lassen – aber hoeren
+                MieziLog.warn("tick", e)
             }
-            handler.postDelayed(this, TICK_MS)
+            if (ticking) handler.postDelayed(this, tickMs)
         }
     }
 
     private fun step() {
-        t++
-        if (t % 100 == 0) flushStats()          // alle 5 s in die Prefs (Billig-Ticker, kein IO pro Tick)
-        if (t % 20 == 0)                         // Herzschlag: 1 x pro Sekunde – die App prueft ihn beim Oeffnen
-            Prefs.setLastBeat(context, android.os.SystemClock.elapsedRealtime())
+        t += tickStep
+        if (SystemClock.elapsedRealtime() - lastFlushMs > 5_000) flushStats()   // alle 5 s in die Prefs
         var yoff = 0
         var fxNow: String? = null
         var phase = 0
@@ -303,13 +487,18 @@ class MieziOverlay(private val context: Context) {
         if (startleCooldown > 0) startleCooldown--
         val maxRel = (screen.x - frameW).toFloat()
 
-        // alle 40 Ticks: Insets neu abholen, Rotation prüfen (wie `t % 40` beim Monitor-Poll)
-        if (t % 40 == 0) {
+        // alle 2 s: Insets neu abholen, Rotation prüfen (wie `t % 40` beim Monitor-Poll)
+        if (SystemClock.elapsedRealtime() - lastInsetsMs > 2_000) {
+            lastInsetsMs = SystemClock.elapsedRealtime()
             refreshInsets()
             val s = realSize()
             if (s.x != screen.x || s.y != screen.y) {
                 screen = s
                 startTravel()                       // Rotation -> neue Etage, x wird eingeklemmt
+            }
+            if (wantShown != shown) {              // Vollbild betreten oder verlassen
+                applyVisibility()
+                return
             }
         }
 
@@ -328,7 +517,7 @@ class MieziOverlay(private val context: Context) {
             // Etagenwechsel (Tastatur, Umschalten) == surf_key-Aenderung -> Reise wie Desktop
             if ("$effFloor/$topStyle" != surfKey) {
                 startTravel()
-                view.setImageBitmap(frame(ch.jump[0], facingLeft))
+                drawFrame(ch.jump[0], facingLeft)
                 return
             }
             if (t >= stateUntil && hopT < 0 && extra == null) nextBehavior()
@@ -340,7 +529,8 @@ class MieziOverlay(private val context: Context) {
                 name = ch.walk[(t / ch.walkTicks) % ch.walk.size]
                 if (Random.nextInt(1000) < 4) facingLeft = !facingLeft   // 0,4 % Umkehr-Reflex
             } else if (state == "sleep") {
-                sleepTicks++                                      // Statistik: Schlafzeit
+                // Schlafzeit in 50-ms-Einheiten: im Ruhetakt zählt der Takt doppelt so dick
+                sleepTicks += tickStep                              // Statistik: Schlafzeit
                 name = ch.sleep[(t / 24) % 2]                      // Atmen
                 fxNow = "zzz"
                 phase = (t / 12) % 3
@@ -376,8 +566,17 @@ class MieziOverlay(private val context: Context) {
             fxNow = "heart"
             phase = (t / 6) % 2
         }
-        view.setImageBitmap(frame(name, facingLeft, fxNow, phase))
+        drawFrame(name, facingLeft, fxNow, phase)
         layout()
+
+        // Im Sitzen und Schlafen aendert sich selten etwas: 10 Hz reichen. Weil `t` in
+        // 50-ms-Einheiten weiterzaehlt, bleiben alle Zustandszeiten echtes Wandtempo –
+        // nur die Bilder werden duenner gesampelt. Laeuft, springt, huepft oder traegt
+        // jemand die Katze, laeuft der Takt mit voller Geschwindigkeit.
+        val quiet = state != "travel" && state != "drag" && hopT < 0 && startleCooldown == 0 &&
+                    extra == null && t >= fxUntil
+        tickStep = if (quiet) 2 else 1
+        tickMs = TICK_MS * tickStep
     }
 
     /** Zustandswechsel wie next_behavior() in miezi_linux.py – sleepy=false (Monitor-Modus). */
@@ -475,7 +674,7 @@ class MieziOverlay(private val context: Context) {
         })
 
         content.addView(TextView(c).apply {
-            text = "\ud83d\udc3e Miezi"
+            text = c.getString(R.string.menu_header)
             textSize = 18f
             setTextColor(MieziUi.INK)
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
@@ -505,6 +704,10 @@ class MieziOverlay(private val context: Context) {
             c.getString(if (state == "sleep") R.string.menu_wake else R.string.menu_sleep)) {
             if (state == "sleep") setState("sit", 10, 30) else forceSleep()
         }
+        // Im Weg? Dann tritt sie fuer eine Weile ab – der schnellste Weg, ein Video
+        // oder einen Knopf unter ihr frei zu bekommen (B.3-2).
+        row("\ud83d\ude48", c.getString(R.string.menu_hide_15)) { hideFor(15) }
+        row("\ud83d\udd53", c.getString(R.string.menu_hide_60)) { hideFor(60) }
         divider()
         // Die App-Seite eroeffnet sich wie beim adb-Direktweg: page=settings.
         row("\u2699", c.getString(R.string.menu_more)) {
@@ -560,12 +763,30 @@ class MieziOverlay(private val context: Context) {
         travelSteps = 0f
     }
 
+    /** x/y sind Frame-Koordinaten (mit Kopfband); das Fenster selbst bekommt den
+     *  beschnittenen Rand. Bewegt wird nur, wenn sich wirklich etwas geaendert hat. */
+    private var lastX = Int.MIN_VALUE
+    private var lastY = Int.MIN_VALUE
+    private var lastH = -1
+
+    private fun forgetLayout() {
+        lastX = Int.MIN_VALUE; lastY = Int.MIN_VALUE; lastH = -1
+    }
+
     private fun layout() {
-        params.x = x.roundToInt()
-        params.y = y.roundToInt()
+        if (!shown) return
+        val px = x.roundToInt()
+        val py = (y + if (shownFx || hangingTop) 0f else fxPx.toFloat()).roundToInt()
+        val h = if (shownFx) frameH else bodyH
+        if (px == lastX && py == lastY && h == lastH) return
+        lastX = px; lastY = py; lastH = h
+        params.x = px
+        params.y = py
+        params.height = h
         try {
             wm.updateViewLayout(view, params)
-        } catch (_: IllegalArgumentException) {
+        } catch (e: IllegalArgumentException) {
+            MieziLog.warn("layout", e)
         }
     }
 
@@ -685,6 +906,7 @@ class MieziOverlay(private val context: Context) {
 
     companion object {
         private const val TICK_MS = 50L
+        private const val WATCH_MS = 2_000L
     }
 
     @Suppress("DEPRECATION")

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup und Geraet-zu-Geraet-Ubertrag (Android 12+): ausschliesslich die
+     Einstellungen aus SharedPreferences "miezi". Nichts anderes gibt es. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="miezi.xml"/>
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="miezi.xml"/>
+    </device-transfer>
+</data-extraction-rules>

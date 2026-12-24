@@ -1,6 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+// Signatur liegt nicht im Repository: eine keystore.properties (in .gitignore) nennt
+// storeFile/storePassword/keyAlias/keyPassword. Fehlt die Datei, entsteht der
+// Release-Bau unteschrieben – fur Play App Signing ist das ohnehin der Upload-Key.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -12,13 +22,28 @@ android {
         minSdk = 28          // Android 9 - wie ANeko Reborn, deckt ~alle tauglichen Geraete ab
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"        // erster Store-Release (Review C.1-7)
+    }
+
+    signingConfigs {
+        if (keystoreProps.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Der Code kennt keine Reflexion und keine dynamischen Namen: R8 kann
+            // ohne Keep-Regeln ans Werk, Ressourcen schaeren obendrauf (A.3-8).
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

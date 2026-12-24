@@ -1,5 +1,54 @@
 # Changelog
 
+## 2026-12-24 (23)
+- **Android vor dem Store: das Review wird abgearbeitet.** `docs/android-review.md`
+  brachte 12 Punkte für „vor dem Release" und 6 für „bald danach" – die Code-Punkte
+  sind jetzt drin, **Lint läuft sauber durch** (`lintRelease`: *No issues found*).
+- **Zurück-Navigation unter Android 16** (A.3-1): bei `targetSdk 36` ruft Android 16
+  `onBackPressed()` nicht mehr auf – die App schloss beim System-„zurück". Neu:
+  `OnBackInvokedDispatcher` (API 33+) **und** `android:enableOnBackInvokedCallback`,
+  die alte Überschreibung bleibt für Android 9–12. Auf der Startseite heißt „zurück"
+  jetzt wie beim Pfeil: App in den Hintergrund, Miezi bleibt.
+- **Akku-Berechtigung raus** (A.3-10): `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ist
+  Play-ablehnungsgefährlich für ein Desktop-Pet. Ersetzt durch einen Erklär-Dialog mit
+  zwei Sprüngen (Systemliste „Nicht optimieren" / App-Infos für Xiaomi-HyperOS).
+- **Kein Herzschlag mehr** (A.3-3): der Takt schrieb jede Sekunde die Prefs-XML neu –
+  rund 86 000 Schreibvorgänge am Tag. Ob die Katze lebt, steht jetzt als
+  `MieziService.alive` im Speicher desselben Prozesses; `running` und `last_beat`
+  sind aus den Prefs verschwunden (und damit auch aus dem Backup).
+- **Sparsamer Takt** (A.3-2): Bildschirm aus → Takt steht, Bildschirm an → weiter.
+  Im Sitzen und Schlafen 10 Hz statt 20 Hz (`t` zählt trotzdem in 50-ms-Einheiten,
+  alle Zustandszeiten bleiben echtes Wandtempo). Bild wird nur gesetzt, wenn sich die
+  Frame-Id ändert, das Fenster nur bewegt, wenn sie wirklich woanders steht.
+- **Rahmen am Körper** (B.2-2): ohne laufenden Effekt endet das Overlay-Fenster an der
+  Silhouette – die durchsichtige Fläche über dem Kopf schluckt keine Taps mehr.
+  Dazu **„Kurz verstecken" (15 min / 1 h)** in Katzenmenü und Meldung.
+- **Vollbild-Rückzug – als Schalter, standardmäßig aus** (B.3-2): sind Status- *und*
+  Navigationsinset 0, tritt Miezi ab, ein 2-Sekunden-Wächter holt sie zurück (sonst
+  schläft der Takt seinen eigenen Tod). Blieb aber aus, weil heute fast jede App
+  randlos zeichnet und „die Katze ist einfach weg" mehr irritiert als hilft —
+  Einstellungen → „Im Vollbild zurücktreten".
+- **Englisch ist die Standardsprache** (B.3-3/B.3-4): `values/` = Englisch,
+  `values-de/` = Deutsch. Ein französisches Handy sah vorher Deutsch. Schreibweise
+  vereinheitlicht (Größe, groß, Weiß).
+- **Benachrichtigung** (A.3-7): Tippen öffnet die App (`contentIntent`), der Text
+  verspricht nichts mehr („läuft · tippen für Einstellungen"), und der Tiername zieht
+  nach einem Figurenwechsel mit.
+- **Fehler hörbar** (A.3-4): `MieziLog` – Logcat plus Ringpuffer der letzten 50
+  Meldungen, aus dem Info-Dialog in die Zwischenablage für die Support-Mail. Die
+  stillen `catch (_: Exception) {}` sind weg.
+- **Flüssige Einstellungen** (A.3-6): `CharacterCache` hält Figuren, umgefärbte Looks
+  und Vorschaubilder; die Einstellungsseite parst die 97-KB-JSONs nicht mehr bei jedem
+  Tipp. Der Farb-Mischer zeigt jetzt die Katze selbst statt eines farbigen Kreises.
+- **Bedienbarkeit** (B.3-5/6/8/10): Akzent auf `#8F6420` abgedunkelt (weiß darauf
+  5,2:1), `contentDescription` und `isSelected` an Pfeilen, Figurenkarten und Tellern,
+  graue „Aus"-Pillen für die optionalen Punkte, Insets-Padding an allen Seiten,
+  Rückfrage vor dem Zähler-Reset, Gesten-Karte als vierter Onboarding-Schritt **und**
+  in den Einstellungen.
+- **Release-Gerüst** (A.3-8): `signingConfig` aus `keystore.properties` (nicht
+  eingecheckt), R8 + Ressourcenschrumpfung an, `roundIcon` mit Monochrome-Ebene,
+  `data_extraction_rules` auf die Einstellungen, `versionName 1.0.0`.
+
 ## 2026-12-16 (22)
 - **Drittes Betriebssystem: Linux.** `linux/miezi_linux.py` portiert die Katze auf
   X11 – ohne ein einziges Zusatzpaket: Fensterform und Klick-durch-via `XShapeCombineMask`

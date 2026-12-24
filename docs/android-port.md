@@ -40,6 +40,12 @@ stehen fest und ändern sich nicht:
 - **Tickrate:** 50 ms (20 Bilder/s), `root.after` → `Handler.postDelayed`/`postOnAnimation`-Schleife; Fehler
   sterben nie (Miezis `try/except` + `log_error`-Dedupe „ein Fehler höchstens
   einmal pro Minute“ wandert als Muster mit).
+  *(Seit 24.12. Ruhe-Modus: im Sitzen und Schlafen postet der Handler alle 100 ms,
+  zählt `t` aber weiter in 50-ms-Einheiten weiter – alle oben genannten Tick-Zahlen
+  (Blinken 70, Sit 80, Atmung 24, Herz 40) bleiben damit echtes Wandtempo, nur die
+  Bilder werden dünner gesampelt. Laufen, Reisen, Hüpfen, Tragen bleiben bei vollen
+  20 Hz. Bildschirm aus → Takt steht ganz.)*
+
 - **Zustände:** `travel`, `drag`, `sit`, `walk`, `sleep` – plus die Querschnitte
   `hop_t` (Freudenhüpfer, 10 Ticks Sinus), `extra` (Einlage als Tick-Liste),
   `fx` (Herz 40 Ticks), Blinken alle 70 Ticks 3 Ticks lang, Sit-Variante alle

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Die Katze liegt als Overlay ueber anderen Apps (Nutzer erlaubt es im Onboarding). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
@@ -10,15 +11,21 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Autostart nach Neustart (Menuepunkt wie auf dem Desktop). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Onboarding-Schritt "Akku-Optimierung": Direkt-Dialog fuer die eigene App. -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <!-- REQUEST_IGNORE_BATTERY_OPTIMIZATIONS ist bewusst weg: Google laesst die
+         Berechtigung nur fuer eng definierte Faelle zu, ein Desktop-Pet faellt nicht
+         darunter. Die App oeffnet stattdessen die Systemliste (A.3-10). -->
 
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.Miezi"
         android:supportsRtl="true"
-        android:allowBackup="true">
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="33"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
 
         <activity
             android:name=".MainActivity"

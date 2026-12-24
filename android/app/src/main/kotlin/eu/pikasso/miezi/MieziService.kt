@@ -6,16 +6,24 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
+import android.provider.Settings
+import java.text.DateFormat
+import java.util.Date
 
 /**
- * Frontdienst, der die Katze traegt – Geruest-Stand: laeuft, meldet sich still,
- * haelt sich per START_STICKY am Leben. Ab M2 kommt hier das Overlay-View
- * (TYPE_APPLICATION_OVERLAY, Groesse = Sprite-Rahmen, Bewegung per updateViewLayout)
- * dazu, ab M3 die 50-ms-Tick-Schleife aus PetEngine (Port von Pet._tick).
+ * Frontdienst, der die Katze traegt: meldet sich still, haelt sich per START_STICKY
+ * am Leben und reicht die Aktionen der Meldung an das Overlay weiter.
+ *
+ * Neu (Review A.3-3): ob die Katze laeuft, steht nicht mehr in den Prefs, sondern
+ * hier im Speicher. Activity und Dienst laufen im selben Prozess, also ist
+ * `MieziService.alive` die ehrliche Antwort – und nach einem Prozess-Kill ist der
+ * Wert von selbst weg. Der fruehere Herzschlag schrieb dafuer jede Sekunde eine
+ * XML-Datei auf die Platte.
  */
 class MieziService : Service() {
 
     private var overlay: MieziOverlay? = null
+    private val timeFmt: DateFormat = DateFormat.getTimeInstance(DateFormat.SHORT)
 
     override fun onCreate() {
         super.onCreate()
@@ -35,60 +43,87 @@ class MieziService : Service() {
         if (intent?.action == ACTION_STOP) {
             overlay?.hide()
             overlay = null
-            Prefs.setRunning(this, false)
+            alive = false
             stopSelf()
             return START_NOT_STICKY
         }
-        Prefs.setRunning(this, true)            // die App zeigt beim Oeffnen den echten Zustand
+        alive = true                          // die App zeigt beim Oeffnen den echten Zustand
         // Jede Aktion will eine lebende Katze: waere der Dienst z. B. nach App-Update
         // neu hochgekommen, haette ein ACTION_STATS sonst nur die Meldung getragen.
-        if (overlay == null && android.provider.Settings.canDrawOverlays(this)) {
-            overlay = MieziOverlay(this).also { it.show() }
+        if (overlay == null && Settings.canDrawOverlays(this)) {
+            overlay = MieziOverlay(this) { refreshNotification() }.also { it.show() }
         }
         when (intent?.action) {
             ACTION_SLEEP    -> overlay?.forceSleep()
             ACTION_FLOOR    -> overlay?.toggleFloor()
-            ACTION_SETTINGS -> overlay?.applySettings()   // Einstellungen-Seite hat in die Prefs geschrieben
             ACTION_STATS    -> overlay?.reloadStats()     // Zaehler zurueckgesetzt – Speicher neu einlesen
+            ACTION_HIDE     -> overlay?.hideFor(HIDE_MINUTES)   // Meldung: „versteckt bis …"
+            ACTION_SHOW     -> overlay?.showAgain()              // vorzeitig zurueck
+            ACTION_SETTINGS -> overlay?.applySettings()   // Einstellungen-Seite hat in die Prefs geschrieben
         }
+        // Nach Figuren-, Farb- oder Verstecken-Aenderung heisst die Meldung anders.
+        if (intent?.action == ACTION_SETTINGS || intent?.action == ACTION_HIDE ||
+            intent?.action == ACTION_SHOW) refreshNotification()
         return START_STICKY
     }
 
+    /** Neue Meldung bauen und dem laufenden Frontdienst geben (Tiername, versteckt/zeigen). */
+    private fun refreshNotification() {
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification())
+        } catch (e: Exception) {
+            MieziLog.warn("notification refresh", e)
+        }
+    }
+
+    /** Die Zeile unter dem App-Namen: wer laeuft, und bis wann sie sich versteckt hat. */
+    private fun statusText(): String {
+        val who = MieziUi.charName(this, Prefs.character(this))
+        val until = Prefs.hideUntil(this)
+        return if (until > System.currentTimeMillis())
+            getString(R.string.notification_hidden, who, timeFmt.format(Date(until)))
+        else
+            getString(R.string.notification_running, who)
+    }
+
     private fun buildNotification(): Notification {
-        val stop = Intent(this, MieziService::class.java).setAction(ACTION_STOP)
-        val stopAction = Notification.Action.Builder(
-            null, getString(R.string.notification_stop),
-            android.app.PendingIntent.getService(this, 0, stop,
-                                                android.app.PendingIntent.FLAG_IMMUTABLE)
-        ).build()
-        val sleep = Intent(this, MieziService::class.java).setAction(ACTION_SLEEP)
-        val sleepAction = Notification.Action.Builder(
-            null, getString(R.string.notification_sleep),
-            android.app.PendingIntent.getService(this, 1, sleep,
-                                                android.app.PendingIntent.FLAG_IMMUTABLE)
-        ).build()
-        val floor = Intent(this, MieziService::class.java).setAction(ACTION_FLOOR)
-        val floorAction = Notification.Action.Builder(
-            null, getString(R.string.notification_floor),
-            android.app.PendingIntent.getService(this, 2, floor,
-                                                android.app.PendingIntent.FLAG_IMMUTABLE)
-        ).build()
+        fun serviceAction(action: String, requestCode: Int) =
+            android.app.PendingIntent.getService(this, requestCode,
+                Intent(this, MieziService::class.java).setAction(action),
+                android.app.PendingIntent.FLAG_IMMUTABLE)
+
+        fun action(labelRes: Int, action: String, requestCode: Int) = Notification.Action.Builder(
+            null, getString(labelRes), serviceAction(action, requestCode)).build()
+
+        // Tippen auf die Meldung oeffnet die App – der Text verspricht schliesslich etwas.
+        val open = android.app.PendingIntent.getActivity(
+            this, REQ_OPEN,
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_IMMUTABLE)
+
         return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_running,
-                    MieziUi.charName(this, Prefs.character(this))))
+            .setContentText(statusText())
             .setSmallIcon(R.drawable.ic_stat_miezi)   // eigene Silhouette statt Android-Standard-i
+            .setContentIntent(open)
             .setOngoing(true)
-            .addAction(sleepAction)
-            .addAction(floorAction)
-            .addAction(stopAction)
+            .addAction(action(R.string.notification_sleep, ACTION_SLEEP, 1))
+            .addAction(action(R.string.notification_floor, ACTION_FLOOR, 2))
+            .addAction(action(R.string.notification_stop, ACTION_STOP, 0))
+            // Vierte Aktion: im eingeklappten Streifen zeigt Android nur drei, zum
+            // Verstecken gehoert die Meldung aber aufgezogen – oder man nimmt das
+            // Katzenmenue. Ist sie schon versteckt, wird dieselbe Stelle zum „zurueck".
+            .addAction(if (Prefs.hideUntil(this) > System.currentTimeMillis())
+                           action(R.string.menu_show, ACTION_SHOW, 5)
+                       else action(R.string.notification_hide, ACTION_HIDE, 4))
             .build()
     }
 
     override fun onDestroy() {
         overlay?.hide()
         overlay = null
-        Prefs.setRunning(this, false)
+        alive = false
         super.onDestroy()
     }
 
@@ -100,7 +135,20 @@ class MieziService : Service() {
         const val ACTION_FLOOR = "eu.pikasso.miezi.FLOOR"
         const val ACTION_SETTINGS = "eu.pikasso.miezi.SETTINGS"
         const val ACTION_STATS = "eu.pikasso.miezi.STATS"
+        const val ACTION_HIDE = "eu.pikasso.miezi.HIDE"
+        const val ACTION_SHOW = "eu.pikasso.miezi.SHOW"
+
+        /** Dauer des „Kurz verstecken"-Knopfs in der Meldungsleiste. */
+        const val HIDE_MINUTES = 15
+
+        /** Laeuft die Katze? Einzige Wahrheit, und die App muss dafuer nichts lesen.
+         *  Der Dienst setzt sie, die App darf sie beim Start wuenschen (bis der Dienst
+         *  die Antwort hat). Nach einem Prozess-Kill ist der Wert per Definition weg. */
+        @Volatile
+        var alive = false
+
         private const val CHANNEL_ID = "miezi"
         private const val NOTIFICATION_ID = 1
+        private const val REQ_OPEN = 3
     }
 }

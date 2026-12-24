@@ -27,3 +27,9 @@ CLAUDE.md
 .tmp/
 lizenzcheck/
 license but new/
+
+# Android: Signaturschluessel und lokale Pfade bleiben ausserhalb des Repositoriums
+android/keystore.properties
+android/*.jks
+android/*.keystore
+android/app/release/
