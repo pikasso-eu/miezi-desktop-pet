@@ -82,7 +82,7 @@ PNG-Vorrat umfärben.
    aus `CHARACTER` existieren, Zeilen passen in `W × (BODY_H+FX_H)`, alle
    Glyphen (auch Herz/Zzz) liegen in der Palette, `HEAD`/`FX_COL`-Anker im
    Bild; geschrieben wird erst nach Roundtrip-Kontrolle. Reine Datenarbeit,
-   laeuft in der Sandbox (kein Tk-Fenster). ~200 KiB fuer alle drei Figuren.
+   laeuft in der Sandbox (kein Tk-Fenster). ~420 KiB fuer alle vier Figuren.
 2. **Renderer (Kotlin, erledigt):** `Sprites.kt` – Port von `compose()` (Zeilen
    polstern, spiegeln, Herz/Zzz stempeln – `FX_COL`/`HEAD`-Anker inklusive) und
    `recolor()` (HSV-Drehung der Fell-Töne, `colorsys`-Formel wortgetreu, Rim-

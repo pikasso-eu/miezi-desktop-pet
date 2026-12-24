@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt docs/figuren.gif: die drei Figuren laufen, sitzen, schlafen (echte Frames).
+"""Erzeugt docs/figuren.gif: die vier Figuren laufen, sitzen, schlafen (echte Frames).
 
 Ablauf in einer Endlosschleife (2,5 Bilder/s = ein Viertel des Tempos): 12 Bilder laufen, 8 Bilder sitzen
 ( Herz wippt, Blick wechselt ), 12 Bilder schlafen ( atmen, Zzz steigen ).
@@ -23,8 +23,10 @@ POSES = {
                 "sleep": ["sleep0", "sleep1"]},
     "esel":    {"walk": ["walk%d" % i for i in range(1, 7)], "sit": ["sit1", "sit2"],
                 "sleep": ["sleep1", "sleep2"]},
+    "bunny":   {"walk": ["walk%d" % i for i in range(1, 7)], "sit": ["sit1", "sit2"],
+                "sleep": ["sleep1", "sleep2"]},
 }
-ORDER = ["schwarz", "orange", "esel"]
+ORDER = ["schwarz", "orange", "esel", "bunny"]
 
 def hexrgb(c):
     return (int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16), 255)

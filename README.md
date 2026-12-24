@@ -16,7 +16,7 @@ läuft über `ctypes` aus der Standardbibliothek) und als eigene App auf
 
 ## Figuren
 
-![Schwarze Katze, orange Katze und Esel – laufen, sitzen, schlafen](docs/figuren.gif)
+![Schwarze Katze, orange Katze, Esel und Hase – laufen, sitzen, schlafen](docs/figuren.gif)
 
 | Figur | Quelle | Besonderes |
 |---|---|---|
@@ -24,9 +24,6 @@ läuft über `ctypes` aus der Standardbibliothek) und als eigene App auf
 | **Orange Katze** | `art/orange/` | aus Grundformen erzeugt (`tools/gen_cat_sprites.py`) |
 | **Esel** | `art/esel/` | KI-gearbeiteter Pixelart-Satz; vier Einlagen: Gähnen, Putzen, Strecken, Umdrehen |
 | **Hase** | `art/bunny/` (aus `art/bunny.jpeg` geschnitten) | hoppelt statt zu gehen – sein Gangprofil `gait` trägt zwei Bilder ohne Bodenkontakt |
-
-Die Animation oben zeigt die drei ersten Figuren; der Hase ist in `docs/figuren.gif` noch
-nicht enthalten (`tools/make_anim.py` zählt `schwarz`, `orange`, `esel`).
 
 Alle Figuren kennen die Posen aus der Übersicht
 [art/moegliche_posen.svg](art/moegliche_posen.svg) – Laufen, Sitzen, Schlafen, Blinzeln,
@@ -85,8 +82,8 @@ tools/               Werkzeuge, die Sprites erzeugen (laufen nur beim Entwickeln
   make_overview.py   zeichnet art/moegliche_posen.svg (Übersicht aller Posen)
   make_strips.py     umgekehrt: vorhandene Figur -> Bildstreifen in art/<figur>/ (Startpunkt für neue Tiere)
   gen_cat_sprites.py orange Katze aus Grundformen
-  make_showcase.py   zeichnet docs/figuren.png (Standbild aller drei Figuren)
-  make_anim.py       erzeugt docs/figuren.gif (die drei Figuren laufen, sitzen, schlafen)
+  make_showcase.py   zeichnet docs/figuren.png (Standbild aller vier Figuren)
+  make_anim.py       erzeugt docs/figuren.gif (die vier Figuren laufen, sitzen, schlafen)
   extract_sheet.py   Bildblatt (Zeilen = Posen) -> Streifen für art/<figur>/
   cut_bunny.py       gemaltes JPEG (art/bunny.jpeg) -> Streifen in art/bunny/
   pixelize.py        ein KI-Bild -> Pixelraster in Zellengröße

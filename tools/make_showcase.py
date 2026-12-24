@@ -35,7 +35,8 @@ def scaled(img):
 
 FIGS = [("schwarz", [("walk1", None), ("sit1", "heart"), ("sleep1", "zzz")]),
         ("orange",  [("walk0", None), ("sit", "heart"), ("sleep0", "zzz")]),
-        ("esel",    [("walk1", None), ("sit1", "heart"), ("sleep1", "zzz")])]
+        ("esel",    [("walk1", None), ("sit1", "heart"), ("sleep1", "zzz")]),
+        ("bunny",   [("walk1", None), ("sit1", "heart"), ("sleep1", "zzz")])]
 
 cards = []
 for fid, poses in FIGS:

@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-24 (34)
+- **Der Hase läuft jetzt auch in der Doku mit.** `tools/make_anim.py` (`ORDER`) und
+  `tools/make_showcase.py` (`FIGS`) kannten nur `schwarz`, `orange`, `esel` – die Bilder in
+  `docs/` zeigten drei Figuren, während das README vier nennt. Beide Werkzeuge um eine
+  Zeile ergänzt, neu gebaut: `docs/figuren.gif` 134 → **212 KB** (32 Bilder, 12,8 s
+  Schleife), `docs/figuren.png` **1610 × 162**. Der Hase hat dieselben Posenamen wie Katze
+  und Esel (`walk1…walk6`, `sit1/sit2`, `sleep1/sleep2`), es brauchte keine Sonderbehandlung.
+- **Hingesehen, nicht nur gerechnet** – nach der Regel aus `docs/art-schneiden.md`. Einzelne
+  Frames aus `.tmp/gifframes/` angesehen: in Bild 7 (Gangphase) hoppt der Hase tatsächlich
+  Luft, in Bild 26 (Schlaf) liegt er mit Zzz. Im Standbild sitzt er zwischen Esel und Rand
+  sauber in seiner Karte, unten bündig.
+- **Ein Fund, der keine Reparatur ist:** das Herz über dem Hasen ist ein gedämpfter Rosaton,
+  während die Katzen rot/pink und der Esel rot herzen. Das ist kein Fehler im Rendern –
+  `art/bunny/fx_heart.png` *ist* so gemalt (Katze `#ee5362`, Hase ein mauver Ton). Steht
+  damit im README-Feld „Herz … behalten ihre Farbe" jede Figur ihres hat. Geschmacksfrage,
+  nicht berührt.
+- README: Alttext der GIF auf vier Figuren, und der Hinweis „der Hase ist in `figuren.gif`
+  noch nicht enthalten" ist damit überflüssig – gestrichen.
+- `docs/android-port.md` berichtigt: der Sprite-Export „~200 KiB für alle drei Figuren" ist
+  jetzt **~420 KiB für vier** (nachgemessen: `schwarz`/`esel`/`bunny` je 136 KiB, `orange`
+  12 KiB, `manifest.json` 4 KiB).
+- **Nebenumstand für die nächste Session:** kein einzelnes Python auf dem Rechner hatte
+  *beides* – `python3` (3.15) hat Pillow 13, aber kein `_tkinter`; `/usr/bin/python3`,
+  `.venv` und `.venv-build` haben Tkinter, aber kein Pillow. Da `common/characters.py`
+  beim Import `tkinter` zieht und die Bildwerkzeuge Pillow brauchen, lief nichts.
+  `.venv/bin/python -m pip install pillow` schafft Abhilfe (13.0.0, `.venv` hat Tkinter).
+  `docs/figuren.gif` braucht außerdem ffmpeg (`palettegen`).
+
 ## 2026-12-24 (33)
 - **Der Ordner `neues_android_app_icon/` ist weg.** Er enthielt zwei Dateien: das
   Icon-Vorbild `cat_icon.jpeg` (1,3 MB) und `vorgehen.txt` – eine Checkliste, die ich mir
