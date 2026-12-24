@@ -139,22 +139,32 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
   Screenshots, `dumpsys`, `am start` und `appops` beschraenkt – Antippen muss der Nutzer.
   Mit dem Schalter laeuft die ganze Kette von der Konsole aus (auch Wischen).
 
-## 7a. Geratestand
-
-Erster echter Anlauf: Xiaomi mit **Android 16 (API 36)**, HyperOS `OS3.0.302.0.WMFMIXM` –
-dasselbe Niveau wie `targetSdk`. Aufgespielt mit `adb install -r` ueber den Debug-Schluessel
-der laufenden Fassung, darum blieben die Einstellungen erhalten (Figur `orange`, 108.741 px
-Laufweg). Das **signierte** Release-APK laesst sich nicht darueberspielen: anderes Signatursystem,
-`INSTALL_FAILED_UPDATE_INCOMPATIBLE` – dafuer muesste die Debug-Fassung vom Geraet, und damit
-waeren Einstellungen und Zaehler fort (vorher sichern:
-`adb exec-out run-as eu.pikasso.miezi cat shared_prefs/miezi.xml > miezi.xml`).
-
 - **7.13** Hase: in den Einstellungen müssen **vier** Figurenkarten stehen (Katze,
   Pixel-Katze, Esel, Hase – die Liste kommt jetzt aus dem Manifest). Umstellen und
   zuschauen, wie er geht: er muss **hoppeln**, also kurz halten und dann einen Satz
   machen. Gleitet er gleichmäßig weiter, ist `gait` nicht durchgekommen
   (`adb shell dumpsys` hilft nicht – sehen reicht). Und nach dem Streicheln muss der
   Freudenhüpfer das gestreckte Bild zeigen (`walk3`), nicht das sitzende.
+
+## 7a. Geratestand
+
+Gerät: Xiaomi (Modell `2306EPN60G`) mit **Android 16 (API 36)**, HyperOS
+`OS3.0.302.0.WMFMIXM` – dasselbe Niveau wie `targetSdk`. 1220×2712 bei 480 dpi
+(406×904 dp), Systemschrift 1,0.
+
+**Der Endtest läuft auf dem signierten Release-APK** (1.0.0, `app-release.apk`). Der
+Debug-Schluessel der vorigen Fassung blockiert das Überspielen
+(`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), also vorher `adb uninstall` – **app-settings dürfen
+dabei verloren gehen, der Nutzer hat das ausdrücklich gewünscht** (auch künftig kein
+Prefs-Backup vor dem Aufspielen). Seit dem Release-Lauf auf dem Gerät: Onboarding zeichnet
+die Katze, `sprites/schwarz.json` parst also durch R8 hindurch, kein Absturz im
+crash-Buffer. Overlay-Recht vorab gesetzt: `adb shell appops set eu.pikasso.miezi
+SYSTEM_ALERT_WINDOW allow` – damit zeigt Schritt 1 „Gewährt" und die Katze startet.
+
+Der Direktweg in die Einstellungen funktioniert auch vor dem Onboarding
+(`am start -n eu.pikasso.miezi/.MainActivity --es page settings`), nützlich für
+Screenshots. `run-as` geht auf dem Release-Bau **nicht** (nicht debugbar), Prefs lassen
+sich von der Konsole also nicht mehr biegen.
 
 ## 8. Release-Bau (R8 ist neu)
 
@@ -164,7 +174,7 @@ cd android && ./gradlew assembleRelease        # mit keystore.properties: signie
 - **8.1** Die Release-APK auf ein Gerät: `adb install -r
   app/build/outputs/apk/release/app-release.apk` (Testgerät erlaubt das). Sie ist jetzt
   mit dem Upload-Key signiert (`android/miezi-upload.jks`, nicht im Repository).
-- **8.2** Damit komplett durchklicken: Onboarding, alle drei Figuren, alle Fellfarben,
+- **8.2** Damit komplett durchklicken: Onboarding, alle vier Figuren, alle Fellfarben,
   Mischer, Menü an der Katze, Meldung, Autostart. R8 entfernt Code – der Code kennt
   keine Reflexion, aber „kennt" hat man auch vorher geglaubt.
 - **8.3** `./gradlew bundleRelease` liefert das AAB für den Store.
