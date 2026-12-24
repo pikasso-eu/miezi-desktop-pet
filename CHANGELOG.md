@@ -59,6 +59,21 @@
   Drehbuch fürs Funktionsvideo, Datensicherheit (mit dem ehrlichen Prüfpunkt Auto-Backup),
   IARC, Zielgruppe, Kurz- und Langbeschreibung, Versionshinweise und der Android-Absatz
   der Datenschutzerklärung. Die deutsche Kurzbeschreibung war 81 Zeichen – eines zu viel.
+- **Kein Backup mehr** (A.3-8): `android:allowBackup="false"`, die Regel-Dateien
+  `backup_rules.xml` und `data_extraction_rules.xml` sind fort. Die Einstellungen samt den
+  Zählern bleiben damit ausschließlich auf dem Gerät – und die Datensicherheit der Play
+  Console ist ohne Auslegungsfrage auszufüllen, denn „Erfassung" heißt: Daten wandern von
+  einem Gerät weg. Preis: Wer das Handy wechselt, fängt bei Miezi bei null an.
+- **Neues Launcher-Icon**: das sitzende orange Kätzchen mit dem Pixelherz auf Pastellmint
+  (`neues_android_app_icon/cat_icon.jpeg`). `tools/make_android_icon.py` stellt es frei –
+  als Flutfüllung von außen, denn das creme Fell ist vom Mint nur 44 Farbwerte entfernt,
+  ein Farbfilter über das ganze Bild hätte die Brust weggefressen –, setzt es hart
+  skaliert in die Adaptive-Ebenen 108 … 432 px und in die Monochrome-Ebene und legt das
+  Store-Icon 512 neu auf. Die Größe ist nicht geschätzt: so lang skaliert, bis der
+  weiteste bemalte Pixel die sichere Zone (66 dp von 108 dp) berührt – Herzspitze und
+  Pfoten schneidet kein Launcher ab. Der Hintergrund bleibt eine Farbressource, und eine
+  Maskenprobe (Kreis, Quadrat, Squircle) zeigt das Ergebnis vor jedem Gerät. Braucht
+  Pillow (`pip install --user --break-system-packages pillow`).
 
 ## 2026-12-16 (22)
 - **Drittes Betriebssystem: Linux.** `linux/miezi_linux.py` portiert die Katze auf

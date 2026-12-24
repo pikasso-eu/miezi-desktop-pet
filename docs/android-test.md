@@ -105,7 +105,15 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
 - **7.5** Info-Dialog: „Interne Meldungen kopieren" erscheint nur, wenn etwas lief;
   der Text geht in die Zwischenablage.
 - **7.6** Autostart nach Neustart prüfen (HyperOS: Autostart in den App-Infos nötig).
-- **7.7** Backup: `adb shell bmgr backupnow eu.pikasso.miezi` sichert nur `miezi.xml`.
+- **7.7** Kein Backup mehr: `adb shell bmgr backupnow eu.pikasso.miezi` meldet, dass
+  nichts gesichert wird – die App ist mit `allowBackup="false"` gebaut. Figur und Zähler
+  beginnen auf einem zweiten Gerät also bei null (absichtlich, siehe
+  `docs/android-play-console.md` Teil 3).
+- **7.8** Neues Launcher-Icon: auf dem Startbildschirm prüfen, ob **Herzspitze und Ohren**
+  ganz bleiben – einmal in der runden und in der abgerundeten Launcher-Form. Und das
+  Einfarbige Icon (Android 13+, „Themed icons") antesten: dort muss die schwarze
+  Silhouette der sitzenden Katze stehen, ohne Fellfarben. Vorschau ohne Gerät:
+  `/tmp/icon-masken.png` von `tools/make_android_icon.py`.
 
 ## 8. Release-Bau (R8 ist neu)
 

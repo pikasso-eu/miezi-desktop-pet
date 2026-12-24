@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Creme wie Miezis Fellfarbe "Creme" aus characters.py COLORS -->
-    <color name="ic_launcher_background">#e6d2a6</color>
+    <!-- Pastellmint vom neuen Launcher-Bild. Eine Farbe in einer Ressource:
+         wer den Ton ändern will, tippt hier sechs Ziffern um. -->
+    <color name="ic_launcher_background">#d3ebe9</color>
 </resources>

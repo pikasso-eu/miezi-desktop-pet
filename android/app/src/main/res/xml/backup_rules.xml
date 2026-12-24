@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Backup (Android 9–11): nur die Einstellungen. Lauf-Zustaende landen gar nicht
-     mehr in der Datei – der fruehere `running`/`last_beat`-Kram zieht also auch nicht
-     mehr aufs neue Gerät. -->
-<full-backup-content>
-    <include domain="sharedpref" path="miezi.xml"/>
-</full-backup-content>

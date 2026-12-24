@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Erzeugt die Store-Bilder fuer Google Play aus den echten Sprite-Rastern.
 
-  python tools/make_store_graphics.py                 -> art/store/icon-512.png
-                                                          art/store/feature-1024x500-de.png
+  python tools/make_store_graphics.py                 -> art/store/feature-1024x500-de.png
                                                           art/store/feature-1024x500-en.png
+
+Das Store-Icon 512x512 kommt nicht mehr daher: seit dem neuen Launcher-Bild baut
+tools/make_android_icon.py es aus dem Kätzchen-Foto (art/store/icon-512.png).
   python tools/make_store_graphics.py --out /tmp/x    -> wohin sonst
 
 Beide Bilder entstehen aus demselben Raster, aus dem auch die App zeichnet
@@ -31,8 +33,6 @@ INK = (53, 48, 43, 255)        # 0xFF35302B  Text
 ACCENT = (143, 100, 32, 255)   # 0xFF8F6420  Bernstein dunkel
 TRANS = (0, 0, 0, 0)
 
-# Der Umriss der Store-Icon-Figur: die schwarze Katze, wie sie auf dem Launcher sitzt
-ICON_POSE = "sit"
 
 # Wortmarke und Beiname je Sprache des Store-Eintrags
 TAGLINES = {"de": "EINE KATZE FÜR UNTERWEGS", "en": "IT LIVES ON YOUR SCREEN"}
@@ -169,18 +169,6 @@ def text(s, scale, color):
     return out
 
 
-# --------------------------------------------------------------------------- Icon 512
-def icon(path):
-    size = 512
-    canvas = blank(size, size, CREAM)
-    ch = CHARACTERS["schwarz"]
-    cat = crop(pose(ch["looks"]["std"], ch[ICON_POSE][0]))
-    cat = scale_nearest(cat, 7)            # 47x47 -> 329: 64 % der Kante, bleibt in der Kreiszone
-    paste(canvas, cat, (size - len(cat[0])) // 2, (size - len(cat)) // 2 + 6)
-    write_png(path, canvas)
-    print("  icon-512.png            %dx%d" % (size, size))
-
-
 # --------------------------------------------------------------------------- Feature 1024x500
 def feature(path, lang):
     W, H = 1024, 500
@@ -226,7 +214,6 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "art", "store"))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    icon(os.path.join(a.out, "icon-512.png"))
     for lang in ("de", "en"):
         feature(os.path.join(a.out, "feature-1024x500-%s.png" % lang), lang)
 

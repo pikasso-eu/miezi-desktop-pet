@@ -23,6 +23,10 @@ später".
 > standardmäßig aus** (randlos zeichnet heute fast jede App – die Katze darf nicht ohne
 > ersichtlichen Grund verschwinden), und **Schlaf-Stunden zählen nur bei hellem
 > Bildschirm**, weil mit dem Bildschirm auch der Takt ruht.
+> Noch nachgetragen: **`allowBackup="false"`** (die Datensicherheits-Frage ist damit
+> eindeutig zu beantworten, Preis: Einstellungen wandern nicht aufs neue Handy) und ein
+> **neues Launcher-Icon** – das sitzende orange Kätzchen mit Herz auf Pastellmint,
+> freigestellt und als Adaptive-Ebenen in fünf Dichten aus `neues_android_app_icon/`.
 > Offensichtlich noch offen: alles, was nicht im Code liegt – C.1-3 (FGS-Begründung +
 > Video), C.1-9 (Store-Material), C.1-10 (Console-Formulare), C.1-11 (Händleradresse),
 > C.1-12 (12 Tester über 14 Tage). Prüfschritte auf echten Geräten:

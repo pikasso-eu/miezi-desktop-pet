@@ -23,9 +23,12 @@
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="33"
-        android:allowBackup="true"
-        android:fullBackupContent="@xml/backup_rules"
-        android:dataExtractionRules="@xml/data_extraction_rules">
+        android:allowBackup="false"
+        tools:ignore="DataExtractionRules">
+        <!-- Kein Backup: die Einstellungen samt den Zählern blieben sonst im Google-Konto
+             des Nutzers liegen – und ob das bei der Datensicherheit als „Erfassung" gilt,
+             ist nicht eindeutig belegt. Ohne Backup ist die Frage vom Tisch (A.3-8); die
+             Regel-Datei wäre damit tote Konfiguration, darum die Lint-Warnung weg. -->
 
         <activity
             android:name=".MainActivity"

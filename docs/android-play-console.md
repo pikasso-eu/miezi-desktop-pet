@@ -99,7 +99,7 @@ bei allen Datenkategorien „Wird nicht erfasst". Begründung je Punkt:
   ist ein Bildschirmrand.
 - **Löschen:** Der Nutzer löscht in der App („Zähler zurücksetzen" `strings-de:95`, mit
   Rückfrage `strings-de:96-97`) oder räumt die App-Daten. Eine Kopie bei uns gibt es
-  nicht; die Gerätesicherung im Google-Konto des Nutzers siehe Prüfpunkt unten.
+  nicht; ein Backup gibt es gar nicht erst (siehe unten).
 - **Werbung und Tracking** (separate Fragen im App-Inhalt): beides **Nein**. Ohne Netz
   ist Verfolgen technisch ausgeschlossen.
 
@@ -110,33 +110,27 @@ geht in die Zwischenablage, damit der Nutzer ihn selbst in eine Support-Mail fü
 (`MainActivity.kt:415-423`, `strings-de:52-53`). Von allein verlässt nichts das Gerät –
 auch nicht der Puffer (`docs/android-test.md:128-129`).
 
-**Prüfpunkt Auto-Backup – hier steht keine Gewissheit.** `android:allowBackup="true"`
-(`AndroidManifest.xml:26`) mit `fullBackupContent` auf genau eine Datei: die
-SharedPreferences `miezi.xml` (`backup_rules.xml:5-6`), ebenso für Cloud-Backup und
-Gerät-zu-Gerät-Übertrag (`res/xml/data_extraction_rules.xml:4-11`). In dieser Datei
-stehen die Einstellungen **und** die Zähler der Statistik (`Prefs.kt:19-20`, `:58-77`) –
-die früheren Lauf-Zustände `running`/`last_beat` sind dagegen fort (`Prefs.kt:12-16`).
-Das heißt: Android sichert diese eine Datei im Rahmen seiner automatischen Sicherung in
-das Google-Konto des Nutzers; `docs/android-test.md:108` prüft, dass es genau diese eine
-Datei ist. Play definiert „Erfassung" als das Übertragen von Daten von einem Gerät weg –
-ob ein systemseitiges Backup in das Konto des Nutzers darunter unter „App-Backups" bzw.
-„gerätespeichert" anzukreuzen ist, ist **nicht eindeutig belegt**. Vorgehen:
+**Kein Backup – die Frage ist vom Tisch.** `android:allowBackup="false"`
+(`AndroidManifest.xml:26`), die Regel-Dateien `backup_rules.xml` und
+`data_extraction_rules.xml` sind damit fort. Nichts in der App verlässt das Gerät: die
+Einstellungen samt den Zählern der Statistik (`Prefs.kt:19-20`, `:58-77`) bleiben in den
+privaten App-Daten, Android schreibt nichts ins Google-Konto des Nutzers und überträgt
+beim Geräte-Wechsel nichts. Play definiert „Erfassung" als das Übertragen von Daten von
+einem Gerät weg – genau das geschieht nicht, also ist das Formular ohne jede
+Auslegungsfrage auszufüllen. Das Auto-Backup, das die Einstellungen bisher ins Konto
+legte, war der einzige Punkt, bei dem die Antwort nicht eindeutig belegt war
+(`docs/android-review.md:281`).
 
-1. Formular wie oben ausfüllen („nichts erfasst, nichts geteilt") – das ist die
-   Antwort, die dem tatsächlichen Verhalten der App am nächsten kommt.
-2. Beim Durchgehen der Console prüfen, ob Zusatzfragen erscheinen (etwa zu
-   App-Backups oder zu „nur auf dem Gerät gespeichert") und dort nach eigener
-   Einschätzung antworten; im Zweifel die Backup-Datei als „App-Daten" mit Zweck
-   „App-Funktionen" angeben.
-3. Wer die Frage ganz vom Tisch haben will: `android:allowBackup="false"`. Preis: Die
-   Einstellungen wandern nicht mehr auf ein neues Gerät. Entscheidung unten bei „Noch
-   zu entscheiden".
+Preis der Entscheidung: Wer auf ein neues Handy wechselt, fängt bei Miezi wieder bei null
+an – Figur, Fell und die Zähler des Laufwegs wandern nicht mit.
 
-Zwei Stellen von Google, gegen die das abzugleichen ist: „Erfassung" = Daten von einem
-Gerät weg übertragen –
-[Play-Console-Hilfe zur Datensicherheit](https://support.google.com/googleplay/android-developer/answer/10787469);
-die automatische Sicherung legt die Daten im Google-Drive-Bereich des Nutzers ab –
-[Android-Doku Auto Backup](https://developer.android.com/identity/data/autobackup).
+```
+Erfasst die App Daten?     Nein
+Teilt die App Daten?       Nein
+Verschlüsselt sie Daten?   entfällt – es wird nichts übertragen
+Standortdaten?             Nein
+Löschen möglich?           in der App (Zähler) und per App-Daten
+```
 
 ---
 
@@ -228,7 +222,7 @@ Miezis Leben
 Die App merkt sich, was sie getrieben hat: wie viele Meter sie spaziert ist, wie lange sie geschlafen hat, wie oft sie gestreichelt und verschoben wurde. Alles sichtbar, alles auf dem Gerät, alles auf Wunsch zurückgesetzt.
 
 Was die App nicht tut
-Sie hat keinen Internetzugriff und kann deshalb nichts nach außen senden: keine Werbung, kein Tracking, kein Konto, kein Analysedienst. Deine Einstellungen und Zähler liegen auf dem Gerät und wandern nur dorthin, wohin dein Handy sie selbst mitnimmt, wenn du Geräte-Backups eingeschaltet hast. Die stille Meldung in der Leiste dient nur dem Dienst, der die Katze am Leben hält; mit „Stopp" ist sie weg. Braucht sie Ruhe, versteckt sie sich für 15 Minuten oder eine Stunde – und kommt von allein zurück.
+Sie hat keinen Internetzugriff und kann deshalb nichts nach außen senden: keine Werbung, kein Tracking, kein Konto, kein Analysedienst. Deine Einstellungen und Zähler liegen allein auf dem Gerät – die App ist ohne Sicherung gebaut, nichts landet in einem Konto. Die stille Meldung in der Leiste dient nur dem Dienst, der die Katze am Leben hält; mit „Stopp" ist sie weg. Braucht sie Ruhe, versteckt sie sich für 15 Minuten oder eine Stunde – und kommt von allein zurück.
 
 Miezi & Friends ist quelloffen (MIT-Lizenz) und auf Windows, macOS und Linux zu Hause. Auf dem Handy läuft sie ab Android 9. Einmal gestartet bleibt sie da, wenn du es willst: Autostart nach Neustart ist ein Schalter, kein Zwang.
 ```
@@ -256,7 +250,7 @@ Miezi's life
 The app remembers what she has been up to: metres walked, hours slept, how often she was petted and picked up. All visible, all on the device, all resettable.
 
 What the app does not do
-It has no internet access and therefore cannot send anything out: no ads, no tracking, no account, no analytics. Your settings and counters stay on the device and only go where your phone takes them, if you have device backups switched on. The silent notification in the bar exists only to keep the cat alive; tap „Stop" and she is gone. If she needs quiet, she hides for 15 minutes or an hour – and comes back on her own.
+It has no internet access and therefore cannot send anything out: no ads, no tracking, no account, no analytics. Your settings and counters stay on the device alone – the app is built without any backup, nothing lands in an account. The silent notification in the bar exists only to keep the cat alive; tap „Stop" and she is gone. If she needs quiet, she hides for 15 minutes or an hour – and comes back on her own.
 
 Miezi & Friends is open source (MIT licence) and at home on Windows, macOS and Linux. On the phone it runs from Android 9 up. Once started she stays if you want that: autostart after reboot is a switch, not a demand.
 ```
@@ -326,13 +320,11 @@ Schlafzeit, gestreichelt, verschoben). Beides liegt in den privaten App-Daten au
 Gerät. Die Zähler lassen sich in der App zurücksetzen, die Einstellungen verschwinden
 mit dem Löschen der App-Daten.
 
-**Backups** – Die App nimmt am automatischen Backup von Android teil. Dabei sichert das
-Betriebssystem – nicht die App – genau eine Datei: die App-Einstellungen samt den
-Zählern der Statistik. Dieses Backup liegt im Konto des Nutzers und folgt den
-Backup-Einstellungen seines Geräts; beim Umzug auf ein neues Handy wandert es mit. An
-diesen Zahlen ist kein Personenbezug: kein Name, keine Adresse, keine Kennung, kein
-Standort. Wer das nicht will, schaltet die Gerätesicherung aus oder nimmt Miezi in den
-Backup-Einstellungen von Android aus.
+**Backups** – Die App nimmt an keiner Sicherung teil; sie ist mit
+`android:allowBackup="false"` gebaut. Es wird nichts in ein Konto geschrieben, beim
+Wechsel auf ein neues Handy wandert nichts mit, und es bleibt auch nichts auf einem
+Server liegen. Die Einstellungen und die Zähler der Statistik leben allein in den
+privaten App-Daten des Geräts und sind weg, wenn der Nutzer die App-Daten löscht.
 
 **Fehlermeldungen** – Die App führt ein kurzes Gedächtnis interner Meldungen: die
 letzten fünfzig Zeilen, im Arbeitsspeicher. Diese Meldungen verlassen das Gerät nicht
@@ -369,12 +361,11 @@ size, floor, autostart, fullscreen withdrawal) and the statistics counters (dist
 walked, sleep, pets, moves). Both sit in the app's private data on the device. Counters
 can be reset inside the app; settings go away when you clear the app data.
 
-**Backups** – The app takes part in Android's automatic backup. There the operating
-system – not the app – saves exactly one file: the app settings along with the
-statistics counters. That backup lives in the user's own account and follows the backup
-settings of their device; when moving to a new phone, it travels along. The figures carry
-no personal reference: no name, no address, no identifier, no location. To avoid it, turn
-the device backup off or exclude Miezi in Android's backup settings.
+**Backups** – The app takes part in no backup at all; it is built with
+`android:allowBackup="false"`. Nothing is written into an account, nothing travels when
+you move to a new phone, and nothing is left on a server. The settings and the statistics
+counters live only in the device's private app data and are gone when you clear the app
+data.
 
 **Error messages** – The app keeps a short memory of internal messages: the last fifty
 lines, in memory. These messages never leave the device on their own. The info dialog
@@ -407,9 +398,6 @@ Punkte, die nur Dirk klären kann:
 - **Altersfreigabe und Zielgruppen-Haken** – welche Altersstufen außer „nicht für
   Kinder" angekreuzt werden (13+, 18+), und ob die App damit in der Suche für
   Minderjährige sichtbar bleibt.
-- **Auto-Backup in der Datensicherheit** – bei „nichts erfasst" bleiben und die
-  Backup-Frage offen beantworten, oder `allowBackup="false"` setzen und die Frage
-  abschneiden (Teil 3, Prüfpunkt).
 - **Testphase** – bei einem privaten Entwicklerkonto nach November 2023: 12 Tester über
   14 Tage vor dem Produktions-Release; das bestimmt den Termin
   (`docs/android-review.md:288`, `docs/android-test.md:135`).
