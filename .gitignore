@@ -33,3 +33,7 @@ android/keystore.properties
 android/*.jks
 android/*.keystore
 android/app/release/
+
+# Arbeitsordner fuer die GitHub-Profil-Repoes (eigene Git-Klone von TheArch/TheArch
+# und pikasso-eu/.github) – liegen nur neben Miezi im selben Verzeichnis
+github-profiles/
