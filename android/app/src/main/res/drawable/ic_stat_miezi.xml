@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Statusleisten-Icon: Miezis Silhouette in derselben Form wie der Launcher-
+     Vordergrund, aber weiss – Android tintet Small-Icons ueber die Alpha-Maske.
+     (Der adaptive Launcher-Vektor darf hier nicht direkt eingesetzt werden.) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M39,40 L43,23 L51,36 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M69,40 L65,23 L57,36 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,30 a18,17 0 1,0 0.01,0 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M38,60 C38,49 70,49 70,60 L70,86 L38,86 Z"/>
+</vector>

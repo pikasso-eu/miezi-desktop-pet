@@ -4,6 +4,9 @@ Stand: Dezember 2026. M0 ist erledigt (Export-Skript unten), der Rest ist Plan.
 Referenzimplementation für das Verhalten ist `linux/miezi_linux.py` (934 Zeilen,
 vollständig gelesen); die Zustandsmaschine ist auf allen Plattformen gleich.
 
+> Die Funktionen der fertigen App und die gesammelten Widrigkeiten stehen in
+> [android-app.md](android-app.md).
+
 > **Python-Version:** `tools/export_sprites_android.py` importiert `characters`,
 > und das importiert tkinter. Das Homebrew-System-Python 3.15 hat kein `_tkinter`
 > („Unsupported platform") – den Export deshalb mit dem Projektvenv laufen:
@@ -213,6 +216,22 @@ Vier Schritte, jeder mit *Was / Warum / Wo*:
 4. **Los** → Service startet, Katze erscheint am letzten Startpunkt und hüpft
    auf ihre Etage (Miezis „Start am Mauszeiger“-Begrüßung, hier: mittig).
 
+> **Umgesetzt (Dez 2026):** `MainActivity` führt als Dreisprung – Willkommen →
+> Overlay-Recht → Los (fillViewport + Gewichte strecken jede Seite auf volle
+> Höhe; Titel 30 sp, Körper 17 sp, Katze als echtes Sprite als Hero). Die zwei
+> optionalen Punkte sind auf den Hauptbildschirm umgezogen („Damit Miezi
+> zuverlässig läuft“: Overlay/Akku/Meldungen als Karten-Zeilen mit Status-Pille,
+> Xiaomi-Hinweis im Fließtext) – die Akku-Ausnahme ist nur auf aggressiven ROMs
+> nötig, die Meldungs-Erlaubnis nur für den Stopp-Knopf in der Leiste; der
+> Frontdienst läuft ohne beides. `Prefs` haelt `onboarded` und das `running`-Flag
+> (schreibt der Dienst). Das Long-Press-Menue der Katze ist im selben warmen
+> Design als Creme-Karte gebaut (`MieziUi`: Palette, Buttons, Pills, Ripple,
+"> `catHero`). Die Einstellungen-Seite der App (Figur mit Sprite-Vorschau,
+> Fellfarben aus dem M0-Manifest, Groesse/Etage/Oben-Stil als Pillen, Autostart-
+> Schalter inkl. BootReceiver-Implementierung) schreibt in `Prefs`; die laufenden
+> Katze holt sich alles per `ACTION_SETTINGS` -> `applySettings()`. App-Blacklist
+> (Kapitel 6) und Fehlerlog bleiben offen.
+
 ## 8. Projektgerüst (steht)
 
 Das Gradle-Projekt liegt in `android/` und ist ein ganz normales Android-Studio-
@@ -279,6 +298,44 @@ Amplitude (11 % Koerperhoehe) ist auch dort fuer Menschen unsichtbar – der
 nutzerbekannte „Sprung" ist der Reise-/Schreck-Huepfer. Kurvenform (Sinus,
 10 Ticks) bleibt unveraendert.
 
+### Mehrsprachigkeit: Deutsch (Default) + Englisch
+
+Alle sichtbaren Texte liegen in `res/values/strings.xml` (Deutsch, Default),
+die englische Erstuebersetzung in `res/values-en/strings.xml` – Android waehlt
+nach Telefonsprache, die App muss dafuer nichts tun. Das Katzenmenue (Long-
+Press) war der letzte Ort mit hartkodiertem Deutsch; seine Zeilen holen die
+Labels jetzt per `getString` (Etage/Oben-Stil/Grösse als `%1$s`-Formate,
+damit die Chips die Werte unten/oben, aufrecht/Fledermaus, klein/mittel/gross
+weiterhin teilen). Figuren- und Fellnamen bleiben datengetrieben (Ids aus den
+Sprites), ihre Anzeigen stehen als `char_*`/`color_*` in den Strings –
+unbekannte Ids und neue Farben fallen auf das JSON-Label zurueck.
+
+### Ehrliche Statistik: Laufweg, Geburtstag, dauerhafter Reset
+
+Drei Korrekturen an der Gamification (M5):
+
+- **Laufweg nur bei hellem Bildschirm.** Der Takt laeuft auch mit ausgeschaltetem
+  Bildschirm weiter – nachts unsichtbar Meter zu sammeln waer geschummelt. Der
+  Overlay registriert `ACTION_SCREEN_ON/OFF` (lauffaehig, keine Berechtigung
+  noetig, Initialzustand `PowerManager.isInteractive`) und zaehlt `distPx` nur,
+  wenn an. Sitzende und schlafende Katza zaehlt ohnehin nicht (nur der walk-
+  Zweig erhoeht).
+- **„Miezis Leben seit 24.12.2026".** Neuer Prefs-Key `stats_since`: beim ersten
+  Anlegen gesetzt, beim Zuruecksetzen neu auf heute. Die Ueberschrift der
+  Statistiksektion formatiert ihn Locale-richtig (`DateFormat.MEDIUM`: de
+  `24.12.2026`, en `24 Dec 2026`).
+- **Reset wird dauerhaft.** Der laufende Overlay traegt alle vier Zaehler im
+  Speicher und fluenscht alle 5 s – ein Reset in den Einstellungen war dadurch
+  nach spaetestens einer Runde weg. Der Reset-Button schickt jetzt `ACTION_STATS`
+  an den Dienst, der Overlay liest die Zaehler per `reloadStats()` neu und zaehlt
+  ab 0 weiter. Nebenbei: jeder Dienst-Intent (nicht nur der Start) legt jetzt
+  das Overlay an, falls der Dienst ohne Katze hochgekommen ist – kein
+  Zombie-Dienst mit Meldung ohne Katze mehr.
+
+Dabei mit ueberprueft: der Herzschlag-Check in `onResume` – nach einem Reboot
+startet `elapsedRealtime` bei null, die Differenz zum letzten Puls war *negativ*
+und wurde als „lebt" gedeutet. `since in 0..3_000` macht den Check dicht.
+
 ## 9. Meilensteine
 
 | # | Ergebnis | Beweist |
@@ -291,11 +348,12 @@ nutzerbekannte „Sprung" ist der Reise-/Schreck-Huepfer. Kurvenform (Sinus,
 | M3 ✓ | Tick-Loop komplett portiert (`next_behavior`/`walk`/`sleep`+Zzz/blink/extras/travel/heart, Schlaf-Aktion in der Notification); per Screenshot-Serie auf dem Geraet bestaetigt: Katze laeuft die Kante ab (x wandert, dreht an Raendern um) und schlaeft mit pulsierendem Zzz | Miezi fühlt sich an wie Miezi |
 | M4 ✓ | Etagen aus echten Insets: unten stehen / oben Fledermaus-hängend (Bitmap kopfueber), Tastatur-Rueckzug (ime-Inset > 300 px -> Reise nach oben, zu -> zurueck), Rotation via 40-Tick-Poll, Notification-Aktion „Etage wechseln". Insets-Quelle ist `currentWindowMetrics` – das Overlay-Fenster selbst erhaelt laut Geraet nur null-Insets | Rand-Konzept trägt den Alltag |
 | M5 | Long-Press-Menü, Settings (Figur/Farbe/Größe/Etage + **App-Blacklist**, Kapitel 6), Onboarding, Boot, Notification, Fehlerlog | installierbares Produkt |
+| M5 ◐ | Onboarding-Wizard, Hauptbildschirm, Long-Press-Menue als Creme-Karte und Einstellungen-Seite (Figur mit Sprite-Vorschau, Fellfarben inkl. „Eigene Farbe …“ als HSV-Regler, Groesse/Etage/Oben-Stil, Autostart + BootReceiver) stehen; Gamification: die Katza zaehlt gelaufene Meter, Schlafzeit, Streicheleinheiten und Verschopens (Prefs, alle 5 s geflusht). Offen: App-Blacklist, Fehlerlog | — |
 
 Danach offene Punkte für v2: Touch-Jagd-Ersatz (Ausweichen verfeinern), Klettern
 an den Seitenwänden zwischen den Etagen (dafür bräuchte es neue Sprites –
 Miezi hat keine Kletterbilder), Sideloading-Release via GitHub-Releases wie bei
-den Desktop-Versionen, später Play Store.
+den Desktop-Versionen, später Play Store. Dazu geplant: **Miezi & Friends** – weitere Mitbewohner aus dem Sprite-Fundus (der Esel ist bereits konvertiert) und neue Figuren wie Elefant, Krake oder Hase, die sich die Etagen teilen.
 
 ## 10. Risiken (kurz)
 

@@ -1,9 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Miezi</string>
-    <string name="main_placeholder">Miezi – Projektgerüst.\n\nDie Katze läuft ab M2 als Overlay über den Apps;\nhier entstehen später Onboarding (Overlay-Rechte, Akku) und Einstellungen.\n\nSprites liegen schon: assets/sprites/*.json</string>
+
+    <!-- Onboarding: drei Schritte (Willkommen, Overlay, Los). Akku + Meldungen sind
+         optionale Zusatzfunktionen auf dem Hauptbildschirm (Plan Kapitel 7, entschlackt). -->
+    <string name="onb_welcome_body">Miezi &amp; Friends – eine Katze zieht auf dein Handy ein: Sie läuft oben und unten am Bildschirmrand entlang, schläft, putzt sich – und lässt sich streicheln.\nEine Berechtigung ist nötig – wieso?</string>
+    <string name="onb_start">Los geht\u2019s</string>
+    <string name="onb_next">Weiter</string>
+    <string name="onb_open_settings">Einstellung öffnen</string>
+
+    <string name="onb_overlay_title">Über andere Apps</string>
+    <string name="onb_overlay_body">Ohne sie liegt Miezi nicht über deinen Apps – sondern man sieht sie gar nicht.\nAndroid öffnet die passende Systemeinstellung: erlaube dort einmal »Über andere Apps anzeigen«, dann kehre hierher zurück.</string>
+
+    <string name="onb_go_title">Fertig!</string>
+    <string name="onb_go_body">Miezi sitzt bereit. Ein Knopfdruck, und sie hüpft mitten auf dem Bildschirm auf ihre Etage. Alles Weitere – Akku, Meldungen – findest du später auf dem Hauptbildschirm.</string>
+
+    <!-- Hauptbildschirm: die Tier-Art steht im Text, nicht die Art "Katze" –
+         es kann auch die Pixel-Katze oder der Esel sein. -->
+    <string name="main_start">%1$s starten</string>
+    <string name="main_stop">%1$s stoppen</string>
+    <string name="home_running">%1$s läuft.</string>
+    <string name="home_idle">%1$s schläft noch.</string>
+    <string name="home_extras_title">Damit Miezi zuverlässig läuft</string>
+    <string name="home_problems">Bei Problemen hilft oft</string>
+    <string name="home_overlay">Über andere Apps</string>
+    <string name="home_notify">Benachrichtigungen</string>
+    <string name="home_battery">Akku-Optimierung</string>
+    <string name="home_replay">Einführung</string>
+    <string name="home_legal">Rechtliches</string>
+    <string name="home_info">Info</string>
+
+    <!-- Rechtliches & Info -->
+    <string name="legal_title">Rechtliches</string>
+    <string name="legal_body">Miezi respektiert deine Privatsphäre vollständig.\n\n• Die App hat keinen Internetzugriff und kann keine Daten nach außen senden.\n• Alle Einstellungen und Statistiken (Laufweg, Streicheleinheiten …) werden nur lokal auf deinem Gerät gespeichert und lassen sich in der App zurücksetzen.\n• Kein Tracking, keine Werbung, keine Drittanbieter.\n• Die stille Benachrichtigung in der Leiste dient nur dem vorgeschriebenen Hintergrunddienst und enthält keine personenbezogenen Daten.\n\nDie vollständige Datenschutzerklärung, das Impressum und der Kontakt:</string>
+    <string name="info_body">Miezi &amp; Friends – die Desktop-Katze auf deinem Handy.\nVersion %1$s\n\nQuelle und Datenschutzerklärung:</string>
+    <string name="info_website">pikasso.eu.org/miezi-desktop-pet.html</string>
+    <string name="info_website_url">https://pikasso.eu.org/miezi-desktop-pet.html</string>
+    <string name="info_github">GitHub: pikasso-eu/miezi-desktop-pet</string>
+    <string name="info_github_url">https://github.com/pikasso-eu/miezi-desktop-pet</string>
+    <string name="info_email">info@pikasso.eu.org</string>
+    <string name="info_email_url">mailto:info@pikasso.eu.org</string>
+    <string name="perm_granted">Gewährt</string>
+    <string name="perm_missing">Noch nicht</string>
+    <string name="toast_no_overlay">Ohne die Berechtigung »Über andere Apps« bleibt Miezi unsichtbar – bitte erst erlauben.</string>
+
+    <!-- Einstellungen (M5) -->
+    <string name="set_title">Einstellungen</string>
+    <string name="set_character">Figur</string>
+    <string name="set_color">Fellfarbe</string>
+    <string name="set_size">Größe</string>
+    <string name="set_floor">Etage</string>
+    <string name="set_topstyle">Oben-Stil</string>
+    <string name="set_autostart">Autostart nach Neustart</string>
+    <string name="floor_bottom">unten</string>
+    <string name="floor_top">oben</string>
+    <string name="topstyle_upright">aufrecht</string>
+    <string name="topstyle_hang">Fledermaus</string>
+
+    <!-- Figuren- und Fellnamen: die Ids kommen aus den Sprites, die Namen sind App-Stoff.
+         Unbekannte Ids fallen auf das JSON-label zurück. Die Schwarzkatze heißt
+         einfach Katze (sie ist die eine, und man kann sie ohnehin umfärben);
+         die Orange trägt ihren Wiedererkennungs-Vorzug im Namen: groessere Pixel. -->
+    <string name="char_schwarz">Katze</string>
+    <string name="char_orange">Pixel-Katze</string>
+    <string name="char_esel">Esel</string>
+    <string name="color_original">Original</string>
+    <string name="color_grau">Grau</string>
+    <string name="color_rot">Rot</string>
+    <string name="color_creme">Creme</string>
+    <string name="color_weiss">Weiss</string>
+    <string name="color_blaugrau">Blaugrau</string>
+    <string name="color_braun">Braun</string>
+
+    <!-- Statistik (Gamification) und eigene Farbe -->
+    <string name="stats_title">Miezis Leben seit %1$s</string>
+    <string name="stat_walked">%1$s m spaziert</string>
+    <string name="stat_dragged">%1$d× verschoben</string>
+    <string name="stat_petted">%1$d× gestreichelt</string>
+    <string name="stat_slept">%1$s h geschlafen</string>
+    <string name="stats_reset">Zähler zurücksetzen</string>
+    <string name="color_custom">Eigene</string>
+    <string name="picker_hue">Farbton</string>
+    <string name="picker_sat">Sättigung</string>
+    <string name="picker_val">Helligkeit</string>
+    <string name="picker_apply">Farbe übernehmen</string>
+
+    <!-- Groessenwerte (Chips und Katzenmenue teilen sie) -->
+    <string name="size_small">klein</string>
+    <string name="size_mid">mittel</string>
+    <string name="size_big">gross</string>
+
+    <!-- Katzenmenue (Long-Press) -->
+    <string name="menu_floor_fmt">Etage: %1$s</string>
+    <string name="menu_topstyle_fmt">Oben-Stil: %1$s</string>
+    <string name="menu_size_fmt">Grösse: %1$s</string>
+    <string name="menu_wake">Aufwachen</string>
+    <string name="menu_sleep">Schlafen legen</string>
+    <string name="menu_more">Mehr Einstellungen</string>
+
+    <!-- Dienst -->
     <string name="notification_channel">Miezi läuft</string>
-    <string name="notification_running">Die Katze läuft – tippe sie an, um sie zu streicheln.</string>
+    <string name="notification_running">%1$s läuft – zum Streicheln antippen.</string>
     <string name="notification_sleep">Schlafen</string>
     <string name="notification_floor">Etage</string>
     <string name="notification_stop">Stopp</string>

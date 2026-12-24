@@ -2,63 +2,793 @@ package eu.pikasso.miezi
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
-import android.widget.Button
+import android.view.View
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
+import org.json.JSONObject
 
 /**
- * Fensterliche Startseite: Knopf an – Katze aus. Ab M5 wird hier das vollstaendige
- * Onboarding daraus (Overlay-Recht erklaren, Benachrichtigung, Akku-Ausnahme –
- * Vorbild: ANeko Reborn) plus die Einstellungen (Figur, Farbe, Groesse, Etage).
+ * Fensterliche Startseite (M5): Onboarding in drei Schritten – Willkommen,
+ * Overlay-Recht, Los (Plan Kapitel 7; Akku und Benachrichtigung sind optional
+ * und wohnen im „Damit Miezi zuverlaessig laeuft"-Abschnitt des Hauptbilds).
+ * Alles programmatisch und im Framework-Theme gebaut, im selben warmen Design
+ * wie das Kater-Menue (MieziUi). fillViewport + Gewichte strecken jede Seite
+ * auf die volle Hoehe, damit es auf grossen wie kleinen Handys getragen wirkt.
  */
 class MainActivity : Activity() {
 
-    private lateinit var button: Button
-    private var running = false
+    private lateinit var page: LinearLayout
+    private var step = -1                       // -1 = Hauptbildschirm, -2 = Einstellungen, 0..2 = Onboarding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= 33) {
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        val scroller = ScrollView(this).apply {
+            setBackgroundColor(MieziUi.PAPER)
+            isFillViewport = true               // Seite strecken, wenn Inhalt Kuerze hat
         }
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        setContentView(
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(pad, pad * 2, pad, pad)
-                gravity = Gravity.CENTER_HORIZONTAL
-                addView(TextView(context).apply {
-                    text = getString(R.string.main_placeholder)
-                    textSize = 18f
-                })
-                button = Button(context).apply {
-                    text = "Katze starten"
-                    textSize = 18f
-                    setOnClickListener { toggle() }
-                }
-                addView(button)
-            }
-        )
+        page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            val p = MieziUi.dp(this@MainActivity, 30f)
+            setPadding(p, MieziUi.dp(this@MainActivity, 40f), p, MieziUi.dp(this@MainActivity, 32f))
+        }
+        scroller.addView(page, LinearLayout.LayoutParams(-1, -1))
+        setContentView(scroller)
+        step = when (intent?.getStringExtra("page")) {
+            "settings" -> -2                    // adb-Direktweg fuer Screenshots und Tests
+            "picker" -> -3
+            else -> if (Prefs.onboarded(this)) -1 else 0
+        }
+        render()
     }
 
-    private fun toggle() {
-        if (!Settings.canDrawOverlays(this)) {
-            // Ein Erklaerungstext vor dem Sprung in die Systemeinstellung kommt in M5.
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                   Uri.parse("package:$packageName")))
+    // Laeuft die App schon, bringt ein Start aus dem Katzenmenue nur die Aufgabe
+    // nach vorn – das page-Extra kaeme in onCreate nie an. Also hier anwenden;
+    // das folgende onResume rendert die neue Seite von selbst.
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        when (intent.getStringExtra("page")) {
+            "settings" -> { step = -2; render() }
+            "picker" -> { step = -3; render() }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Der running-Flag ist eine Erinnerung, keine Wahrheit: nach Neuinstallation,
+        // force-stop oder ROM-Kill lief kein onDestroy und er sagt "true", obwohl langst
+        // nichts mehr laeuft. Die ehrliche Quelle ist der Herzschlag des Overlays –
+        // sein Takt klopft jede Sekunde in die Prefs. Blieb er >3 s aus, ist die Katze tot.
+        // (Der erste Takt nach show() braucht bis zu 20 Tick; bis dahin zaehlt der Startpuls.)
+        val beat = Prefs.lastBeat(this)
+        // Nach einem Reboot start elapsedRealtime bei null neu – die Differenz zum
+        // letzten Puls kann dann negativ sein. Tot ist die Katze auch dann.
+        val since = android.os.SystemClock.elapsedRealtime() - beat
+        val alive = beat > 0 && since in 0..3_000
+        if (alive != Prefs.running(this)) Prefs.setRunning(this, alive)
+        render()
+    }
+
+    @Suppress("DEPRECATION")                   // Back-Taste: Seiten eine Ebene zurueck
+    override fun onBackPressed() {
+        when {
+            step > 0 -> { step--; render() }
+            step == -2 -> { step = -1; render() }
+            step == -3 -> { step = -2; render() }
+            else -> super.onBackPressed()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, results)
+        render()
+    }
+
+    // ---------------------------------------------------------------- Baegeruest
+    private fun dp(v: Number) = MieziUi.dp(this, v.toFloat())
+
+    private fun render() {
+        page.removeAllViews()
+        when (step) {
+            0 -> welcome()
+            1 -> stepOverlay()
+            2 -> stepGo()
+            -2 -> settings()
+            -3 -> colorPicker()
+            else -> home()
+        }
+    }
+
+    /** Gewichts-Strecke: verteilt die Inhalte ueber die volle Bildschirmhoehe. */
+    private fun spacer(weight: Float = 1f) {
+        page.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, 0, weight)
+        })
+    }
+
+    /** Fortschritts-Punkte (fuelft sich bis zum aktuellen Schritt) + Titel + Text. */
+    private fun head(active: Int, title: String, body: String) {
+        val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        for (i in 0..2) dots.addView(View(this).apply {
+            background = MieziUi.rounded(this@MainActivity, 5f,
+                                          if (i <= active) MieziUi.ACCENT else MieziUi.DIVIDER)
+            layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(9) }
+        })
+        page.addView(dots)
+        page.addView(MieziUi.title(this, title))
+        page.addView(MieziUi.body(this, body))
+    }
+
+    private fun hero(sprite: String, scale: Int, topDp: Int = 0) {
+        // Das Startbild zeigt die gewaehlte Figur – und ihre eigene Fellfarbe.
+        val ch = Prefs.character(this)
+        val sc = if (ch == "orange") scale - 2 else scale   // Orangen-Grid ist groesser
+        page.addView(ImageView(this).apply {
+            setImageBitmap(MieziUi.catHero(this@MainActivity, sprite, sc,
+                    charId = ch, color = Prefs.color(this@MainActivity).ifEmpty { null }))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(topDp); gravity = Gravity.CENTER_HORIZONTAL }
+        })
+    }
+
+    private fun primary(label: String, onClick: () -> Unit) {
+        val b = MieziUi.button(this, label, onClick)
+        b.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(28); gravity = Gravity.CENTER_HORIZONTAL }
+        page.addView(b)
+    }
+
+    private fun flat(label: String, onClick: () -> Unit) {
+        val b = MieziUi.flatButton(this, label, onClick)
+        b.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8); gravity = Gravity.CENTER_HORIZONTAL }
+        page.addView(b)
+    }
+
+    private fun statusPill(ok: Boolean) {
+        val p = MieziUi.pill(this, ok, getString(R.string.perm_granted), getString(R.string.perm_missing))
+        p.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(22); gravity = Gravity.CENTER_HORIZONTAL }
+        page.addView(p)
+    }
+
+    // ---------------------------------------------------------------- Onboarding
+    private fun welcome() {
+        head(0, getString(R.string.app_name), getString(R.string.onb_welcome_body))
+        spacer(1f)
+        hero("sit1", 9)
+        primary(getString(R.string.onb_start)) { step = 1; render() }
+        spacer(1.4f)
+    }
+
+    /** Schritt 1: "Ohne sie liegt Miezi nicht ueber deinen Apps, sondern gar nicht."
+     *  Ist das Recht schon gewaehrt, ist Weiter der Primaerknopf – der Sprung in die
+     *  Systemeinstellung waere dann nur noch Ruickschritt. */
+    private fun stepOverlay() {
+        head(1, getString(R.string.onb_overlay_title), getString(R.string.onb_overlay_body))
+        val granted = Settings.canDrawOverlays(this)
+        statusPill(granted)
+        if (granted) {
+            primary(getString(R.string.onb_next)) { step = 2; render() }
+            flat(getString(R.string.onb_open_settings)) { openOverlaySettings() }
+        } else {
+            primary(getString(R.string.onb_open_settings)) { openOverlaySettings() }
+            flat(getString(R.string.onb_next)) { step = 2; render() }
+        }
+        spacer(1.2f)
+        hero("walk1", 8)
+        spacer(0.6f)
+    }
+
+    /** Schritt 2: Los – Katze hüpft auf ihre Etage. Akku/Meldungen warten im Hauptbild. */
+    private fun stepGo() {
+        head(2, getString(R.string.onb_go_title), getString(R.string.onb_go_body))
+        spacer(1f)
+        hero("jump1", 9)
+        primary(getString(R.string.main_start, charLabel(Prefs.character(this)))) {
+            Prefs.setOnboarded(this, true)
+            step = -1
+            if (!Prefs.running(this)) toggleCat() else render()
+        }
+        spacer(1.4f)
+    }
+
+    // ---------------------------------------------------------------- Hauptbildschirm
+    private fun home() {
+        // Pfeil links oben: "zurueck" heisst auf der Startseite die App in den
+        // Hintergrund schicken – die Katze bleibt auf dem Schirm und laeuft weiter.
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        top.addView(TextView(this).apply {
+            text = "\u2190"
+            textSize = 26f
+            setTextColor(MieziUi.MUTED)
+            setPadding(dp(4), dp(12), dp(16), dp(12))
+            MieziUi.ripple(this)
+            isClickable = true
+            setOnClickListener { moveTaskToBack(true) }
+        })
+        page.addView(top)
+        hero("sit1", 8, 4)
+        val isRunning = Prefs.running(this)
+        val who = charLabel(Prefs.character(this))
+        page.addView(TextView(this).apply {
+            text = getString(if (isRunning) R.string.home_running else R.string.home_idle, who)
+            textSize = 17f
+            setTextColor(MieziUi.INK)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(16), 0, 0)
+        })
+        // Laeuft die Katze, sind die Einstellungen die Hauptaktion – der Stop
+        // soll nicht lauter sein als noetig.
+        if (isRunning) {
+            primary(getString(R.string.set_title)) { step = -2; render() }
+            flat(getString(R.string.main_stop, who)) { toggleCat() }
+        } else {
+            primary(getString(R.string.main_start, who)) { toggleCat() }
+            flat(getString(R.string.set_title)) { step = -2; render() }
+        }
+
+        page.addView(View(this).apply {
+            setBackgroundColor(MieziUi.DIVIDER)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 1
+            ).apply { topMargin = dp(30); bottomMargin = dp(6) }
+        })
+        page.addView(TextView(this).apply {
+            text = getString(R.string.home_extras_title)
+            textSize = 15f
+            setTextColor(MieziUi.MUTED)
+            setPadding(dp(4), dp(8), 0, 0)
+        })
+        permRow("\uD83D\uDC41", getString(R.string.home_overlay), Settings.canDrawOverlays(this)) {
+            openOverlaySettings()
+        }
+        section(getString(R.string.home_problems))
+        permRow("\uD83D\uDD0B", getString(R.string.home_battery), ignoringBatteryOptimization()) {
+            openBatterySettings()
+        }
+        permRow("\uD83D\uDD14", getString(R.string.home_notify),
+                Build.VERSION.SDK_INT < 33 ||
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+                        PackageManager.PERMISSION_GRANTED) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
+            } else {
+                openAppDetails()
+            }
+        }
+        // Fusszeile: Einfuehrung · Rechtliches · Info – die Android-Pflicht-Links
+        // (Datenschutz) und die Referenzen, dezent auf einer Zeile.
+        page.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(22), 0, 0)
+            addView(footLink(getString(R.string.home_replay)) { step = 0; render() })
+            addView(footDot())
+            addView(footLink(getString(R.string.home_legal)) { legalDialog() })
+            addView(footDot())
+            addView(footLink(getString(R.string.home_info)) { infoDialog() })
+        })
+        spacer(1f)
+    }
+
+    private fun footLink(label: String, color: Int = MieziUi.MUTED, onClick: () -> Unit) = TextView(this).apply {
+        text = label
+        textSize = 15f
+        setTextColor(color)
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        MieziUi.ripple(this)
+        isClickable = true
+        setOnClickListener { onClick() }
+    }
+
+    private fun footDot() = TextView(this).apply {
+        text = "·"
+        textSize = 15f
+        setTextColor(MieziUi.DIVIDER)
+        setPadding(0, dp(10), 0, dp(10))
+    }
+
+    // ---------------------------------------------------------------- Rechtliches & Info
+    /** Datenschutzerklaerung als Dialog – die App hat keinen Internetzugriff, das
+     *  ist der Kern der Aussage; Volltext liegt anklickbar auf der Website. */
+    private fun legalDialog() {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(14), dp(24), 0)
+        }
+        content.addView(TextView(this).apply {
+            text = getString(R.string.legal_body)
+            textSize = 15f
+            setTextColor(MieziUi.INK)
+            setLineSpacing(0f, 1.15f)
+        })
+        content.addView(footLink(getString(R.string.info_website), MieziUi.ACCENT) {
+            openUrl(getString(R.string.info_website_url))
+        })
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.legal_title)
+            .setView(content)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    /** Info-Dialog: Version, Website und GitHub – Links oeffnen den Browser. */
+    private fun infoDialog() {
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (_: Exception) {
+            ""
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(14), dp(24), 0)
+        }
+        content.addView(TextView(this).apply {
+            text = getString(R.string.info_body, version)
+            textSize = 15f
+            setTextColor(MieziUi.INK)
+            setLineSpacing(0f, 1.15f)
+        })
+        content.addView(footLink(getString(R.string.info_website), MieziUi.ACCENT) { openUrl(getString(R.string.info_website_url)) })
+        content.addView(footLink(getString(R.string.info_github), MieziUi.ACCENT) { openUrl(getString(R.string.info_github_url)) })
+        content.addView(footLink(getString(R.string.info_email), MieziUi.ACCENT) { openUrl(getString(R.string.info_email_url)) })
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.app_name)
+            .setView(content)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            startActivity(android.content.Intent(
+                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        } catch (_: Exception) {
+            // Kein Browser auf dem Geraet – dann eben still.
+        }
+    }
+
+    /** Titel mit zurueckzeigendem Pfeil links daneben (derselbe Sprung wie die Systemtaste). */
+    private fun headerRow(titleText: String, onBack: () -> Unit) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        row.addView(TextView(this).apply {
+            text = "\u2190"
+            textSize = 26f
+            setTextColor(MieziUi.MUTED)
+            setPadding(dp(4), dp(12), dp(16), dp(12))
+            MieziUi.ripple(this)
+            isClickable = true
+            setOnClickListener { onBack() }
+        })
+        row.addView(MieziUi.title(this, titleText).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        page.addView(row)
+    }
+
+    // ---------------------------------------------------------------- Einstellungen
+    /** Figur, Farbe, Groesse, Etage, Oben-Stil, Autostart – alles sofort in die
+     *  Prefs und per ACTION_SETTINGS zur laufenden Katze (Plan M5). */
+    private fun settings() {
+        headerRow(getString(R.string.set_title)) { step = -1; render() }
+
+        section(getString(R.string.set_character))
+        val figs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        for ((n, id) in listOf("schwarz", "orange", "esel").withIndex()) {
+            val sel = Prefs.character(this) == id
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = MieziUi.rounded(this@MainActivity, 18f,
+                                             if (sel) 0x22C9913F else MieziUi.CARD, 1,
+                                             if (sel) MieziUi.ACCENT else MieziUi.DIVIDER)
+                setPadding(dp(10), dp(12), dp(10), dp(8))
+                MieziUi.ripple(this)
+                isClickable = true
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    .apply { marginStart = if (n == 0) 0 else dp(8) }
+                setOnClickListener { Prefs.setCharacter(this@MainActivity, id); applyNow(); render() }
+            }
+            // Feste Bildhoehe: die Orange Katze ist ein kleineres Sprite und würde
+            // ihre Karte sonst einen Daumenbreit kuerzer machen – alle drei Kaerten
+            // sollen gleiche Quadratgroesse haben.
+            card.addView(ImageView(this).apply {
+                setImageBitmap(MieziUi.catHero(this@MainActivity, "sit1",
+                                             if (id == "orange") 4 else 3, charId = id))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(58)
+                ).apply { gravity = Gravity.CENTER }
+            })
+            card.addView(TextView(this).apply {
+                text = charLabel(id)
+                textSize = 12f
+                setTextColor(MieziUi.INK)
+                gravity = Gravity.CENTER
+                setPadding(0, dp(6), 0, 0)
+            })
+            figs.addView(card)
+        }
+        page.addView(figs)
+
+        section(getString(R.string.set_color))
+        val colorScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val colorRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        for ((label, hex) in colorMenu()) {
+            val now = Prefs.color(this) == (hex ?: "")
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(6), dp(6), dp(6), dp(4))
+                MieziUi.ripple(this)
+                isClickable = true
+                setOnClickListener { Prefs.setColor(this@MainActivity, hex ?: ""); applyNow(); render() }
+            }
+            item.addView(View(this).apply {
+                background = MieziUi.rounded(this@MainActivity, 24f,
+                                             hex?.let { android.graphics.Color.parseColor(it) }
+                                                 ?: MieziUi.CREAM, if (now) 3 else 1,
+                                             if (now) MieziUi.ACCENT else MieziUi.DIVIDER)
+                layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
+            })
+            item.addView(TextView(this).apply {
+                text = label
+                textSize = 12f
+                gravity = Gravity.CENTER
+                setTextColor(if (now) MieziUi.ACCENT else MieziUi.MUTED)
+                setPadding(0, dp(6), 0, 0)
+                // Name zentriert unter dem Teller, in der Spaltenbreite –
+                // sonst steht "Blaugrau" links und verliert sein u am Rand.
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            colorRow.addView(item, LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        // "Eigene Farbe …" wie auf dem Desktop: freier Ton ueber drei Regler.
+        // Traegt Miezi einen eigenen Ton, traegt dieser Teller ihn auch – als aktiver Punkt.
+        val own = Prefs.color(this)
+        val ownActive = own.isNotEmpty() && colorMenu().none { (it.second ?: "") == own }
+        val ownColor = if (ownActive) android.graphics.Color.parseColor(own) else MieziUi.CREAM
+        val custom = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(6), dp(6), dp(6), dp(4))
+            MieziUi.ripple(this)
+            isClickable = true
+            setOnClickListener { step = -3; render() }
+        }
+        custom.addView(View(this).apply {
+            background = if (ownActive)
+                MieziUi.rounded(this@MainActivity, 23f, ownColor, 3, MieziUi.ACCENT)
+            else MieziUi.rainbow(this@MainActivity)
+            layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
+        })
+        custom.addView(TextView(this).apply {
+            text = getString(R.string.color_custom)
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(if (ownActive) MieziUi.ACCENT else MieziUi.MUTED)
+            setPadding(0, dp(6), 0, 0)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        })
+        colorRow.addView(custom, LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.WRAP_CONTENT))
+        colorScroll.addView(colorRow)
+        page.addView(colorScroll)
+        // Traegt Miezi einen eigenen Ton, soll man ihn sehen – Reihe von selbst
+        // zum aktiven Teller rollen lassen, statt ihn rechts hinter der Kante zu verstecken.
+        if (ownActive) colorScroll.post { colorScroll.smoothScrollTo(colorRow.width, 0) }
+
+        section(getString(R.string.set_size))
+        chipRow(listOf("klein" to getString(R.string.size_small),
+                       "mittel" to getString(R.string.size_mid),
+                       "gross" to getString(R.string.size_big)).map { (id, label) ->
+            Triple(label, Prefs.size(this) == id,
+                   { Prefs.setSize(this, id); applyNow(); render() } as () -> Unit)
+        })
+
+        section(getString(R.string.set_floor))
+        chipRow(listOf("bottom", "top").map {
+            Triple(getString(if (it == "top") R.string.floor_top else R.string.floor_bottom),
+                   Prefs.floor(this) == it,
+                   { Prefs.setFloor(this, it); applyNow(); render() } as () -> Unit)
+        })
+
+        section(getString(R.string.set_topstyle))
+        chipRow(listOf("upright", "hang").map {
+            Triple(getString(if (it == "hang") R.string.topstyle_hang else R.string.topstyle_upright),
+                   Prefs.topStyle(this) == it,
+                   { Prefs.setTopStyle(this, it); applyNow(); render() } as () -> Unit)
+        })
+
+        // Autostart als letzte Karte – analog zum Desktop-Menuepunkt.
+        val auto = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = MieziUi.rounded(this@MainActivity, 16f, MieziUi.CARD, 1)
+            setPadding(dp(18), dp(10), dp(12), dp(10))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(20) }
+        }
+        auto.addView(TextView(this).apply {
+            text = getString(R.string.set_autostart)
+            textSize = 16f
+            setTextColor(MieziUi.INK)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        auto.addView(android.widget.Switch(this).apply {
+            isChecked = Prefs.autostart(this@MainActivity)
+            setOnCheckedChangeListener { _, on -> Prefs.setAutostart(this@MainActivity, on) }
+        })
+        page.addView(auto)
+
+        // Gamification: die Katza zaehlt ihr Leben mit (Overlay fluenscht in die Prefs).
+        // Ueberschrift traegt den Geburtstag – "Miezis Leben seit 24.12.2026".
+        val since = Prefs.statsSince(this).let {
+            if (it == 0L) {
+                Prefs.setStatsSince(this, System.currentTimeMillis())
+                System.currentTimeMillis()
+            } else it
+        }
+        section(getString(R.string.stats_title,
+                java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM)
+                      .format(java.util.Date(since))))   // de: 24.12.2026, en: 24 Dec 2026
+        val meters = Prefs.distPx(this) / resources.displayMetrics.density / 100f
+        statRow("\uD83D\uDEB6", getString(R.string.stat_walked, fmtMeters(meters)))
+        statRow("\u270B", getString(R.string.stat_dragged, Prefs.drags(this)))
+        statRow("\uD83D\uDC97", getString(R.string.stat_petted, Prefs.pets(this)))
+        statRow("\uD83D\uDE34", getString(R.string.stat_slept,
+                                           String.format("%.1f", Prefs.sleepTicks(this) * 0.05 / 3600.0)))
+        flat(getString(R.string.stats_reset)) {
+            Prefs.resetStats(this)
+            // Die laufende Katze traegt die Zaehler im Speicher und fluenscht alle 5 s –
+            // ohne Hinweis wuerden ihre alten Werte die Zuruecksetzung ueberschreiben.
+            if (Prefs.running(this)) {
+                startForegroundService(Intent(this, MieziService::class.java)
+                                           .setAction(MieziService.ACTION_STATS))
+            }
+            render()
+        }
+        spacer(1f)
+    }
+
+    private fun statRow(icon: String, text: String) {
+        page.addView(TextView(this).apply {
+            this.text = "$icon  $text"
+            textSize = 15f
+            setTextColor(MieziUi.INK)
+            background = MieziUi.rounded(this@MainActivity, 14f, MieziUi.CARD, 1)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8) }
+        })
+    }
+
+    private fun fmtMeters(m: Float): String =
+        if (m < 10f) String.format("%.1f", m) else m.toInt().toString()
+
+    // ---------------------------------------------------------------- Farb-Mischer
+    private val hsv = FloatArray(3)
+
+    /** "Eigene Farbe …" wie auf dem Desktop: HSV-Regler, liveer Teller, Uebernehmen. */
+    private fun colorPicker() {
+        headerRow(getString(R.string.set_color)) { step = -2; render() }
+        android.graphics.Color.colorToHSV(
+            android.graphics.Color.parseColor(Prefs.color(this).ifEmpty { "#e6d2a6" }), hsv)
+        val preview = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(96), dp(96)).apply {
+                topMargin = dp(18); gravity = Gravity.CENTER_HORIZONTAL
+            }
+        }
+        fun paint() {
+            preview.background = MieziUi.rounded(this, 48f,
+                                                 android.graphics.Color.HSVToColor(hsv), 1, MieziUi.DIVIDER)
+        }
+        paint()
+        page.addView(preview)
+        sliderRow(getString(R.string.picker_hue), 360, hsv[0]) { hsv[0] = it; paint() }
+        sliderRow(getString(R.string.picker_sat), 100, hsv[1] * 100) { hsv[1] = it / 100f; paint() }
+        sliderRow(getString(R.string.picker_val), 100, hsv[2] * 100) { hsv[2] = it / 100f; paint() }
+        primary(getString(R.string.picker_apply)) {
+            Prefs.setColor(this, String.format("#%06x", 0xFFFFFF and android.graphics.Color.HSVToColor(hsv)))
+            applyNow()
+            step = -2
+            render()
+        }
+        spacer(1f)
+    }
+
+    private fun sliderRow(label: String, max: Int, init: Float, onChange: (Float) -> Unit) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(16) }
+        }
+        box.addView(TextView(this).apply {
+            text = label
+            textSize = 14f
+            setTextColor(MieziUi.MUTED)
+        })
+        box.addView(android.widget.SeekBar(this).apply {
+            this.max = max
+            progress = init.toInt().coerceIn(0, max)
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) =
+                    onChange(p.toFloat())
+                override fun onStartTrackingTouch(sb: android.widget.SeekBar?) {}
+                override fun onStopTrackingTouch(sb: android.widget.SeekBar?) {}
+            })
+        })
+        page.addView(box)
+    }
+
+    private fun section(text: String) {
+        page.addView(TextView(this).apply {
+            this.text = text
+            textSize = 14f
+            setTextColor(MieziUi.MUTED)
+            setPadding(dp(4), dp(22), 0, dp(6))
+        })
+    }
+
+    /** Eine Zeile Pillen; die aktive ist bernsteinfarben gefuellt. */
+    private fun chipRow(items: List<Triple<String, Boolean, () -> Unit>>) {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        for ((i, it) in items.withIndex()) {
+            val (label, sel, onClick) = it
+            val b = TextView(this).apply {
+                text = label
+                textSize = 15f
+                setTextColor(if (sel) 0xFFFFFFFF.toInt() else MieziUi.INK)
+                gravity = Gravity.CENTER
+                background = MieziUi.rounded(this@MainActivity, 22f,
+                                             if (sel) MieziUi.ACCENT else MieziUi.CARD, 1)
+                setPadding(dp(20), dp(10), dp(20), dp(10))
+                MieziUi.ripple(this)
+                isClickable = true
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    .apply { marginStart = if (i == 0) 0 else dp(8) }
+                setOnClickListener { onClick() }
+            }
+            row.addView(b)
+        }
+        page.addView(row)
+    }
+
+    /** Einstellungen sind in den Prefs – die laufende Katze soll sie sofort holen. */
+    private fun applyNow() {
+        if (Prefs.running(this)) {
+            startForegroundService(Intent(this, MieziService::class.java)
+                                       .setAction(MieziService.ACTION_SETTINGS))
+        }
+    }
+
+    // Figurenname jetzt in MieziUi.charName (braucht auch der Frontdienst);
+    // die Fellnamen bleiben hier App-Stoff mit JSON-Rueckfall.
+    private val colorNameRes = mapOf(
+        "Original" to R.string.color_original,
+        "Grau" to R.string.color_grau,
+        "Rot" to R.string.color_rot,
+        "Creme" to R.string.color_creme,
+        "Weiss" to R.string.color_weiss,
+        "Blaugrau" to R.string.color_blaugrau,
+        "Braun" to R.string.color_braun)
+
+    private fun charLabel(id: String): String = MieziUi.charName(this, id)
+
+    private var colorMenuCache: List<Pair<String, String?>>? = null
+    /** Fellfarben-Menue aus dem M0-Manifest: [label, hex|null] – Label ueersetzt. */
+    private fun colorMenu(): List<Pair<String, String?>> = colorMenuCache ?: run {
+        val o = JSONObject(assets.open("sprites/manifest.json").bufferedReader().use { it.readText() })
+        val arr = o.getJSONArray("colors")
+        (0 until arr.length()).map {
+            val p = arr.getJSONArray(it)
+            val de = p.getString(0)
+            (colorNameRes[de]?.let { r -> getString(r) } ?: de) to
+                    (if (p.isNull(1)) null else p.getString(1))
+        }.also { colorMenuCache = it }
+    }
+
+    private fun permRow(icon: String, label: String, ok: Boolean, onClick: () -> Unit) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = MieziUi.rounded(this@MainActivity, 16f, MieziUi.CARD, 1)
+            setPadding(dp(18), dp(16), dp(14), dp(16))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(12) }
+            MieziUi.ripple(this)
+            isClickable = true
+            setOnClickListener { onClick() }
+        }
+        row.addView(TextView(this).apply { text = icon; textSize = 18f })
+        row.addView(TextView(this).apply {
+            text = label
+            textSize = 16f
+            setTextColor(MieziUi.INK)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { marginStart = dp(14) }
+        })
+        row.addView(MieziUi.pill(this, ok, getString(R.string.perm_granted), getString(R.string.perm_missing)))
+        page.addView(row)
+    }
+
+    // ---------------------------------------------------------------- Aktionen
+    private fun toggleCat() {
+        if (!Prefs.running(this) && !Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, R.string.toast_no_overlay, Toast.LENGTH_LONG).show()
+            openOverlaySettings()
+            render()                              // auch beim Abort zurueck auf den Hauptbildschirm zeichnen
             return
         }
         val intent = Intent(this, MieziService::class.java)
-        if (running) {
+        if (Prefs.running(this)) {
             intent.action = MieziService.ACTION_STOP
+            Prefs.setRunning(this, false)
+        } else {
+            Prefs.setRunning(this, true)        // der Dienst schreibt nach, aber die App zeigt sofort "laeuft"
         }
         startForegroundService(intent)
-        running = !running
-        button.text = if (running) "Katze stoppen" else "Katze starten"
+        render()
+    }
+
+    private fun openOverlaySettings() {
+        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+    }
+
+    private fun ignoringBatteryOptimization(): Boolean =
+        (getSystemService(POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
+
+    private fun openBatterySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                   Uri.parse("package:$packageName")))
+        } catch (_: Exception) {                // ROM ohne Direkt-Dialog -> immerhin die Liste
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+    }
+
+    private fun openAppDetails() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                   Uri.parse("package:$packageName")))
+        } catch (_: Exception) {
+        }
+    }
+
+    companion object {
+        private const val REQ_NOTIF = 1
     }
 }

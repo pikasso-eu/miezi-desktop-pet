@@ -14,6 +14,8 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -37,13 +39,47 @@ class MieziOverlay(private val context: Context) {
     private val handler = Handler(Looper.getMainLooper())
 
     // ---------------------------------------------------------------- Figurendaten
-    private val ch: CharacterDef
-    private val look: Look
+    // M5: Figur, Farbe, Groesse, Etage und Oben-Stand kommen aus den Prefs –
+    // Menue, Notification und Einstellungen-Seite schreiben dorthin, applySettings()
+    // holt alles zurueck ins laufende Overlay.
+    private var charId = "schwarz"
+    private var colorNow: String? = null
+    private lateinit var ch: CharacterDef
+    private lateinit var looks: Map<String, Look>
+    private lateinit var baseLook: Look
+    private lateinit var look: Look
 
     init {
-        val o = JSONObject(context.assets.open("sprites/schwarz.json").bufferedReader().use { it.readText() })
+        loadCharacter("schwarz")
+    }
+
+    private fun loadCharacter(id: String) {
+        val o = JSONObject(context.assets.open("sprites/$id.json").bufferedReader().use { it.readText() })
+        charId = id
         ch = CharacterDef.parse(o.getJSONObject("character"))
-        look = Look.parseLooks(o.getJSONObject("looks")).getValue("std")
+        looks = Look.parseLooks(o.getJSONObject("looks"))
+        baseLook = looks.getValue("std")
+        colorNow = Prefs.color(context).ifEmpty { null }
+        look = Sprites.recolorLook(ch, looks, baseLook, colorNow)
+    }
+
+    /** Alle Prefs ins laufende Overlay holen; groessen-/farbenanderungen clearn den Frame-Cache. */
+    fun applySettings() {
+        var geom = false
+        val cid = Prefs.character(context)
+        if (cid != charId) { loadCharacter(cid); geom = true }
+        val col = Prefs.color(context).ifEmpty { null }
+        if (col != colorNow) { look = Sprites.recolorLook(ch, looks, baseLook, col); colorNow = col; geom = true }
+        val sc = when (Prefs.size(context)) { "klein" -> 2; "gross" -> 6; else -> 4 }
+        if (sc != scale) { scale = sc; geom = true }
+        if (geom) {
+            frames.clear()                          // Cache-Keys fuehren Figur/Farbe/Groesse nicht
+            params.width = frameW
+            params.height = frameH
+            startTravel()                           // neue Fuesse auf der Etage, x wird geklemmt
+        }
+        floor = Prefs.floor(context)               // surfKey-Zweig in step() loest die Reise aus
+        topStyle = Prefs.topStyle(context)
     }
 
     private var scale = 4                       // Android "mittel" = std x4 (Plan Kap. 2)
@@ -124,7 +160,39 @@ class MieziOverlay(private val context: Context) {
     private var travelSteps = 0f
     private var travelArc = 0f
     private var lastTapT = -1000               // zweiter kurzer Klick innerhalb 0,3–2 s -> Wegspringen
+    private var lastJumpDir = 0f               // Richtung des letzten Fluchtsprungs (0 = keine)
     private var dragging = false
+
+    // ---------------------------------------------------------------- Statistik (Gamification)
+    private var distPx = Prefs.distPx(context)
+    private var sleepTicks = Prefs.sleepTicks(context)
+    private var pets = Prefs.pets(context)
+    private var drags = Prefs.drags(context)
+
+    /** Nach "Zaehler zuruecksetzen" in den Einstellungen: die laufenden Werte neu lesen,
+     *  sonst wuerde der 5-s-Flush die Zuruecksetzung mit den Speicherwerten ueberschreiben. */
+    fun reloadStats() {
+        distPx = Prefs.distPx(context)
+        sleepTicks = Prefs.sleepTicks(context)
+        pets = Prefs.pets(context)
+        drags = Prefs.drags(context)
+    }
+
+    // Laufweg nur bei hellem Bildschirm: nachts unsichtbar durchs Dunkle laufen
+    // und dabei Meter zaehlen waere geschummelt.
+    private var screenOn = true
+    private val screenReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context, i: android.content.Intent) {
+            screenOn = i.action != android.content.Intent.ACTION_SCREEN_OFF
+        }
+    }
+
+    private fun flushStats() {
+        Prefs.setDistPx(context, distPx)
+        Prefs.setSleepTicks(context, sleepTicks)
+        Prefs.setPets(context, pets)
+        Prefs.setDrags(context, drags)
+    }
     private var longPressFired = false
     private val longPress = Runnable {
         longPressFired = true
@@ -171,6 +239,8 @@ class MieziOverlay(private val context: Context) {
     }
 
     fun show() {
+        applySettings()                             // Figur/Farbe/Groesse/Etage aus den Prefs
+        Prefs.setLastBeat(context, android.os.SystemClock.elapsedRealtime())   // Startpuls, bis der Takt einlaeuft
         // Begruessung wie auf dem Desktop: erscheint mitten auf dem Schirm und huepft auf ihren Platz
         x = (screen.x - frameW) / 2f
         y = (screen.y - frameH) / 2f
@@ -180,12 +250,26 @@ class MieziOverlay(private val context: Context) {
         refreshInsets()
         wm.addView(view, params)
         layout()
+        if (Prefs.statsSince(context) == 0L)                 // Miezis Geburtstag: heute
+            Prefs.setStatsSince(context, System.currentTimeMillis())
+        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        screenOn = pm.isInteractive
+        val filter = android.content.IntentFilter().apply {
+            addAction(android.content.Intent.ACTION_SCREEN_ON)
+            addAction(android.content.Intent.ACTION_SCREEN_OFF)
+        }
+        context.registerReceiver(screenReceiver, filter)      // lauffaehig ohne Berechtigung
         handler.postDelayed(ticker, TICK_MS)
     }
 
     fun hide() {
         handler.removeCallbacks(ticker)
         handler.removeCallbacks(longPress)
+        try {
+            context.unregisterReceiver(screenReceiver)
+        } catch (_: IllegalArgumentException) {
+        }
+        flushStats()
         menuDialog?.dismiss()
         menuDialog = null
         try {
@@ -207,6 +291,9 @@ class MieziOverlay(private val context: Context) {
 
     private fun step() {
         t++
+        if (t % 100 == 0) flushStats()          // alle 5 s in die Prefs (Billig-Ticker, kein IO pro Tick)
+        if (t % 20 == 0)                         // Herzschlag: 1 x pro Sekunde – die App prueft ihn beim Oeffnen
+            Prefs.setLastBeat(context, android.os.SystemClock.elapsedRealtime())
         var yoff = 0
         var fxNow: String? = null
         var phase = 0
@@ -247,11 +334,13 @@ class MieziOverlay(private val context: Context) {
             if (t >= stateUntil && hopT < 0 && extra == null) nextBehavior()
             if (state == "walk") {
                 x += (if (facingLeft) -1f else 1f) * unit          // unit px pro Tick, wie Linux
+                if (screenOn) distPx += unit                        // Statistik: nur am hellen Tag
                 if (x <= 0f) { x = 0f; facingLeft = false }         // Rand erreicht -> umdrehen
                 else if (x >= maxRel) { x = maxRel; facingLeft = true }
                 name = ch.walk[(t / ch.walkTicks) % ch.walk.size]
                 if (Random.nextInt(1000) < 4) facingLeft = !facingLeft   // 0,4 % Umkehr-Reflex
             } else if (state == "sleep") {
+                sleepTicks++                                      // Statistik: Schlafzeit
                 name = ch.sleep[(t / 24) % 2]                      // Atmen
                 fxNow = "zzz"
                 phase = (t / 12) % 3
@@ -324,58 +413,115 @@ class MieziOverlay(private val context: Context) {
         setState("sleep", 600, 1200)
     }
 
-    /** Etage umschalten (M5: Long-Press-Menue); die Reise loest der surfKey-Zweig aus. */
+    /** Etage umschalten (Notification und Menue); die Reise loest der surfKey-Zweig aus. */
     fun toggleFloor() {
-        floor = if (floor == "top") "bottom" else "top"
+        Prefs.setFloor(context, if (floor == "top") "bottom" else "top")
+        applySettings()
     }
 
     /** Groessen wie auf dem Desktop (character/sizes): klein std x2, mittel x4, gross x6. */
     fun setSize(name: String) {
-        val s = when (name) { "klein" -> 2; "gross" -> 6; else -> 4 }
-        if (s == scale) return
-        scale = s
-        frames.clear()                          // Cache-Keys fuehren die Groesse nicht
-        params.width = frameW
-        params.height = frameH
-        startTravel()                           // neue Fuesse auf der Etage, x wird geklemmt
+        Prefs.setSize(context, name)
+        applySettings()
     }
 
     /** Menue an der Katze (Desktop-Rechtsklick nachempfunden). Kein PopupMenu:
      *  das klebt am Overlay-Fenster und wandert mit der Katze mit – unten rutscht
      *  es hinter die Navigationsleiste, bei Reise laeuft es rechts aus dem Bild.
-     *  Darum ein zentriertes AlertDialog auf eigenem Overlay-Fenster. */
+     *  Darum ein zentriertes Dialog-Fenster – als warme Creme-Karte im Miezi-Design
+     *  (MieziUi): Kopfband, Emoji-Reihen mit Ripple, Abhaken beim aktiven Wert. */
     private var menuDialog: android.app.AlertDialog? = null
     private fun showMenu() {
-        fun mark(name: String) = if (scale == mapOf("klein" to 2, "mittel" to 4, "gross" to 6)[name]) " \u2713" else ""
-        val items = arrayOf(
-            if (floor == "top") "Etage: unten" else "Etage: oben",
-            if (topStyle == "upright") "Oben-Stil: Fledermaus" else "Oben-Stil: aufrecht",
-            "Gr\u00f6sse: klein" + mark("klein"),
-            "Gr\u00f6sse: mittel" + mark("mittel"),
-            "Gr\u00f6sse: gross" + mark("gross"),
-            if (state == "sleep") "Aufwachen" else "Schlafen legen",
-        )
-        val d = android.app.AlertDialog.Builder(context)
-            .setTitle("Miezi")
-            .setItems(items) { _, i ->
-                when (i) {
-                    0 -> toggleFloor()
-                    1 -> {
-                        topStyle = if (topStyle == "upright") "hang" else "upright"
-                        // Unten getippt -> sie laeuft hoch und zeigt den neuen Stil
-                        // (sonst "macht der Punkt nichts", weil der Stil nur oben gilt)
-                        if (floor == "bottom") floor = "top"
-                    }
-                    2 -> setSize("klein"); 3 -> setSize("mittel"); 4 -> setSize("gross")
-                    5 -> if (state == "sleep") setState("sit", 10, 30) else forceSleep()
-                    // Beenden gibt es nur noch in App und Notification – an der Katze
-                    // waere es ein zu leichter Griff fuer unbeabsichtigtes Wegklicken.
-                }
+        val c = context
+        val content = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            background = MieziUi.rounded(c, 20f, MieziUi.CARD)
+        }
+        fun row(icon: String, label: String, check: Boolean = false, action: () -> Unit) {
+            val r = LinearLayout(c).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, MieziUi.dp(c, 52f))
+                setPadding(MieziUi.dp(c, 20f), 0, MieziUi.dp(c, 16f), 0)
+                isClickable = true
+                MieziUi.ripple(this)
+                setOnClickListener { action(); menuDialog?.dismiss() }
             }
-            .create()
-        d.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+            r.addView(TextView(c).apply {
+                text = icon
+                textSize = 17f
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(MieziUi.dp(c, 30f), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            r.addView(TextView(c).apply {
+                text = label
+                textSize = 16f
+                setTextColor(MieziUi.INK)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    .apply { marginStart = MieziUi.dp(c, 12f) }
+            })
+            if (check) r.addView(TextView(c).apply {
+                text = "\u2713"
+                textSize = 17f
+                setTextColor(MieziUi.ACCENT)
+            })
+            content.addView(r)
+        }
+        fun divider() = content.addView(View(c).apply {
+            setBackgroundColor(MieziUi.DIVIDER)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1)
+                .apply { marginStart = MieziUi.dp(c, 16f); marginEnd = MieziUi.dp(c, 16f) }
+        })
+
+        content.addView(TextView(c).apply {
+            text = "\ud83d\udc3e Miezi"
+            textSize = 18f
+            setTextColor(MieziUi.INK)
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            background = MieziUi.roundedTop(c, 20f, MieziUi.CREAM)
+            setPadding(MieziUi.dp(c, 20f), MieziUi.dp(c, 16f), MieziUi.dp(c, 20f), MieziUi.dp(c, 12f))
+        })
+        row(if (floor == "top") "\ud83d\udd3d" else "\ud83d\udd3c",   // Pfeil = Ziel-Etage
+            c.getString(R.string.menu_floor_fmt,
+                c.getString(if (floor == "top") R.string.floor_bottom else R.string.floor_top))) { toggleFloor() }
+        row(if (topStyle == "upright") "\ud83e\udd87" else "\u2b06",
+            c.getString(R.string.menu_topstyle_fmt,
+                c.getString(if (topStyle == "upright") R.string.topstyle_hang else R.string.topstyle_upright))) {
+            Prefs.setTopStyle(context, if (topStyle == "upright") "hang" else "upright")
+            // Unten getippt -> sie laeuft hoch und zeigt den neuen Stil
+            // (sonst "macht der Punkt nichts", weil der Stil nur oben gilt)
+            if (floor == "bottom") Prefs.setFloor(context, "top")
+            applySettings()
+        }
+        divider()
+        row("\ud83d\udc31", c.getString(R.string.menu_size_fmt, c.getString(R.string.size_small)), scale == 2) { setSize("klein") }
+        row("\ud83d\ude3a", c.getString(R.string.menu_size_fmt, c.getString(R.string.size_mid)), scale == 4) { setSize("mittel") }
+        row("\ud83d\udc08", c.getString(R.string.menu_size_fmt, c.getString(R.string.size_big)), scale == 6) { setSize("gross") }
+        divider()
+        // Beenden gibt es nur noch in App und Notification – an der Katze
+        // waere es ein zu leichter Griff fuer unbeabsichtigtes Wegklicken.
+        row(if (state == "sleep") "\u2600" else "\ud83d\ude34",
+            c.getString(if (state == "sleep") R.string.menu_wake else R.string.menu_sleep)) {
+            if (state == "sleep") setState("sit", 10, 30) else forceSleep()
+        }
+        divider()
+        // Die App-Seite eroeffnet sich wie beim adb-Direktweg: page=settings.
+        row("\u2699", c.getString(R.string.menu_more)) {
+            c.startActivity(android.content.Intent(c, MainActivity::class.java)
+                    .putExtra("page", "settings")
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+
+        val d = android.app.AlertDialog.Builder(c).setView(content).create()
+        d.window?.apply {
+            setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))   // Karte bringt ihren Grund selbst mit
+        }
         menuDialog = d
         d.show()
+        // Breite erst nach show() setzen – der Dialog legt seine Fensterattribute erst beim Anzeigen fest.
+        d.window?.let { w -> w.attributes = w.attributes.apply { width = MieziUi.dp(c, 300f) } }
     }
 
     /** Reise auf die Etage: Smoothstep + Sinusbogen, Sprungbilder – wie start_travel/_tick. */
@@ -444,7 +590,10 @@ class MieziOverlay(private val context: Context) {
                 true
             }
             MotionEvent.ACTION_MOVE -> {
-                handler.removeCallbacks(longPress)       // jede Bewegung bricht das Halten ab
+                // Nur echtes Wegziehen bricht das Halten ab – zitternde Finger auf
+                // der Katze sollen das Menue nicht verhindern (war: jede Bewegung).
+                if (abs(e.rawX - downX) + abs(e.rawY - downY) > dragSlopPx)
+                    handler.removeCallbacks(longPress)
                 if (!dragging && !startled) {
                     // Android-Uebersetzung von hunt.py Ausweichen: schnelle Maus ueber der
                     // Katze -> erschrocken huepfen und von ihr weg schauen. Hier: schneller
@@ -482,20 +631,33 @@ class MieziOverlay(private val context: Context) {
                 if (longPressFired) {
                     // Menue war offen: kein Herz-Huepfer hinterher
                 } else if (dragging) {
+                    drags++                                       // Statistik: verschopst
                     // Nah am oberen/unteren Rand abgelegt -> Etage wechselt mit;
                     // die Reise uebernimmt der surfKey-Zweig bzw. startTravel.
                     val cy = y + frameH / 2f
-                    if (cy < screen.y * 0.25f) floor = "top"
-                    else if (cy > screen.y * 0.75f) floor = "bottom"
+                    if (cy < screen.y * 0.25f) { Prefs.setFloor(context, "top"); floor = "top" }
+                    else if (cy > screen.y * 0.75f) { Prefs.setFloor(context, "bottom"); floor = "bottom" }
                     startTravel()          // abgesetzt -> zurueck auf ihre Etage
                 } else if (!startled) {
                     if (t - lastTapT in 6..40) {
-                        // zweiter kurzer Klick (kein Doppelklick): im Weg -> sie springt
-                        // von der Hand weg zur Seite. Sooft man nachtippt, sooft huepft sie.
-                        val dir = if (e.rawX < x + frameW / 2f) 1f else -1f
-                        val jump = (12 + Random.nextInt(8)) * unit
+                        // zweiter oder dritter kurzer Klick: im Weg -> sie springt der
+                        // Hand aus. Erstens Richtung Schirmmitte; wer drann bleibt und
+                        // weiter tippt, treibt sie in die einmal eingeschlagene Richtung
+                        // – bis der Rand kommt, dann dreht sie um. Sooft man nachtippt,
+                        // sooft huepft sie.
+                        val jump = (20 + Random.nextInt(9)) * unit
+                        val max = (screen.x - frameW).toFloat()
+                        var dir = lastJumpDir
+                        if (dir == 0f ||
+                            abs((x + dir * jump).coerceIn(0f, max) - x) < 6 * unit) {
+                            val center = (screen.x - frameW) / 2f
+                            dir = if (x + frameW / 2f <= center) 1f else -1f
+                        }
+                        lastJumpDir = dir
                         startTravel(toX = x + dir * jump)
                     } else {
+                        lastJumpDir = 0f        // neue Streichelkette: Sprung geht wieder zur Mitte
+                        pets++                                    // Statistik: gestreichelt
                         fx = "heart"           // erster Klick: Herz + Huepfer (wie on_release)
                         fxUntil = t + 40
                         hopT = 0

@@ -27,20 +27,34 @@ class MieziService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Erst melde, dann handle: jede startForegroundService()-Anlieferung muss
+        // startForeground() sehen, egal welche Aktion sie traegt – Android 16 wirft
+        // sonst ForegroundServiceDidNotStartInTimeException (gestuerzt hat es beim
+        // Stoppen, erwischt haette es auch ACTION_SETTINGS von der neuen Seite).
+        startForeground(NOTIFICATION_ID, buildNotification())
         if (intent?.action == ACTION_STOP) {
             overlay?.hide()
             overlay = null
+            Prefs.setRunning(this, false)
             stopSelf()
             return START_NOT_STICKY
         }
-        if (intent?.action == ACTION_SLEEP) {
-            overlay?.forceSleep()
-            return START_STICKY
+        Prefs.setRunning(this, true)            // die App zeigt beim Oeffnen den echten Zustand
+        // Jede Aktion will eine lebende Katze: waere der Dienst z. B. nach App-Update
+        // neu hochgekommen, haette ein ACTION_STATS sonst nur die Meldung getragen.
+        if (overlay == null && android.provider.Settings.canDrawOverlays(this)) {
+            overlay = MieziOverlay(this).also { it.show() }
         }
-        if (intent?.action == ACTION_FLOOR) {
-            overlay?.toggleFloor()
-            return START_STICKY
+        when (intent?.action) {
+            ACTION_SLEEP    -> overlay?.forceSleep()
+            ACTION_FLOOR    -> overlay?.toggleFloor()
+            ACTION_SETTINGS -> overlay?.applySettings()   // Einstellungen-Seite hat in die Prefs geschrieben
+            ACTION_STATS    -> overlay?.reloadStats()     // Zaehler zurueckgesetzt – Speicher neu einlesen
         }
+        return START_STICKY
+    }
+
+    private fun buildNotification(): Notification {
         val stop = Intent(this, MieziService::class.java).setAction(ACTION_STOP)
         val stopAction = Notification.Action.Builder(
             null, getString(R.string.notification_stop),
@@ -59,26 +73,22 @@ class MieziService : Service() {
             android.app.PendingIntent.getService(this, 2, floor,
                                                 android.app.PendingIntent.FLAG_IMMUTABLE)
         ).build()
-        val notification: Notification = Notification.Builder(this, CHANNEL_ID)
+        return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_running))
-            .setSmallIcon(android.R.drawable.ic_dialog_info) // Launcher-Vektor geht hier nicht
+            .setContentText(getString(R.string.notification_running,
+                    MieziUi.charName(this, Prefs.character(this))))
+            .setSmallIcon(R.drawable.ic_stat_miezi)   // eigene Silhouette statt Android-Standard-i
             .setOngoing(true)
             .addAction(sleepAction)
             .addAction(floorAction)
             .addAction(stopAction)
             .build()
-        startForeground(NOTIFICATION_ID, notification)
-        // M2: Overlay anlegen. Ab M3 waechst hier die volle Zustandsmaschine hin.
-        if (overlay == null && android.provider.Settings.canDrawOverlays(this)) {
-            overlay = MieziOverlay(this).also { it.show() }
-        }
-        return START_STICKY
     }
 
     override fun onDestroy() {
         overlay?.hide()
         overlay = null
+        Prefs.setRunning(this, false)
         super.onDestroy()
     }
 
@@ -88,6 +98,8 @@ class MieziService : Service() {
         const val ACTION_STOP = "eu.pikasso.miezi.STOP"
         const val ACTION_SLEEP = "eu.pikasso.miezi.SLEEP"
         const val ACTION_FLOOR = "eu.pikasso.miezi.FLOOR"
+        const val ACTION_SETTINGS = "eu.pikasso.miezi.SETTINGS"
+        const val ACTION_STATS = "eu.pikasso.miezi.STATS"
         private const val CHANNEL_ID = "miezi"
         private const val NOTIFICATION_ID = 1
     }
