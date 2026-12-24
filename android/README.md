@@ -6,10 +6,10 @@ Figuren, derselbe Renderer, in Kotlin neu geschrieben. Zurück zu
 
 | | |
 |---|---|
-| Paket | `eu.pikasso.miezi` |
+| Paket | `org.eu.pikasso.miezi` |
 | Sprache | Kotlin, **ohne AndroidX** – nur `android.app.Activity` und Framework-Views, alles programmatisch gebaut |
 | SDK | `minSdk 28` (Android 9), `compileSdk` / `targetSdk` 36 |
-| Stand | `versionCode 1`, `versionName 1.0.0` – erster Store-Release |
+| Stand | `versionCode 1`, `versionName 1.3.0` – erster Store-Release, Version an Desktop angeglichen |
 | Renderer | `Sprites.kt` ist der Port von `compose()` und `recolor()` aus `common/characters.py` |
 | Geprüft auf | Emulator API 36 (Pixel 8, 1080 × 2400, Density 2,625) und einem Xiaomi-Handy mit Android 16 |
 
@@ -40,7 +40,7 @@ Bildstreifen und die Jagd-Logik. Gradle läuft lokal.
 
 ## Tests
 
-`app/src/test/kotlin/eu/pikasso/miezi/SpritesGoldenTest.kt` rendert dieselben Posen wie
+`app/src/test/kotlin/org/eu/pikasso/miezi/SpritesGoldenTest.kt` rendert dieselben Posen wie
 `miezi_linux.py --preview` und vergleicht Pixel für Pixel gegen den Python-Sheet. Der
 Renderer ist damit nachweislich identisch, nicht nur ähnlich. `Png.kt` liest die
 Golden-PNGs mit einem eigenen Mini-Decoder, weil `javax.imageio` in `android.jar`
