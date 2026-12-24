@@ -61,7 +61,7 @@ Ein Ordner `art/<figur>/` mit einer PNG-Datei pro Pose (alle Bilder
 gleich groß, nebeneinander in einer Reihe) und `figur.json`. PNG mit
 Transparenz, harte Kanten (Pixel ganz deckend oder ganz durchsichtig),
 Tier schaut nach rechts, Füße auf der Unterkante. Details und Beispiel
-(die schwarze Katze) im [README](README.md#figuren-malen);
+(die schwarze Katze) in [docs/figuren-malen.md](docs/figuren-malen.md);
 `python tools/convert_sheet.py art/<figur> --check` prüft alles.
 Die Dateien unter `common/sprites/` werden von den Werkzeugen erzeugt und
 nicht von Hand editiert.

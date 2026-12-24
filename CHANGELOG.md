@@ -1,5 +1,42 @@
 # Changelog
 
+## 2026-12-24 (32)
+- **Das README ist von 429 auf 194 Zeilen geschrumpft – und die Länge lag nicht da, wo ich
+  sie vermutet habe.** Nachgemessen vor dem Umbruch: `## Figuren malen` waren **229 Zeilen
+  = 53 %**, die drei Plattformabschnitte zusammen **37 Zeilen = 9 %**. Also bringt die
+  beliebte Idee („Plattform-Dokumente in die Ordner“) optisch fast nichts, das Art-Kapitel
+  ist der Ballon. Umgezogen ist beides:
+  - `docs/figuren-malen.md` (237 Zeilen) – das ganze Art-Kapitel, Wort für Wort, nur die
+    Pfade von der Root nach `docs/` gebogen (`../art/…`, `art-schneiden.md`).
+  - `windows/README.md` (53), `linux/README.md` (60), `android/README.md` (72) neu;
+    `macos/README.md` (155) brauchte nichts – Entwicklungsumgebung, Bauen und Gatekeeper
+    standen dort längst, das Root-README wiederholte sie nur.
+  - GitHub rendert den README eines Ordners beim Hineinklicken, deshalb stehen Startbefehl,
+    Buildkette, Einstellungenpfad und Eigenheiten jetzt dort, wo jemand steht, wenn er
+    danach sucht. Im Root-README bleibt eine Tabelle mit vier Zeilen.
+- **Zwei echte Funde beim Messen, teurer als die Struktur.** (1) **Android kam im README
+  nirgends vor** – das Wort „android“ fiel kein einziges Mal (der einzige Treffer war
+  `DISPLAY`, weil ich case-insensitive nach `play` gesucht hatte). Kopftext: „Läuft unter
+  Windows, macOS und Linux“, Ordnerkarte: `common windows macos linux tools art docs`.
+  Dabei liegen 50 Dateien Kotlin im Repo, mit Signatur, Store-Icon und fünf eigenen
+  Dokumenten. (2) **Der Hase fehlte in der Figuren-Tabelle** – drei Zeilen, erster Satz
+  „Pixel-Katze und inzwischen auch ein Esel“, GIF-Alttext „drei Figuren“, der Hase erst ab
+  Zeile 228 im Text über Schneidekosten. Jetzt vierte Zeile mit `art/bunny/` und dem
+  Hinweis, dass `tools/make_anim.py` nur schwarz/orange/esel zählt – die Animation zeigt
+  ihn also weiterhin nicht, und der Alttext muss nicht lügen.
+- **Farbe pro Tier jetzt auch im Bedienungstext** erwähnt (Zeile 39 sprach noch von *einer*
+  Fellfarbe für die App, seit (26)/(27) gehört sie pro Tier).
+- **`tools/check_links.py`** – prüft alle relativen Markdown-Links auf existierende Datei
+  und existierende Überschrift (GitHub-Slug: Kleinbuchstaben, Umlaute bleiben, Leerzeichen
+  → Bindestrich). 40 Links, alle grün. Nötig geworden, weil der Umbruch drei Links
+  berührt: `CONTRIBUTING.md:64` (`README.md#figuren-malen` → `docs/figuren-malen.md`),
+  `docs/art-schneiden.md:6` (`../README.md#briefing-für-die-grafik` →
+  `figuren-malen.md#…`) und die interne Verlinkung im README. Der einzige vom Prüfer
+  gemeldete Treffer ist `../../releases` – Absicht: von der Root-README-Datei aus
+  aufgelöst sind das genau zwei Stufen `blob/main`, also die Releases-Seite des Repos.
+- Kette unverändert grün: `compileall`, `convert_sheet.py --all --check` (alles in
+  Ordnung), `tests/test_hunt.py` (sechs Prüfungen).
+
 ## 2026-12-24 (31)
 - **Neues Dokument: `docs/art-schneiden.md`** – die Lehren aus dem Hasen für das nächste
   gemalte Bildblatt: Kette (Schneider mit Pillow, Konverter ohne), gehärteter Alphakanal

@@ -3,7 +3,7 @@
 Die Lehren aus dem Hasen (`tools/cut_bunny.py`, Vorlage `art/bunny.jpeg`). Sie gelten für
 Vorlagen, die **gemalt** sind – JPEG, weiche Ränder, viele Mitteltöne. Pixel-Art, die
 gleich im Raster gezeichnet ist (die Katzen, der Esel), braucht nichts davon; für die ist
-das [Briefing im README](../README.md#briefing-für-die-grafik) der kürzere Weg.
+das [Briefing für die Grafik](figuren-malen.md#briefing-für-die-grafik) der kürzere Weg.
 
 ## Die Kette
 
