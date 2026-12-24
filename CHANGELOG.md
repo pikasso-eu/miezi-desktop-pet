@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-24 (25)
+- **Die Startseite muss nicht mehr geschoben werden.** Bei Systemschrift 1,15 rutschte die
+  Fusszeile („Einführung · Rechtliches · Info") unter den Rand – auf dem Xiaomi des Nutzers
+  mit grosser Schrift ist das der normale Fall. Gemessen und gestrichen: Helden-Sprite 8 → 6
+  Bildpunkte, Trennlinie 30 → 16 dp, Abschnittsabstand 22 → 14 dp, Perm-Zeilen 16 → 12 dp
+  Innen- und 12 → 8 dp Aussenabstand, Primaerknopf 28 → 20 dp, Fusszeile 22 → 12 dp,
+  Seitenrand unten 24 → 12 dp. Ende jetzt: bei Schrift 1,0 bei 1990, bei 1,15 bei 2110, bei
+  **1,3 bei 2186 von 2400** – alles ohne Scrollen, geprüft mit `uiautomator`-Bounds vor und
+  nach einem Wisch (nichts bewegt sich = nichts zu scrollen).
+- **Drei Texte, die jemand beim Lesen störten.** In der Gestenliste: „sie hüpfet" → **„sie
+  freut sich"**, „sie springt dir von der Hand" → **„sie springt weg"**, „Halten: Menü mit
+  Etage, Größe und Schlafen" → **„Halten: einfache Einstellungen"** – die Katze tut das eine,
+  und das andere ist für den ersten Blick zu viel. Der Vollbild-Schalter heisst nicht
+  „Im Vollbild zurücktreten" sondern **„Bei Vollbild ausblenden"**, und sein Erklärtext
+  lässt den Satz „Bleibt aus, weil heute fast alles randlos zeichnet" weg: wer es anmacht,
+  merkt es schon. Englische Texte mitgezogen, Play-Langbeschreibung neu gemessen (de 2197,
+  en 2025 Zeichen).
+- **Nebenbei ein Schnittfehler entdeckt – am Startbild.** Neben dem sitzenden Hasen stand ein
+  heller Streifen: die Flutfüllung des Schneiders startete an sechs Punkten und verglich ihre
+  Toleranz gegen den Startpunkt, ein JPEG-Papier hat aber Verlauf – ganze Papierfelder blieben
+  stehen. Jetzt startet die Breitensuche von **jedem Randpixel** gegen die feste Papierfarbe
+  (Grenze 92, gemessen: Papier bis 59, Fell ab 240). Nebengewinn: die Figurenpalette sinkt
+  von 49 auf **39 Töne**, weil die Papierreste keine Farben mehr belegt haben. Kette grün:
+  `assembleDebug testDebugUnitTest assembleRelease bundleRelease lintRelease`.
+
 ## 2026-12-24 (24)
 - **Der Hase ist da – vierte Figur, und er hoppelt.** `art/bunny.jpeg` (1792×2214, glatte
   Zeichnung) wird über `tools/cut_bunny.py` zur Figur: Zeilen und Zellen aus der

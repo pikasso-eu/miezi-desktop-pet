@@ -43,7 +43,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             val p = MieziUi.dp(this@MainActivity, 30f)
             // Nur der Design-Abstand – die Balken des Geraets kommen oben als Insets dazu.
-            setPadding(p, MieziUi.dp(this@MainActivity, 22f), p, MieziUi.dp(this@MainActivity, 24f))
+            setPadding(p, MieziUi.dp(this@MainActivity, 18f), p, MieziUi.dp(this@MainActivity, 12f))
         }
         scroller.addView(page, LinearLayout.LayoutParams(-1, -1))
         setContentView(scroller)
@@ -194,7 +194,7 @@ class MainActivity : Activity() {
         val b = MieziUi.button(this, label, onClick)
         b.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(28); gravity = Gravity.CENTER_HORIZONTAL }
+        ).apply { topMargin = dp(20); gravity = Gravity.CENTER_HORIZONTAL }
         page.addView(b)
     }
 
@@ -283,7 +283,7 @@ class MainActivity : Activity() {
             setOnClickListener { moveTaskToBack(true) }
         })
         page.addView(top)
-        hero("sit1", 8, 4)
+        hero("sit1", 6, 2)
         val isRunning = MieziService.alive
         val who = charLabel(Prefs.character(this))
         page.addView(TextView(this).apply {
@@ -291,7 +291,7 @@ class MainActivity : Activity() {
             textSize = 17f
             setTextColor(MieziUi.INK)
             gravity = Gravity.CENTER
-            setPadding(0, dp(16), 0, 0)
+            setPadding(0, dp(10), 0, 0)
         })
         // Laeuft die Katze, sind die Einstellungen die Hauptaktion – der Stop
         // soll nicht lauter sein als noetig.
@@ -315,11 +315,11 @@ class MainActivity : Activity() {
             setBackgroundColor(MieziUi.DIVIDER)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 1
-            ).apply { topMargin = dp(30); bottomMargin = dp(6) }
+            ).apply { topMargin = dp(16); bottomMargin = dp(4) }
         })
         page.addView(TextView(this).apply {
             text = getString(R.string.home_extras_title)
-            textSize = 15f
+            textSize = 14f
             setTextColor(MieziUi.MUTED)
             setPadding(dp(4), dp(8), 0, 0)
         })
@@ -343,7 +343,7 @@ class MainActivity : Activity() {
         page.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(0, dp(22), 0, 0)
+            setPadding(0, dp(12), 0, 0)
             addView(footLink(getString(R.string.home_replay)) { step = 0; render() })
             addView(footDot())
             addView(footLink(getString(R.string.home_legal)) { legalDialog() })
@@ -357,7 +357,7 @@ class MainActivity : Activity() {
         text = label
         textSize = 15f
         setTextColor(color)
-        setPadding(dp(12), dp(10), dp(12), dp(10))
+        setPadding(dp(12), dp(8), dp(12), dp(8))
         MieziUi.ripple(this)
         isClickable = true
         setOnClickListener { onClick() }
@@ -794,7 +794,7 @@ class MainActivity : Activity() {
             this.text = text
             textSize = 14f
             setTextColor(MieziUi.MUTED)
-            setPadding(dp(4), dp(22), 0, dp(6))
+            setPadding(dp(4), dp(14), 0, dp(4))
         })
     }
 
@@ -873,10 +873,10 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = MieziUi.rounded(this@MainActivity, 16f, MieziUi.CARD, 1)
-            setPadding(dp(18), dp(16), dp(14), dp(16))
+            setPadding(dp(18), dp(12), dp(14), dp(12))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(12) }
+            ).apply { topMargin = dp(8) }
             MieziUi.ripple(this)
             isClickable = true
             setOnClickListener { onClick() }

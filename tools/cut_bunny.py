@@ -108,28 +108,49 @@ def boxes(im, y0, y1, n):
 def key_out(cell):
     """Papier von außen wegfüllen -> RGBA. Innen liegende Flecken bleiben stehen.
 
+    Gefüllt wird von *jedem* Randpixel aus, nicht von ein paar Ecken: ein Scanned-JPEG
+    hat Farbverlauf, und die PIL-Flutfüllung vergleicht die Toleranz gegen den Startpunkt
+    – mit sechs Startpunkten blieben ganze Papierfelder stehen (sichtbar als heller
+    Streifen neben der sitzenden Figur). Der Abstand hier geht gegen die feste Papierfarbe.
+
     Zusätzlich fallen alle Töne im Abstand 100..200 zur Papierfarbe weg. Das ist der
     Streifen, in dem die gestrichelten Zellrahmen des Bogens liegen (gemessen: 198..220
     warmes Grau), das eigentliche Fell beginnt erst bei 240. Nebenbei verschwindet damit
     das weiche Anti-Aliasing der Zeichnung – die Kante wird hart, wie im Hausstil üblich.
     """
-    rgb = cell.convert("RGB").copy()
+    rgb = cell.convert("RGB")
     w, h = rgb.size
-    for x in (0, w - 1):
+    px = rgb.load()
+    # Gemessen am Bogen: Papier 0..59, Zellrahmen und weiche Kante 100..200, Fell ab 240.
+    # 92 als Füllgrenze lässt dem Verlauf Luft, ohne ans Fell zu kommen.
+    def paperish(p):
+        return abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2]) <= 92
+
+    seen = [bytearray(w) for _ in range(h)]
+    stack = []
+    for x in range(w):
         for y in (0, h - 1):
-            ImageDraw.floodfill(rgb, (x, y), SENTINEL, thresh=46)
-    for y in (0, h - 1):                    # auch von den Kanten mitten am Rand
-        ImageDraw.floodfill(rgb, (w // 2, y), SENTINEL, thresh=46)
-    for x in (0, w - 1):
-        ImageDraw.floodfill(rgb, (x, h // 2), SENTINEL, thresh=46)
-    src = rgb.load()
+            if paperish(px[x, y]) and not seen[y][x]:
+                seen[y][x] = 1
+                stack.append((x, y))
+    for y in range(h):
+        for x in (0, w - 1):
+            if paperish(px[x, y]) and not seen[y][x]:
+                seen[y][x] = 1
+                stack.append((x, y))
+    while stack:
+        x, y = stack.pop()
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and paperish(px[nx, ny]):
+                seen[ny][nx] = 1
+                stack.append((nx, ny))
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     o = out.load()
     for y in range(h):
         for x in range(w):
-            p = src[x, y]
-            if p == SENTINEL:
+            if seen[y][x]:
                 continue
+            p = px[x, y]
             dist = abs(p[0] - PAPER[0]) + abs(p[1] - PAPER[1]) + abs(p[2] - PAPER[2])
             if 100 <= dist <= 200:
                 continue                    # Zellrahmen und weiche Kanten

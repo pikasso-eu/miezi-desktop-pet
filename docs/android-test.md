@@ -53,7 +53,7 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
 - **3.5 Vollbild – Standardfall (Schalter aus, das ist der Auslieferungszustand):**
   YouTube/Spiel im echten Vollbild → **Katze bleibt sichtbar**. Der Rückzug ist eine
   Einstellung und kommt nicht von selbst; randlos zeichnet heute fast jede App.
-- **3.6 Vollbild – zugeschaltet:** Einstellungen → „Im Vollbild zurücktreten" an →
+- **3.6 Vollbild – zugeschaltet:** Einstellungen → „Bei Vollbild ausblenden" an →
   dieselbe App: Katze verschwindet binnen ~2 s; Vollbild verlassen → sie ist wieder da.
   Beim **Ausschalten** muss sie sofort zurückkommen, auch mitten im Vollbild
   (`applySettings()` bewertet neu).
@@ -81,7 +81,7 @@ aktiv – Inhalte springen dabei eine Ebene zurück, das ist gewollt.
 - **5.2** Deutsch → überall „Größe", „groß", „Weiß" (kein „Grösse"/„gross"/„Weiss" mehr).
 - **5.3** Onboarding hat jetzt vier Schritte; die Fortschrittspunkte sind vier.
 - **5.4** Einstellungen → „Die Katze anfassen" zeigt die Gesten-Karte; darunter die
-  beiden Schalter (Autostart, „Im Vollbild zurücktreten") mit dem Erklärungssatz.
+  beiden Schalter (Autostart, „Bei Vollbild ausblenden") mit dem Erklärungssatz.
 - **5.5** Englisch gegenlesen (laut Review Erstübersetzung) – insbesondere
   `home_battery_hint` und `stats_reset_body`.
 

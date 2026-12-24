@@ -16,7 +16,7 @@
 
     <!-- Gesten-Karte: alle vier Handgriffe an der Katze, damit sie nicht unentdeckt bleiben. -->
     <string name="onb_gestures_title">Was man mit ihr machen kann</string>
-    <string name="onb_gestures_body">• Tippen: streicheln – sie hüpfet, ein Herz erscheint\n• Zweimal tippen: sie springt dir von der Hand\n• Halten: Menü mit Etage, Größe und Schlafen\n• Ziehen: hochheben und woanders absetzen</string>
+    <string name="onb_gestures_body">• Tippen: streicheln – sie freut sich, ein Herz erscheint\n• Zweimal tippen: sie springt weg\n• Halten: einfache Einstellungen\n• Ziehen: hochheben und woanders absetzen</string>
 
     <string name="onb_go_title">Fertig!</string>
     <string name="onb_go_body">Miezi sitzt bereit. Ein Knopfdruck, und sie hüpft mitten auf dem Bildschirm auf ihre Etage. Alles Weitere – Akku, Meldungen – findest du später auf dem Hauptbildschirm.</string>
@@ -120,10 +120,9 @@
     <string name="menu_show">Wieder zeigen</string>
     <string name="menu_more">Mehr Einstellungen</string>
     <string name="hide_toast">%1$s versteckt sich bis %2$s.</string>
-    <string name="set_fullscreen">Im Vollbild zurücktreten</string>
+    <string name="set_fullscreen">Bei Vollbild ausblenden</string>
     <string name="set_fullscreen_hint">Füllt eine App den Bildschirm wirklich ganz – Video, Spiel, Kamera –,
-        tritt Miezi zurück und kommt, sobald Status- und Navigationsleiste wieder da sind.
-        Bleibt aus, weil heute fast alles randlos zeichnet.</string>
+        blendet sich Miezi aus und kommt, sobald Status- und Navigationsleiste wieder da sind.</string>
     <!-- Dienst -->
     <string name="notification_channel">Miezi läuft</string>
     <string name="notification_running">%1$s läuft · tippen für Einstellungen</string>

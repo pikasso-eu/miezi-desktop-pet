@@ -16,7 +16,7 @@
 
     <!-- Gesture card: all four hand movements, so none of them stays undiscovered. -->
     <string name="onb_gestures_title">What you can do with her</string>
-    <string name="onb_gestures_body">• Tap: a stroke – she hops and a heart appears\n• Tap twice: she jumps off your hand\n• Hold: menu with floor, size and sleep\n• Drag: pick her up and put her down elsewhere</string>
+    <string name="onb_gestures_body">• Tap: a stroke – she is happy and a heart appears\n• Tap twice: she hops away\n• Hold: simple settings\n• Drag: pick her up and put her down elsewhere</string>
 
     <string name="onb_go_title">All set!</string>
     <string name="onb_go_body">Miezi is ready. One tap, and she hops onto her floor in the middle of the screen. Everything else – battery, notifications – you\u2019ll find later on the home screen.</string>
@@ -116,10 +116,9 @@
     <string name="menu_show">Show again</string>
     <string name="menu_more">More settings</string>
     <string name="hide_toast">%1$s hides until %2$s.</string>
-    <string name="set_fullscreen">Withdraw in fullscreen</string>
-    <string name="set_fullscreen_hint">When an app truly fills the screen – video, game, camera – Miezi steps
-        aside and returns once the status and navigation bars are back.
-        Off by default, because nearly every app draws edge-to-edge today.</string>
+    <string name="set_fullscreen">Hide in fullscreen</string>
+    <string name="set_fullscreen_hint">When an app truly fills the screen – video, game, camera – Miezi
+        hides and returns once the status and navigation bars are back.</string>
     <!-- Service -->
     <string name="notification_channel">Miezi is up</string>
     <string name="notification_running">%1$s is up · tap for settings</string>
