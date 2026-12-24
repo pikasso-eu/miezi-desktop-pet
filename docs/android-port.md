@@ -384,3 +384,12 @@ den Desktop-Versionen, später Play Store. Dazu geplant: **Miezi & Friends** –
 | `links.py` | `Links.kt` (URLs gleich!) | Minuten |
 | `settings.json`-Schema | DataStore: `char,color,size,floor,autostart` | klein |
 | `log_error`-Dedupe | `MieziLog.kt` | klein |
+
+**Farbe pro Tier (beide Welten gleich):** die Fellfarbe ist kein Wert für die ganze App,
+sondern gehört einem Tier. Desktop: `settings.json` trägt `colors` als Wörterbuch
+`{"schwarz": "#3fb4ff", "bunny": null}`; `color` bleibt als Spiegel der *aktuell gewählten*
+Figur stehen, damit alte Stände und das `preview()`-Kommando unverändert lesen. Android:
+`Prefs.color(c, id)` unter `color_<id>`. Überall gilt derselbe Satz: **ein Tier ohne eigenen
+Eintrag bleibt beim Originalfell** – es erbt nicht die Farbe des Tieres, das man gerade
+verlassen hat. Der eine alte gemeinsame Wert wandert beim ersten Laden auf das damals
+gewählte Tier (`Prefs.migrateColourPerAnimal`, `load_settings`).

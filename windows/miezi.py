@@ -201,6 +201,15 @@ def load_settings():
     if not isinstance(s["char"], str):
         s["char"] = DEFAULTS["char"]  # unbekannte Figur-IDs faengt apply_size ab
     s["color"] = valid_color(s["color"])
+    # Die Fellfarbe gehoert einem Tier, nicht der App: die Katze kann auf Blau stehen und
+    # der Hase bleibt sein eigenes Grau. Der eine alte, allen Tieren gemeinsame Wert
+    # wandert einmalig auf das Tier, das gerade gewaehlt ist; der Schluessel `color`
+    # bleibt als Spiegel der aktuellen Figur stehen, alte Stande lesen also weiter.
+    farben = s.get("colors")
+    farben = dict(farben) if isinstance(farben, dict) else {}
+    if s["char"] not in farben:
+        farben[s["char"]] = s["color"]
+    s["colors"] = {k: valid_color(v) for k, v in farben.items()}
     s["hunt"] = bool(s.get("hunt", True))
     return s
 
@@ -352,7 +361,7 @@ class Pet:
         self.mode_var = tk.StringVar()
         self.size_var = tk.StringVar(value=self.settings["size"])
         self.char_var = tk.StringVar(value=self.settings["char"])
-        self.color_var = tk.StringVar(value=self.settings["color"] or "")
+        self.color_var = tk.StringVar(value=self.current_color() or "")
         self.autostart_var = tk.BooleanVar()
         self.hunt_var = tk.BooleanVar(value=self.settings["hunt"])
         cmd = autostart_get()
@@ -372,7 +381,7 @@ class Pet:
             self.settings["char"] = DEFAULTS["char"] if DEFAULTS["char"] in CHARACTERS else next(iter(CHARACTERS))
         self.char = CHARACTERS[self.settings["char"]]
         look_name, zoom = self.char["sizes"].get(self.settings["size"], self.char["sizes"]["mittel"])
-        self.look = recolor(self.char, self.char["looks"][look_name], self.settings["color"])
+        self.look = recolor(self.char, self.char["looks"][look_name], self.current_color())
         self.scale = max(1, round(zoom * self.dpi / 96))
         self.frames.clear()
         self.w = self.look["W"] * self.scale
@@ -663,13 +672,13 @@ class Pet:
                                   command=lambda c=c: self.set_char(c))
         m.add_cascade(label="Figur", menu=chars)
         colors = tk.Menu(m, tearoff=0)
-        self.color_var.set(self.settings["color"] or "")
+        col = self.current_color()
+        self.color_var.set(col or "")
         for label, color in COLORS:
             colors.add_radiobutton(label=label, variable=self.color_var, value=color or "",
                                    command=lambda c=color: self.set_color(c))
-        if self.settings["color"] and self.settings["color"] not in dict(COLORS).values():
-            colors.add_radiobutton(label=f"Eigene ({self.settings['color']})", variable=self.color_var,
-                                   value=self.settings["color"])
+        if col and col not in dict(COLORS).values():
+            colors.add_radiobutton(label=f"Eigene ({col})", variable=self.color_var, value=col)
         colors.add_separator()
         colors.add_command(label="Eigene Farbe ...", command=self.pick_color)
         m.add_cascade(label="Farbe", menu=colors,
@@ -714,15 +723,29 @@ class Pet:
     def set_char(self, char):
         old_h = self.h
         self.settings["char"] = char
+        self.settings["color"] = self.current_color()   # Spiegel: Fell des neuen Tieres
         save_settings(self.settings)
         self.extra = None
         self.apply_size()
         self.y += old_h - self.h
 
+    def current_color(self):
+        """Fellfarbe des *gewaehlten* Tieres; None = Originalfarben.
+
+        Die Farbe gehoert einem Tier, nicht der App. Der eine alte, allen Tieren
+        gemeinsame Wert ist beim Laden auf das damals gewaehlte Tier umgezogen; ein Tier
+        ohne eigenen Eintrag bleibt beim Originalfell – es erbt nicht die Farbe des
+        Tieres, das man gerade verlassen hat.
+        """
+        farben = self.settings.get("colors") or {}
+        return farben.get(self.settings["char"])
+
     def set_color(self, color):
-        self.settings["color"] = valid_color(color)
+        col = valid_color(color)
+        self.settings.setdefault("colors", {})[self.settings["char"]] = col
+        self.settings["color"] = col          # Spiegel: der alte Schluessel bleibt gueltig
         save_settings(self.settings)
-        self.color_var.set(self.settings["color"] or "")
+        self.color_var.set(col or "")
         self.apply_size()
 
     def set_hunt(self):
@@ -732,7 +755,7 @@ class Pet:
             self.hunt.end(self)  # Jagt sie noch, bricht sie sofort ab
 
     def pick_color(self):
-        _rgb, color = colorchooser.askcolor(color=self.settings["color"] or "#8c8c94",
+        _rgb, color = colorchooser.askcolor(color=self.current_color() or "#8c8c94",
                                             parent=self.root, title="Fellfarbe")
         if color:
             self.set_color(color)

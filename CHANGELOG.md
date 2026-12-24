@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-24 (27)
+- **Die Farbe gehört jetzt auch auf dem Desktop einem Tier.** Mac, Linux und Windows kannten
+  wie Android einen Wert für die ganze App: Katze auf Blau gestellt, und der Hase war auch
+  blau. `settings.json` trägt nun `colors` – ein Wörterbuch pro Figur – und `current_color()`
+  holt den Wert des *gewählten* Tieres. `color` bleibt als **Spiegel** der aktuellen Figur
+  stehen, damit alte Stände und das `preview()`-Kommando unverändert lesen. Der eine alte
+  gemeinsame Wert wandert beim ersten Laden auf das damals gewählte Tier.
+- **Kein Erbfall:** ein Tier ohne eigenen Eintrag bleibt beim Originalfell und erbt nicht das
+  Blau der Katze, die man gerade verlassen hat. Das war der erste Entwurf und ist verworfen –
+  genau das war ja der Fehler.
+- **Geprüft, ohne Tk zu starten** (Tk wirft die Agent-Sandbox heraus, siehe CLAUDE.md): der
+  Mac-Modulimport läuft durch, `load_settings` und `Pet.current_color` sind auf dem echten
+  Codepfad durchgespielt – altes `#3FB4FF` wird zu `colors["schwarz"] = "#3fb4ff"`, der Hase
+  bleibt `None`, zurück zur Katze wieder Blau, ein kaputter Wert wird `None`. Linux und Windows
+  lassen sich auf dem Mac nicht importieren (X11, ctypes-Windows), also sind `load_settings`
+  und `current_color` **wörtlich aus der Quelldatei** geholt und ausgeführt worden – gleiche
+  Schritte, gleiches Ergebnis. Die Datei `windows/miezi.py` bleibt durchgängig CRLF (799
+  Zeilen, keine einzige einzelne LF).
+
 ## 2026-12-24 (26)
 - **Jedes Tier traegt seine eigene Farbe.** Die Fellfarbe war ein Wert fuer die ganze App:
   die Katze auf Blau gestellt, und der Hase war auch blau. Jetzt liegt sie pro Tier in den
