@@ -185,17 +185,24 @@ Ankreuzen: **nicht für Kinder** – die Altersstufen ab 13 ankreuzen, kein Hake
 
 ### Kurzbeschreibung (max. 80 Zeichen)
 
-Deutsch (78 Zeichen – das Limit ist 80, der Name steht schon im App-Titel):
+Deutsch (72 Zeichen):
 
 ```
-Eine Pixelkatze läuft über dein Handy – streichelbar, ohne Netz, ohne Werbung.
+Eine Pixelkatze läuft über dein Handy – streichelbar, offline, immer da.
 ```
 
 Englisch (80 Zeichen, exakt am Limit):
 
 ```
-A pixel cat that walks along the edge of your phone screen. No internet, no ads.
+A pixel cat that walks along the edge of your phone screen, and loves to be pet.
 ```
+
+> Die erste Fassung endete auf „… ohne Netz, ohne Werbung." / „… No internet, no ads." –
+> die Console meldete darauf **„Darf keine Keywords enthalten, die den Preis oder eine
+> Promotion angeben"** (support.google.com/googleplay/android-developer/answer/9866151,
+> Abschnitt Kurzbeschreibung). „Werbung", „gratis", „frei", „kein Abo" – alles verbrannt,
+> auch verneint. Die Lange Beschreibung darf das weiterhin sagen (nur die kurze ist
+> keyword-_empfindlich); dort steht Werbefreiheit weiter ausdrücklich drin.
 
 ### Langbeschreibung (max. 4000 Zeichen)
 
