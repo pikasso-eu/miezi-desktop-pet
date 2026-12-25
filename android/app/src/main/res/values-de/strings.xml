@@ -32,7 +32,11 @@
     <string name="home_overlay">Über andere Apps</string>
     <string name="home_notify">Benachrichtigungen</string>
     <string name="home_battery">Akku-Optimierung</string>
-    <string name="home_battery_hint">Android bremst Apps im Ruhemodus – Miezi zieht sich dann zurück.\n\nSo lässt du sie in Ruhe:\n• Android: »Akku-Optimierung« öffnen → Miezi → »Nicht optimieren«.\n• Xiaomi / HyperOS: »App-Infos« öffnen → Autostart erlauben und Akku-Sparmodus auf »Keine Einschränkungen«.\nBeides ist freiwillig und ändert nichts an deinem Handy.</string>
+    <string name="home_battery_intro">Wenn dein Handy ruht, möchte Android Strom sparen. Dabei kann es Miezi sogar ganz beenden. Dann verschwindet Miezi und kommt erst zurück, wenn du sie neu startest.</string>
+    <string name="home_battery_lead">Versuche es mit:</string>
+    <string name="home_battery_android"> → Miezi → »Nicht optimieren«.</string>
+    <string name="home_battery_alt"> → Akku-Sparmodus auf »Keine Einschränkungen« – bei Xiaomi zusätzlich Autostart erlauben.</string>
+    <string name="home_battery_note">Beides ist freiwillig und ändert nichts an deinem Handy.</string>
     <string name="home_battery_list">Akku-Optimierung öffnen</string>
     <string name="home_battery_app">App-Infos öffnen</string>
     <string name="home_replay">Einführung</string>

@@ -31,7 +31,11 @@
     <string name="home_overlay">Display over other apps</string>
     <string name="home_notify">Notifications</string>
     <string name="home_battery">Battery optimisation</string>
-    <string name="home_battery_hint">Android slows apps down when the phone rests – Miezi withdraws then.\n\nHow to leave her alone:\n• Android: open "Battery optimisation" → Miezi → "Don\u2019t optimise".\n• Xiaomi / HyperOS: open "App info" → allow Autostart and set Battery saver to "No restrictions".\nBoth are voluntary and change nothing else about your phone.</string>
+    <string name="home_battery_intro">When your phone rests, Android wants to save power – and it can even stop Miezi entirely. Then Miezi disappears and comes back only when you start her again.</string>
+    <string name="home_battery_lead">Try:</string>
+    <string name="home_battery_android"> → Miezi → "Don\u2019t optimise".</string>
+    <string name="home_battery_alt"> → set Battery saver to "No restrictions" – on Xiaomi, also allow Autostart.</string>
+    <string name="home_battery_note">Both are voluntary and change nothing else about your phone.</string>
     <string name="home_battery_list">Open battery optimisation</string>
     <string name="home_battery_app">Open app info</string>
     <string name="home_replay">Intro</string>

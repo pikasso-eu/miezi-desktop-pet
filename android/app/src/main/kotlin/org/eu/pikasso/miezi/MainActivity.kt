@@ -330,14 +330,17 @@ class MainActivity : Activity() {
         permRow("\uD83D\uDD0B", getString(R.string.home_battery), ignoringBatteryOptimization(),
                 optional = true) { batteryDialog() }
         permRow("\uD83D\uDD14", getString(R.string.home_notify),
-                Build.VERSION.SDK_INT < 33 ||
-                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED, optional = true) {
-            if (Build.VERSION.SDK_INT >= 33) {
-                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
-            } else {
-                openAppDetails()
-            }
+                notificationsAllowed(), optional = true) {
+            // Sprung oder Anfrage? Die Frage steht an der Permission, nicht am Schalter:
+            // wer die Meldung in den Einstellungen abdreht, hat die Erlaubnis noch –
+            // requestPermissions verpufft dann still und der Tipp geht ins Leere. Also:
+            // Permission erteilt (oder vor API 33) -> geradeaus in die Meldungs-Einstellungen,
+            // dort laesst sich an- wie abschalten (direkt setzen verbietet Google).
+            val granted = Build.VERSION.SDK_INT < 33 ||
+                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+                            PackageManager.PERMISSION_GRANTED
+            if (granted) openNotificationSettings()
+            else requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
         }
         // Fusszeile: Einfuehrung · Rechtliches · Info – die Android-Pflicht-Links
         // (Datenschutz) und die Referenzen, dezent auf einer Zeile.
@@ -928,18 +931,81 @@ class MainActivity : Activity() {
     private fun ignoringBatteryOptimization(): Boolean =
         (getSystemService(POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
 
+    /** Steht die Meldung zu? Ab API 33 ist das POST_NOTIFICATIONS, der Manager sieht
+     *  ausserdem den master-Schalter, den jemand in den Einstellungen abgestellt hat –
+     *  die Pille zeigt also die Wahrheit, nicht nur die Permission-Akte. */
+    private fun notificationsAllowed(): Boolean =
+        (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager)
+            .areNotificationsEnabled()
+
+    /** Die Meldungs-Einstellungen der App: der einzige Ort, wo man sie wieder abschalten
+     *  kann (direkt setzen verbietet Google, hinspringen ist erlaubt). */
+    private fun openNotificationSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                               .putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        } catch (e: Exception) {
+            MieziLog.warn("notif settings", e)
+            openAppDetails()
+        }
+    }
+
     /** Kein Direkt-Dialog mehr: `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` braucht die
      *  gleichnamige Berechtigung, und Google laesst sie einem Desktop-Pet nicht durch
-     *  (A.3-10, Play-Ablehnungsrisiko). Erst erklaeren, dann die Liste oeffnen. */
+     *  (A.3-10, Play-Ablehnungsrisiko). Wie beim Rechtliches-Dialog: erklaerender Text,
+     *  und das Sprung-Verb sitzt als Accent-Span mitten im Satz – wer „Akku-Optimierung
+     *  öffnen" liest, tippt genau dahin, statt die Phrase unter dem Text noch einmal als
+     *  Button zu sehen. „Abbrechen" steht abgesetzt als einziger Dialog-Button unten. */
     private fun batteryDialog() {
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.home_battery)
-            .setMessage(R.string.home_battery_hint)
-            .setItems(arrayOf(getString(R.string.home_battery_list),
-                              getString(R.string.home_battery_app))) { d, which ->
-                if (which == 0) openBatteryList() else openAppDetails()
-                d.dismiss()
+        var dialog: android.app.AlertDialog? = null
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(6), dp(24), 0)
+            fun text(res: Int, top: Int = 0) = addView(TextView(this@MainActivity).apply {
+                setText(res)
+                textSize = 15f
+                setTextColor(MieziUi.INK)
+                setLineSpacing(0f, 1.15f)
+            }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = top })
+            // Route = „• [Link-Wort] …Rest des Satzes.". Der Accent-Span traegt den
+            // Sprung; der Resteroehlt sich vom String her selbst (mit fuehrendem Leerzeichen).
+            fun route(labelRes: Int, restRes: Int, top: Int, go: () -> Unit) {
+                val head = getString(labelRes)
+                val sp = android.text.SpannableString("• $head${getString(restRes)}")
+                sp.setSpan(object : android.text.style.ClickableSpan() {
+                    override fun onClick(v: android.view.View) { dialog?.dismiss(); go() }
+                    override fun updateDrawState(ds: android.text.TextPaint) {
+                        ds.color = MieziUi.ACCENT
+                        ds.isUnderlineText = false
+                    }
+                }, 2, 2 + head.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                addView(TextView(this@MainActivity).apply {
+                    text = sp
+                    textSize = 15f
+                    setTextColor(MieziUi.INK)
+                    setLineSpacing(0f, 1.15f)
+                    movementMethod = android.text.method.LinkMovementMethod.getInstance()
+                }, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = top })
             }
+            text(R.string.home_battery_intro)
+            text(R.string.home_battery_lead, dp(12))
+            route(R.string.home_battery_list, R.string.home_battery_android, dp(6)) { openBatteryList() }
+            route(R.string.home_battery_app, R.string.home_battery_alt, dp(8)) { openAppDetails() }
+            text(R.string.home_battery_note, dp(12))
+        }
+        // Der Dialog wird hoeher als die Message-Variante – auf kleinen Schaermen
+        // sollen die Links erreichbar bleiben.
+        val content = ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            addView(body)
+        }
+        dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.home_battery)
+            .setView(content)
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
