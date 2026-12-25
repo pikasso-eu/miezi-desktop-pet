@@ -267,6 +267,150 @@ Beide Texte nennen keine Zahlenkolonnen und keine SDK-Stufen – die Fakten steh
 
 ---
 
+## 6b. Überarbeitung der Store-Texte – ASO-Feinschliff (Stand 25.12.2026)
+
+Die App ist live (0 Downloads, erste Tage). Anlass: Vergleich mit entfernten
+Ähnlichen, die 500+ Downloads haben (ANeko: Shimeji Desktop Pets, Pixel Petverse,
+Pawcket – alle mit Keyword-Titeln, Emoji-Struktur und „How it works"-Block).
+Erkenntnis in zwei Sätzen: **Die Lange Beschreibung liest kein Mensch, aber Play
+indexiert sie für die Suche – und der Titel ist das eigentliche Suchfeld.** Deshalb:
+Struktur und Keywords von den Wettbewerbern übernehmen, ihre Sätze nicht; die
+literale Stimme bleibt.
+
+**Was sich gegenüber Teil 6 ändert (beide Sprachen gleichmäßig):**
+
+1. **Keywords in die ersten ~150 Zeichen.** Der Erstabsatz trägt jetzt desktop pet,
+   pixel cat, shimeji, overlay-Sinn („lives on top of your apps"), offline. Der
+   poetische Einstieg („a cat is moving into your phone") bleibt, aber eine
+   Absatzlänge tiefer.
+2. **„Shimeji" ist neu im Text** – das Suchwort der Nische fehlte bisher völlig.
+3. **„How it works" in drei Schritten** – der Abbruchmoment nach der Installation
+   („wo ist die Katze?!") wird vorweggenommen; der Knopfname ist wörtlich
+   `%1$s starten` → „Miezi starten" (`strings-de:26`).
+4. **„Für wen sie ist"** – Nostalgie-Pet-Besitzer und Datenschutz-Müde; genau die
+   Leute suchen diese Worte.
+5. **„Was die App nicht tut" wandert nach vorn** – kein Wettbewerber kann eine
+   fehlende `INTERNET`-Berechtigung im Manifest vorweisen; das ist die Überschrift,
+   nicht der Nachsatz.
+6. **GitHub-URL in den Text** (`github.com/pikasso-eu/miezi-desktop-pet`) – macht
+   das „quelloffen" prüfbar und ist eigener Traffic-Kanal.
+
+Längen: DE 3052, EN 2820 Zeichen (Limit 4000).
+
+**Kurzbeschreibung.** Die live stehende EN-Fassung ist charmant, enthält aber kein
+„desktop pet". Tausch-Vorschläge (Preis-Keywords bleiben draußen – „offline" ist
+erlaubt, „free/no ads" nicht, Teil-6-Kasten). Mit „Shimeji" – der Gattungsbegriff
+ist als Beschreiber frei und das Suchwort der Nische, ein Vorkommen pro Feld genügt:
+
+```
+Shimeji desktop pet – a pixel cat that walks along your phone screen.   (69)
+A desktop pet pixel cat that walks along your phone screen – fully offline.   (75)
+```
+
+```
+Shimeji-Desktop-Pet: Eine Pixelkatze läuft über dein Handy.   (59)
+Desktop-Pet: Eine Pixelkatze läuft über dein Handy – offline, streichelbar.   (75)
+```
+
+**App-Titel (30 Zeichen).** Größter einzelner Hebel, bisher ungenutzt: „Miezi &
+Friends" hat keinen Suchwert. **Entschieden (25.12.): `Miezi & Friends · Pixel Pet`**
+(27 Zeichen) – der vollständige Name bleibt, „Pixel Pet" kommt als Suchwort daneben.
+Auf „Shimeji" im Titel wird bewusst verzichtet; es bleibt bei der einen Nennung im
+ersten Satz der Langbeschreibung. Verworfen als Alternativen waren:
+
+```
+Miezi – Shimeji Desktop Pet      (27 Zeichen) – verworfen
+Miezi – Desktop Pet Cat          (23 Zeichen)
+```
+
+**Langbeschreibung Deutsch (3052 Zeichen):**
+
+```
+Miezi ist ein Desktop-Pet für dein Handy – eine Pixelkatze, die über deinen Apps wohnt, so wie die Shimeji-Tiere von 2005. Sie läuft am Bildschirmrand entlang, über der Navigationsleiste oder unter der Statusbar, und nichts an ihr braucht das Internet.
+
+So funktioniert es
+1. Miezi öffnen und „Miezi starten" tippen.
+2. Miezi erlauben, über andere Apps zu zeichnen – ein Schalter, beim ersten Start erklärt.
+3. Sie ist da: läuft am Rand über Startbildschirm, Chats und Browser.
+
+Für wen sie ist
+Leute, die Anfang der 2000er ein Desktop-Pet auf dem Familienrechner hatten. Leute, die ein kleines lebendiges Ding auf dem Bildschirm wollen, das nichts verlangt: kein Konto, keine Werbung, keine Daten. Und alle, die Pixelkunst mögen, die atmet, schläft und sich freut, wenn man sie anfasst.
+
+Was die App nicht tut
+Sie hat keine Internetberechtigung und kann deshalb nichts nach außen senden: keine Werbung, kein Tracking, kein Konto, kein Analysedienst. Deine Einstellungen und Zähler liegen allein auf dem Gerät – die App ist ohne Sicherung gebaut, nichts landet in einem Konto. Die stille Meldung in der Leiste dient nur dem Dienst, der die Katze am Leben hält; mit „Stopp" ist sie weg. Braucht sie Ruhe, versteckt sie sich für 15 Minuten oder eine Stunde – und kommt von allein zurück.
+
+Eine Katze zieht auf dein Handy ein
+Sie setzt sich, schläft ein, putzt sich, gähnt, dreht sich um. Und wenn du sie anfasst, freut sie sich: ein Herz, ein kleiner Hüpfer. Das ist die ganze Idee. Miezi ist ein Desktop-Pet, das vom Rechner aufs Handy gewechselt hat – ein kleines Pixelhaustier, das über deinen Apps wohnt und nichts will außer ein bisschen Zuwendung.
+
+Vier Figuren, viele Felle
+Zur Wahl stehen die schwarze Katze, die grober gezeichnete Pixel-Katze, ein Esel und ein grauer Hase, der nicht läuft, sondern hoppelt. Jede Figur trägt jedes Fell: Original, Grau, Rot, Creme, Weiß, Blaugrau, Braun. Oder du mischst selbst eine Farbe – Farbton, Sättigung, Helligkeit – und siehst ihr beim Umfärben zu.
+
+Was man mit ihr machen kann
+• Tippen: sie freut sich, ein Herz erscheint.
+• Zweimal tippen: sie springt weg und hoppelt über den Schirm.
+• Halten: ihr Menü – Etage, Größe, Schlafen legen, Kurz verstecken.
+• Ziehen: hochheben und woanders absetzen. Nahe der Oberkante zieht sie oben ein, nahe der Unterkante unten.
+• Oben steht sie aufrecht – oder hängt wie eine Fledermaus kopfüber an der Bildkante.
+
+Miezis Leben
+Die App merkt sich, was sie getrieben hat: wie viele Meter sie spaziert ist, wie lange sie geschlafen hat, wie oft sie gestreichelt und verschoben wurde. Alles sichtbar, alles auf dem Gerät, alles auf Wunsch zurückgesetzt.
+
+Frei im wörtlichen Sinne
+Miezi & Friends ist quelloffen (MIT-Lizenz), der volle Quelltext liegt öffentlich auf GitHub: github.com/pikasso-eu/miezi-desktop-pet. Jedes Versprechen auf dieser Seite lässt sich dort nachprüfen. Die App ist auf Windows, macOS und Linux zu Hause; auf dem Handy läuft sie ab Android 9. Einmal gestartet bleibt sie da, wenn du es willst: Autostart nach Neustart ist ein Schalter, kein Zwang.
+```
+
+**Langbeschreibung Englisch (2820 Zeichen):**
+
+```
+Miezi is a desktop pet for your phone – a pixel cat that lives on top of your apps, like the shimeji pets of 2005. She walks along the edge of your screen, above the navigation bar or under the status bar, and nothing about her needs the internet.
+
+How it works
+1. Open Miezi and tap „Start Miezi".
+2. Allow Miezi to draw over other apps – one switch, explained on first start.
+3. She is there: walking along the edge of every screen, across your home screen, chats and browser.
+
+Who she is for
+People who had a desktop pet on the family computer in the early 2000s. People who want a small living thing on their screen that asks for nothing: no account, no ads, no data. And anyone who likes pixel art that breathes, sleeps and is pleased when you touch it.
+
+What the app does not do
+It has no internet permission at all, so it cannot send anything out: no ads, no tracking, no account, no analytics. Your settings and counters stay on the device alone – the app is built without any backup, nothing lands in an account. The silent notification in the bar exists only to keep the cat alive; tap „Stop" and she is gone. If she needs quiet, she hides for 15 minutes or an hour – and comes back on her own.
+
+A cat is moving into your phone
+She sits down, falls asleep, grooms herself, yawns, turns around. And when you touch her, she is pleased: a heart, a little hop. That is the whole idea. Miezi is a desktop pet that moved from the computer to the phone – a small pixel animal living on top of your apps, wanting nothing but a bit of attention.
+
+Four characters, many coats
+You can choose the black cat, the coarser-drawn Pixel Cat, a donkey or a grey hare that hops instead of walking. Every character wears every coat: original, grey, red, cream, white, blue-grey, brown. Or you mix your own colour – hue, saturation, brightness – and watch her change while you slide.
+
+What you can do with her
+• Tap: she is happy, a heart appears.
+• Tap twice: she hops away and scuttles across the screen.
+• Hold: her menu – floor, size, go to sleep, hide for a while.
+• Drag: pick her up and put her down elsewhere. Near the top edge she moves upstairs, near the bottom she moves down.
+• Upstairs she stands upright – or hangs upside down from the edge, like a bat.
+
+Miezi's life
+The app remembers what she has been up to: metres walked, hours slept, how often she was petted and picked up. All visible, all on the device, all resettable.
+
+Open source, free in the literal sense
+Miezi & Friends is open source (MIT licence) – the full source is public on GitHub: github.com/pikasso-eu/miezi-desktop-pet. Every promise on this page can be checked there. The app is at home on Windows, macOS and Linux; on the phone it runs from Android 9 up. Once started she stays if you want that: autostart after reboot is a switch, not a demand.
+```
+
+**Zu den Screenshots.** Das neue Charakterbild liegt überarbeitet als
+`art/store/screenshots/07-charaktere-pixelbadges.png` (1080×2400): die Clip-Art-
+Plaketten sind durch flache Pixel-Plaketten im Miezi-Stil ersetzt (`tools/
+make_pixel_badges.py`), das Google-Logo in der Suchleiste ist entfernt. Reihung in
+der Console: erst `01-katze-homescreen` („so fühlt es sich an"), dann dieses
+(„das sind die Charaktere"), dann die übrigen. Die weißen Sticker-Panels bleiben
+bewusst stehen – erst nach dem Homescreen-Shot lesen sie sich als Besetzung, nicht
+als Sticker-App.
+
+**Was die Store-Seite nicht leistet.** 0→500 Downloads kommen aus dem Traffic,
+nicht aus den Texten: r/shimeji, r/DesktopPets, Show HN, Itch-Community. Und das
+Vorführ-Video (`art/store/miezi-demo.mp4`, 24.12.) als Store-Video hochladen –
+bewegte Pixelkatzen verkaufen besser als jedes Standbild.
+
+---
+
 ## 7. Versionshinweise (What's new) für 1.3.0
 
 Das Feld in der Console fasst **500 Zeichen je Sprache** – beide Texte bleiben knapp
