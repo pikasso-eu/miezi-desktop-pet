@@ -21,8 +21,8 @@ android {
         applicationId = "org.eu.pikasso.miezi"
         minSdk = 28          // Android 9 - wie ANeko Reborn, deckt ~alle tauglichen Geraete ab
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.3.0"        // erster Store-Release, an Desktop 1.3.0 angeglichen (Review C.1-7)
+        versionCode = 2
+        versionName = "1.3.1"        // Hasen-Posen nachgearbeitet, Meldungs-/Akku-Tipps fuehren hin; an Desktop-Tag v1.3.1 angeglichen
     }
 
     signingConfigs {

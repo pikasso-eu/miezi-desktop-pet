@@ -9,7 +9,7 @@ Figuren, derselbe Renderer, in Kotlin neu geschrieben. Zurück zu
 | Paket | `org.eu.pikasso.miezi` |
 | Sprache | Kotlin, **ohne AndroidX** – nur `android.app.Activity` und Framework-Views, alles programmatisch gebaut |
 | SDK | `minSdk 28` (Android 9), `compileSdk` / `targetSdk` 36 |
-| Stand | `versionCode 1`, `versionName 1.3.0` – erster Store-Release, Version an Desktop angeglichen |
+| Stand | `versionCode 2`, `versionName 1.3.1` – Hasen-Posen nachgearbeitet, Meldungs-/Akku-Tipps führen hin; Version an Desktop-Tag v1.3.1 angeglichen |
 | Renderer | `Sprites.kt` ist der Port von `compose()` und `recolor()` aus `common/characters.py` |
 | Geprüft auf | Emulator API 36 (Pixel 8, 1080 × 2400, Density 2,625) und einem Xiaomi-Handy mit Android 16 |
 

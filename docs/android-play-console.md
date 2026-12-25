@@ -444,6 +444,37 @@ First release: Miezi now lives on your phone – as an overlay over your home sc
 
 ---
 
+## 7b. Versionshinweise (What's new) für 1.3.1
+
+Feld wieder 500 Zeichen je Sprache. Die App-Änderungen seit 1.3.0 sind klein und
+zwei Stück: der nachgezeichnete Hase (Sprung, Gang, Sitzen, Zzz – auf dem Handy wie
+auf dem Desktop sichtbar) und die Tipps zu Meldungen und Akku, die jetzt dorthin
+springen, wo man Miezi tatsächlich an- und abschalten kann.
+
+Deutsch (480 Zeichen):
+
+```
+Der Hase hat eine Frischzellenkur: Sprung, Gang, Sitzen und sein Schlaf-Zzz sind von Hand nachgezeichnet – er hoppelt jetzt flüssiger über den Bildschirm.
+
+• Neue Sprungbilder: Absprung, Flug und Landung wirken leichter.
+• Sitzen aufrechter, die Ohren größer; das Zzz schwebt sauber über seinem Kopf.
+• Tipps zu Meldungen und Akku führen jetzt an die richtige Stelle in den Systemeinstellungen – vorher liefen sie ins Leere.
+• Ohne Internet, ohne Werbung, ohne Konto – wie vorher.
+```
+
+Englisch (429 Zeichen):
+
+```
+The hare got a retouch: jump, gait, sitting and his sleep-Zzz are redrawn by hand – he hops across your screen more smoothly now.
+
+• New jump frames: take-off, flight and landing look lighter.
+• More upright sitting poses, bigger ears; his Zzz sleeps neatly above his head.
+• Tips for notifications and battery now lead to the right system settings – before, they went nowhere.
+• No internet, no ads, no account – same as before.
+```
+
+---
+
 ## 8. Datenschutzerklärung – der Android-Absatz
 
 Zusätzlich zur Desktop-Fassung. Die Projektseite nennt
