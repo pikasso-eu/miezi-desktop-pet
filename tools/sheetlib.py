@@ -52,6 +52,8 @@ def read_png(path):
         elif t == b"IDAT":
             idat += d[i + 8:i + 8 + n]
         i += 12 + n
+        if t == b"IEND":
+            break  # nach IEND hoert das Bild auf – manche Editoren haengen ein Nullbyte an
     if depth != 8 or ctype not in (2, 6) or inter:
         raise SystemExit(f"{path}: erwartet 8-bit RGB/RGBA ohne Interlacing (bitte so exportieren)")
     bpp = 4 if ctype == 6 else 3
