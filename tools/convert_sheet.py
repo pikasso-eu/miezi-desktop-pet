@@ -294,8 +294,12 @@ def build(conf, frames, fx, groups, extras, rim):
                     for c in line:
                         if c in fur:
                             count[c] = count.get(c, 0) + 1
-        # recolor() nutzt fur[0] als Grundton -> der haeufigste Fellton steht vorn
-        character["fur"] = sorted(fur, key=lambda k: -count.get(k, 0))
+        # recolor() nutzt fur[0] als Grundton -> der haeufigste Fellton steht vorn.
+        # Bei gleicher Haefigkeit nachzeichen den Palettenbuchstaben nach: die Fur-Liste
+        # kommt aus einem set, dessen Reihenfolge per Hash randomisiert ist – ohne
+        # zweiten Schluessel wuerde der Menue-Umfang zwischen Laeufen flackern (esel.json
+        # erwischte es so: J/Y tauschten nur wegen des Seeds die Plaetze).
+        character["fur"] = sorted(fur, key=lambda k: (-count.get(k, 0), k))
     return character, sets
 
 
